@@ -27,7 +27,7 @@ LISERDI Voice — окрема Windows-програма для локально�
 
 ## Збірка
 
-Потрібна Windows 10/11 x64, Rust 1.95.0 MSVC та Visual Studio Build Tools із C++ workload.
+Потрібна Windows 10/11 x64, Rust 1.95.0 MSVC та Visual Studio Build Tools із C++ workload. Release-профіль використовує `opt-level=3` і паралельну генерацію коду; LTO вимкнено, щоб не затримувати складання.
 
 Після встановлення Rust і залежностей:
 
