@@ -38,8 +38,8 @@ Windows build and ZBook measurements show whether the lighter baseline is adequa
 
 ## Current limitations
 
-- The source has not yet passed a Windows CI build.
-- No `Cargo.lock` has been generated and committed yet.
+- Windows CI has passed `cargo fmt`, `cargo check`, and `cargo test --all-targets` for the current prototype revision.
+- The CI release-build result and artifact upload are tracked separately; Cargo.lock is generated during CI and included in the temporary build artifact, but is not yet committed to the repository.
 - There is no microphone selector or persisted device preference yet.
 - VB-CABLE must already be installed by the user.
 - Discord has to be configured manually to use the cable's recording endpoint.
