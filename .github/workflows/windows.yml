@@ -26,6 +26,10 @@ jobs:
       - name: Format check
         run: cargo fmt --all -- --check
 
+      - name: Runtime network source guard
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/check-runtime-network.ps1
+
       - name: Compile
         run: cargo check
 
@@ -38,7 +42,7 @@ jobs:
       - name: Upload Windows x64 build
         uses: actions/upload-artifact@v4
         with:
-          name: liserdi-voice-windows-x64-${{ github.sha }}
+          name: liserdi-voice-windows-x64
           path: |
             target/release/liserdi-voice.exe
             Cargo.lock
