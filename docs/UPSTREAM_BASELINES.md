@@ -2,26 +2,23 @@
 
 Дата фіксації: **2026-12-08**.
 
-Ми читаємо upstream-код для аудиту, але ще не імпортували його в цей репозиторій. Для подальшого відтворення аудиту використовувати саме ці commit SHA, а не поточний стан гілок upstream.
+| Проєкт | Призначення | Commit SHA |
+|---|---|---|
+| Vidar v0.4.1 | WASAPI engine, DSP, config, Windows audio endpoints | `615e5b97667a754d8409c70191c0d460f3a4457f` |
+| Getsu 1.4.0 | Лише референс простого UX | `96e08b27b9ddeeee28fe0023fb9ca3f6bb466ade` |
 
-| Проєкт | Гілка | Commit SHA | Commit |
-|---|---|---|---|
-| Vidar | main | 615e5b97667a754d8409c70191c0d460f3a4457f | chore(release): v0.4.1 |
-| Getsu | main | 96e08b27b9ddeeee28fe0023fb9ca3f6bb466ade | chore: remove unused v1.1 tray preview image |
+Постійні посилання:
+- https://github.com/skraga/vidar/commit/615e5b97667a754d8409c70191c0d460f3a4457f
+- https://github.com/skttr87/getsu/commit/96e08b27b9ddeeee28fe0023fb9ca3f6bb466ade
 
-## Постійні посилання
+## Поточне використання
 
-- Vidar commit: https://github.com/skraga/vidar/commit/615e5b97667a754d8409c70191c0d460f3a4457f
-- Getsu commit: https://github.com/skttr87/getsu/commit/96e08b27b9ddeeee28fe0023fb9ca3f6bb466ade
+- `vidar-audio`, `vidar-config`, `vidar-dsp`, `vidar-win` підключаються з pinned Git revision у кореневому Cargo.toml.
+- Код Vidar не копіюється у власне дерево LISERDI Voice; зміна upstream SHA потребує окремого перегляду.
+- Vidar desktop UI, updater, автоінсталятор і branding для VB-CABLE не використовуються.
+- RNNoise підключений через `nnnoiseless 0.5.2`, BSD-3-Clause. Власний адаптер — `src/denoiser.rs`.
+- VB-CABLE не включено й не встановлюється програмою. Користувач отримує його лише з офіційного сайту: https://vb-audio.com/Cable/
 
-## Правило імпорту
+## Правило імпорту й оновлення
 
-Перед копіюванням файлів:
-1. Перевірити ліцензію саме за цим commit.
-2. Перевірити файл і його історію.
-3. Додати збережений copyright/license notice.
-4. Перевірити third-party imports та runtime network access.
-5. Зафіксувати, які рядки/файли змінено після запозичення.
-6. Не переносити бінарні драйвери або моделі без окремої перевірки походження, ліцензії та SHA-256.
-
-Якщо пізніше оберемо інший upstream commit, додати новий запис із датою та причиною; не перезаписувати історичну базову ревізію.
+Перед зміною залежностей перевірити відповідний commit, ліцензію, історію, runtime network access і повний ланцюг залежностей. Зберігати notices та контрольні суми моделей/runtime-компонентів. Не переносити бінарні драйвери або моделі без окремої перевірки.

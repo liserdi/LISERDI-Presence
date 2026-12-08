@@ -1,0 +1,20 @@
+[package]
+name = "liserdi-voice"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "=0.37.0", default-features = false, features = ["glow", "default_fonts"] }
+nnnoiseless = "=0.5.2"
+vidar-audio = { git = "https://github.com/skraga/vidar", rev = "615e5b97667a754d8409c70191c0d460f3a4457f" }
+vidar-config = { git = "https://github.com/skraga/vidar", rev = "615e5b97667a754d8409c70191c0d460f3a4457f" }
+vidar-dsp = { git = "https://github.com/skraga/vidar", rev = "615e5b97667a754d8409c70191c0d460f3a4457f" }
+vidar-win = { git = "https://github.com/skraga/vidar", rev = "615e5b97667a754d8409c70191c0d460f3a4457f" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
