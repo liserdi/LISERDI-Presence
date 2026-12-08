@@ -68,7 +68,8 @@ impl LiserdiVoice {
 }
 
 impl eframe::App for LiserdiVoice {
-    fn update(&mut self, context: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let context = ui.ctx().clone();
         context.set_visuals(egui::Visuals::dark());
         self.refresh_health();
 
@@ -79,7 +80,7 @@ impl eframe::App for LiserdiVoice {
             ("УВІМКНУТИ ЧИСТИЙ ГОЛОС", Color32::from_rgb(42, 117, 91))
         };
 
-        egui::CentralPanel::default().show(context, |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             ui.vertical_centered(|ui| {
                 ui.add_space(24.0);
                 ui.heading(RichText::new("LISERDI Voice").size(28.0).strong());
@@ -175,7 +176,7 @@ fn start_engine() -> Result<(Engine, String), String> {
         },
         Some(denoiser),
     )
-    .map_err(|error| format!("Не вдалося запустити обробку: {error}"))?;
+    .map_err(|error| format!("Не вдалося запустити обробку: {error:?}"))?;
 
     let status = format!(
         "Обробка активна: {} → {}",
