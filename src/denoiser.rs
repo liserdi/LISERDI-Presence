@@ -4,7 +4,7 @@
 //! nnnoiseless uses the same input convention and runs entirely in Rust.
 
 use nnnoiseless::DenoiseState;
-use vidar_dsp::{Denoiser, Frame, FRAME_SIZE};
+use vidar_dsp::{Denoiser, FRAME_SIZE, Frame};
 
 pub struct RnNoiseDenoiser {
     state: Box<DenoiseState<'static>>,

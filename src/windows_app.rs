@@ -142,30 +142,26 @@ impl eframe::App for LiserdiVoice {
 
 /// Finds a physical input and an already-installed cable output. Windows defaults are not changed.
 fn start_engine() -> Result<(Engine, String), String> {
-    let endpoints = std::thread::spawn(
-        || -> Result<(Endpoint, Endpoint), String> {
-            let audio = WinAudio::new().map_err(|error| error.to_string())?;
+    let endpoints = std::thread::spawn(|| -> Result<(Endpoint, Endpoint), String> {
+        let audio = WinAudio::new().map_err(|error| error.to_string())?;
 
-            let microphone = audio
-                .default_endpoint(Flow::Capture)
-                .filter(|endpoint| endpoint.is_active() && !endpoint.is_virtual())
-                .or_else(|| best_physical_mic(&audio))
-                .ok_or_else(|| "Фізичний мікрофон не знайдено.".to_owned())?;
+        let microphone = audio
+            .default_endpoint(Flow::Capture)
+            .filter(|endpoint| endpoint.is_active() && !endpoint.is_virtual())
+            .or_else(|| best_physical_mic(&audio))
+            .ok_or_else(|| "Фізичний мікрофон не знайдено.".to_owned())?;
 
-            let cable_output = cable_render(&audio, None).ok_or_else(|| {
-                "VB-CABLE не знайдено. Встанови його окремо з офіційного сайту VB-Audio."
-                    .to_owned()
-            })?;
+        let cable_output = cable_render(&audio, None).ok_or_else(|| {
+            "VB-CABLE не знайдено. Встанови його окремо з офіційного сайту VB-Audio.".to_owned()
+        })?;
 
-            Ok((microphone, cable_output))
-        },
-    )
+        Ok((microphone, cable_output))
+    })
     .join()
     .map_err(|_| "Не вдалося перевірити аудіопристрої.".to_owned())??;
 
     let (microphone, cable_output) = endpoints;
-    let settings =
-        EngineSettings::from_config(&Config::default(), microphone.is_laptop_mic());
+    let settings = EngineSettings::from_config(&Config::default(), microphone.is_laptop_mic());
     let denoiser = Box::new(RnNoiseDenoiser::new());
 
     let engine = Engine::start(
