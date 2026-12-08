@@ -9,7 +9,7 @@
 - [x] Перевірити Vidar як кандидата на аудіооснову.
 - [x] Перевірити Getsu як UX-референс.
 - [x] Зафіксувати ліцензійний ризик VB-CABLE.
-- [ ] Зафіксувати точні upstream commit SHA для використаних джерел.
+- [x] Зафіксувати точні upstream commit SHA для використаних джерел ([UPSTREAM_BASELINES.md](docs/UPSTREAM_BASELINES.md)).
 - [ ] Вибрати конкретний стабільний baseline Vidar і звірити всі компоненти та notices.
 - [ ] Підготувати локальне середовище збірки Rust на Windows.
 
