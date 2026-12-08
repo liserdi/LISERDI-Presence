@@ -5,19 +5,25 @@
 ## [0.1.0-dev] — 2026-12-08
 
 ### Додано
-- Налаштовано швидший release-профіль: `opt-level=3`, без LTO, 16 codegen units.
 - Перший Windows source prototype на Rust/eframe з українським вікном та однією кнопкою.
 - Підключення WASAPI audio engine, DSP, config і Windows endpoint crates з Vidar v0.4.1, commit `615e5b97667a754d8409c70191c0d460f3a4457f`.
 - RNNoise через pure-Rust `nnnoiseless 0.5.2`.
 - Маршрут фізичний мікрофон → обробка → render endpoint уже встановленого VB-CABLE.
 - Автоматичний вибір фізичного default mic із fallback на доступний фізичний мікрофон.
-- Windows CI workflow для форматування, компіляції, тестів і release build.
+- Windows CI: форматування, статичний runtime-network guard, компіляція, тести, release build та завантаження артефакту.
+- Release-профіль: `opt-level=3`, без LTO, 16 codegen units.
 - Ліцензійні повідомлення та нотатки реалізації.
 
+### Перевірено
+- Windows CI для commit `2367d4ad7fe07c756e1e9076d526a9d4a86a8be8` завершив усі кроки успішно.
+- Створено тимчасовий ZIP-артефакт з `liserdi-voice.exe` та `Cargo.lock`.
+- SHA-256 ZIP: `9b66e8dc6c4038494a5972fdc3ed1d5f42a162e9555b5552ec1460d295a36425`.
+
 ### Обмеження
-- Windows CI: форматування, `cargo check` і unit-тести пройшли; додано статичний guard для runtime-мережі, release-збірка та публікація тимчасового артефакту ще перевіряються. Реальний мікрофон і Discord не перевірені.
-- Cargo.lock, EXE, інсталятор і runtime network audit ще відсутні.
+- Це тестова збірка, а не реліз. Реальний мікрофон, Discord, затримка, стабільність і runtime-мережа ще не перевірені.
+- Cargo.lock є в CI-артефакті, але ще не закомічений у репозиторій.
 - VB-CABLE встановлюється окремо; Windows default devices не перемикаються.
+- Інсталятор і аудит ліцензій транзитивних залежностей ще не готові.
 
 ## [0.0.0] — 2026-12-08
 
