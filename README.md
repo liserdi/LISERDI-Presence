@@ -28,6 +28,7 @@ LISERDI Voice — окрема Windows-програма для локально�
 
 Дивись:
 - [Технічний аудит](docs/TECHNICAL_AUDIT.md)
+- [Зафіксовані upstream-ревізії](docs/UPSTREAM_BASELINES.md)
 - [Архітектурні рішення](docs/ARCHITECTURE.md)
 - [План робіт](ROADMAP.md)
 - [Журнал змін](CHANGELOG.md)
