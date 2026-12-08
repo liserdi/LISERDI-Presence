@@ -45,7 +45,7 @@ Cargo отримує залежності під час збірки. Це не 
 - [nnnoiseless](https://github.com/jneem/nnnoiseless) — pure-Rust реалізація RNNoise.
 - [Getsu](https://github.com/skttr87/getsu) — лише референс простого інтерфейсу.
 
-Документація: [технічний аудит](docs/TECHNICAL_AUDIT.md), [архітектура](docs/ARCHITECTURE.md), [нотатки прототипу](docs/IMPLEMENTATION_NOTES.md), [ліцензії](THIRD_PARTY_NOTICES.md), [план робіт](ROADMAP.md), [журнал змін](CHANGELOG.md).
+Звіт перевіреної збірки: [BUILD_REPORT.md](docs/BUILD_REPORT.md). Документація: [технічний аудит](docs/TECHNICAL_AUDIT.md), [архітектура](docs/ARCHITECTURE.md), [нотатки прототипу](docs/IMPLEMENTATION_NOTES.md), [ліцензії](THIRD_PARTY_NOTICES.md), [план робіт](ROADMAP.md), [журнал змін](CHANGELOG.md).
 
 ## Цільове обладнання
 
