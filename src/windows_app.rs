@@ -1,8 +1,8 @@
 //! Minimal Windows UI, live audio lifecycle and an opt-in in-memory microphone test.
 
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
-use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -177,7 +177,11 @@ impl LiserdiVoice {
     }
 
     fn reap_test_worker(&mut self) {
-        if self.test_worker.as_ref().is_some_and(JoinHandle::is_finished) {
+        if self
+            .test_worker
+            .as_ref()
+            .is_some_and(JoinHandle::is_finished)
+        {
             if let Some(worker) = self.test_worker.take() {
                 let _ = worker.join();
             }
@@ -409,9 +413,7 @@ impl LiserdiVoice {
                 &cancel_for_worker,
                 &mut |_| {},
             );
-            let error = result
-                .err()
-                .map(|e| format!("{}. {}", e.title, e.advice));
+            let error = result.err().map(|e| format!("{}. {}", e.title, e.advice));
             let _ = tx.send(TestEvent::PlaybackFinished(error));
         }));
     }
@@ -537,7 +539,7 @@ impl eframe::App for LiserdiVoice {
 
                     let preset_before = self.voice_preset.clone();
                     ui.add_enabled_ui(
-                        !matches!(self.test_phase, TestPhase::Recording | TestPhase::Processing),
+                        matches!(self.test_phase, TestPhase::Idle | TestPhase::Ready),
                         |ui| {
                             egui::ComboBox::from_label("Звучання")
                                 .selected_text(preset_label(&self.voice_preset))
@@ -808,7 +810,9 @@ mod tests {
         for (key, _) in VOICE_PRESETS {
             let gains = preset_gains(key);
             assert!(
-                gains.iter().all(|gain| gain.is_finite() && gain.abs() <= vidar_dsp::EQ_MAX_DB),
+                gains
+                    .iter()
+                    .all(|gain| gain.is_finite() && gain.abs() <= vidar_dsp::EQ_MAX_DB),
                 "invalid EQ gains in preset {key}"
             );
         }
