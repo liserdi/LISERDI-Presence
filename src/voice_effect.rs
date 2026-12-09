@@ -407,8 +407,7 @@ mod tests {
                 let mut frame = [0.0; FRAME_SIZE];
                 for (i, sample) in frame.iter_mut().enumerate() {
                     let t = (frame_index * FRAME_SIZE + i) as f32 / SAMPLE_RATE;
-                    *sample =
-                        (2.0 * std::f32::consts::PI * 180.0 * t).sin() * PCM_SCALE * 0.4;
+                    *sample = (2.0 * std::f32::consts::PI * 180.0 * t).sin() * PCM_SCALE * 0.4;
                 }
                 model.process_frame(&mut frame);
                 assert!(frame.iter().all(|sample| sample.is_finite()));

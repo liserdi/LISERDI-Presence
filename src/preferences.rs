@@ -80,9 +80,7 @@ impl Preferences {
                 {
                     preferences.voice_preset = value.to_owned();
                 }
-                "voice_effect"
-                    if matches!(value, "natural" | "female" | "demon" | "chipmunk") =>
-                {
+                "voice_effect" if matches!(value, "natural" | "female" | "demon" | "chipmunk") => {
                     preferences.voice_effect = value.to_owned();
                 }
                 _ => {}

@@ -1556,12 +1556,11 @@ fn nav_button(
     let width = ui.available_width();
     ui.add_sized(
         [width, 44.0],
-        egui::Button::new(
-            RichText::new(label)
-                .size(13.0)
-                .strong()
-                .color(if selected { accent } else { text }),
-        )
+        egui::Button::new(RichText::new(label).size(13.0).strong().color(if selected {
+            accent
+        } else {
+            text
+        }))
         .fill(if selected {
             Color32::from_rgb(28, 53, 54)
         } else {
@@ -1583,12 +1582,11 @@ fn choice_button(
 ) -> bool {
     ui.add_sized(
         [width, 42.0],
-        egui::Button::new(
-            RichText::new(label)
-                .size(12.0)
-                .strong()
-                .color(if selected { accent } else { text }),
-        )
+        egui::Button::new(RichText::new(label).size(12.0).strong().color(if selected {
+            accent
+        } else {
+            text
+        }))
         .fill(if selected {
             Color32::from_rgb(29, 62, 59)
         } else {
