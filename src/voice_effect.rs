@@ -1,4 +1,4 @@
-//! Optional playful pitch/formant effects applied after the neural denoiser.
+//! Optional voice pitch/formant effects applied after the neural denoiser.
 //!
 //! audio-stretch uses a Signalsmith Stretch phase-vocoder port. Its state and
 //! buffers are configured before the live audio stream starts; processing a
@@ -13,9 +13,6 @@ use vidar_dsp::{Denoiser, EQ_BANDS, FRAME_SIZE, Frame, PCM_SCALE, VoiceEq};
 const SAMPLE_RATE: f32 = 48_000.0;
 const FADE_FRAMES: usize = 5;
 const ECHO_SAMPLES: usize = 1_200; // 25 ms.
-const GHOST_DELAY_SAMPLES: usize = 11_520; // 240 ms.
-const GHOST_TAP_A: usize = 5_760; // 120 ms.
-const GHOST_TAP_B: usize = 9_120; // 190 ms.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
@@ -24,10 +21,7 @@ pub enum VoiceEffect {
     Natural = 0,
     Feminine = 1,
     Demon = 2,
-    Robot = 3,
-    Alien = 4,
-    Ghost = 5,
-    Chipmunk = 6,
+    Chipmunk = 3,
 }
 
 impl VoiceEffect {
@@ -35,9 +29,6 @@ impl VoiceEffect {
         match key {
             "female" => Self::Feminine,
             "demon" => Self::Demon,
-            "robot" => Self::Robot,
-            "alien" => Self::Alien,
-            "ghost" => Self::Ghost,
             "chipmunk" => Self::Chipmunk,
             _ => Self::Natural,
         }
@@ -48,9 +39,6 @@ impl VoiceEffect {
             Self::Natural => "natural",
             Self::Feminine => "female",
             Self::Demon => "demon",
-            Self::Robot => "robot",
-            Self::Alien => "alien",
-            Self::Ghost => "ghost",
             Self::Chipmunk => "chipmunk",
         }
     }
@@ -60,42 +48,33 @@ impl VoiceEffect {
             Self::Natural => "Звичайний",
             Self::Feminine => "Жіночий",
             Self::Demon => "Демонічний",
-            Self::Robot => "Робот",
-            Self::Alien => "Прибулець",
-            Self::Ghost => "Привид",
             Self::Chipmunk => "Бурундук",
         }
     }
 
     fn transpose_semitones(self) -> f32 {
         match self {
-            Self::Natural | Self::Robot => 0.0,
+            Self::Natural => 0.0,
             Self::Feminine => 8.0,
             Self::Demon => -6.0,
-            Self::Alien => 5.0,
-            Self::Ghost => -2.0,
             Self::Chipmunk => 12.0,
         }
     }
 
     fn formant_semitones(self) -> f32 {
         match self {
-            Self::Natural | Self::Robot => 0.0,
+            Self::Natural => 0.0,
             Self::Feminine => 5.0,
             Self::Demon => -3.0,
-            Self::Alien => 7.0,
-            Self::Ghost => 2.0,
             Self::Chipmunk => 8.0,
         }
     }
 
     fn eq_curve(self) -> [f64; EQ_BANDS] {
         match self {
-            Self::Natural | Self::Robot => [0.0; EQ_BANDS],
+            Self::Natural => [0.0; EQ_BANDS],
             Self::Feminine => [0.0, -0.5, -1.0, 1.0, 2.0, 1.5, 1.0],
             Self::Demon => [2.5, 2.0, 0.0, -1.5, -2.0, -3.0, -4.0],
-            Self::Alien => [0.0, -0.5, 1.0, 1.5, -0.5, 1.0, 1.5],
-            Self::Ghost => [1.0, 0.5, -0.5, -1.5, -1.0, -0.5, 0.0],
             Self::Chipmunk => [0.0, -1.0, 0.0, 1.5, 2.5, 3.0, 2.0],
         }
     }
@@ -122,10 +101,7 @@ impl VoiceEffectControl {
         match self.mode.load(Relaxed) {
             1 => VoiceEffect::Feminine,
             2 => VoiceEffect::Demon,
-            3 => VoiceEffect::Robot,
-            4 => VoiceEffect::Alien,
-            5 => VoiceEffect::Ghost,
-            6 => VoiceEffect::Chipmunk,
+            3 => VoiceEffect::Chipmunk,
             _ => VoiceEffect::Natural,
         }
     }
@@ -150,10 +126,6 @@ struct VoiceEffectDenoiser {
     eq: VoiceEq,
     echo: [f32; ECHO_SAMPLES],
     echo_position: usize,
-    ghost_delay: Vec<f32>,
-    ghost_position: usize,
-    ghost_lowpass: f32,
-    modulation_phase: f32,
     level_delay: Vec<f64>,
     fade_remaining: usize,
 }
@@ -184,10 +156,6 @@ impl VoiceEffectDenoiser {
             eq,
             echo: [0.0; ECHO_SAMPLES],
             echo_position: 0,
-            ghost_delay: vec![0.0; GHOST_DELAY_SAMPLES],
-            ghost_position: 0,
-            ghost_lowpass: 0.0,
-            modulation_phase: 0.0,
             level_delay: vec![-100.0; effect_delay_frames],
             fade_remaining: if mode == VoiceEffect::Natural {
                 0
@@ -203,7 +171,6 @@ impl VoiceEffectDenoiser {
         }
 
         if next == VoiceEffect::Natural && self.mode != VoiceEffect::Natural {
-            // Keep the previous effect state alive for a short fade-out.
             self.fade_out_mode = Some(self.mode);
             self.mode = VoiceEffect::Natural;
             self.fade_remaining = FADE_FRAMES;
@@ -218,10 +185,6 @@ impl VoiceEffectDenoiser {
         self.eq.set_gains(next.eq_curve());
         self.echo.fill(0.0);
         self.echo_position = 0;
-        self.ghost_delay.fill(0.0);
-        self.ghost_position = 0;
-        self.ghost_lowpass = 0.0;
-        self.modulation_phase = 0.0;
         self.level_delay.fill(-100.0);
         self.fade_remaining = if next == VoiceEffect::Natural {
             0
@@ -247,69 +210,6 @@ impl VoiceEffectDenoiser {
         }
     }
 
-    /// Metallic ring-modulated voice. All phase state is retained between 10 ms frames.
-    fn process_robot_stage(&mut self, frame: &mut Frame) {
-        const NORMALIZE: f32 = 1.0 / PCM_SCALE;
-        const CARRIER_HZ: f32 = 38.0;
-        const WET: f32 = 0.82;
-        const TWO_PI: f32 = std::f32::consts::TAU;
-
-        for sample in frame.iter_mut() {
-            let input = (*sample * NORMALIZE).clamp(-1.5, 1.5);
-            let carrier = self.modulation_phase.sin();
-            let ring_modulated = input * carrier;
-            let mixed = input * (1.0 - WET) + ring_modulated * WET;
-            *sample = (mixed * 1.12).tanh() / 1.12_f32.tanh() * PCM_SCALE;
-
-            self.modulation_phase += TWO_PI * CARRIER_HZ / SAMPLE_RATE;
-            if self.modulation_phase >= TWO_PI {
-                self.modulation_phase -= TWO_PI;
-            }
-        }
-    }
-
-    /// Strange alien wobble: a shifted voice with gentle cyclic modulation.
-    fn process_alien_stage(&mut self, frame: &mut Frame) {
-        const MODULATION_HZ: f32 = 4.6;
-        const DEPTH: f32 = 0.18;
-        const TWO_PI: f32 = std::f32::consts::TAU;
-
-        for sample in frame.iter_mut() {
-            let lfo = self.modulation_phase.sin();
-            let gain = 0.88 + (lfo + 1.0) * 0.5 * DEPTH;
-            *sample *= gain;
-
-            self.modulation_phase += TWO_PI * MODULATION_HZ / SAMPLE_RATE;
-            if self.modulation_phase >= TWO_PI {
-                self.modulation_phase -= TWO_PI;
-            }
-        }
-    }
-
-    /// Soft multi-tap echo gives the shifted voice a distant, spectral tail.
-    fn process_ghost_stage(&mut self, frame: &mut Frame) {
-        const NORMALIZE: f32 = 1.0 / PCM_SCALE;
-        const FEEDBACK: f32 = 0.42;
-        const WET: f32 = 0.30;
-
-        for sample in frame.iter_mut() {
-            let input = (*sample * NORMALIZE).clamp(-1.5, 1.5);
-            let len = self.ghost_delay.len();
-            let tap_a_index = (self.ghost_position + len - GHOST_TAP_A) % len;
-            let tap_b_index = (self.ghost_position + len - GHOST_TAP_B) % len;
-            let taps = self.ghost_delay[tap_a_index] * 0.62 + self.ghost_delay[tap_b_index] * 0.38;
-
-            // A one-pole low-pass in the feedback path keeps repeats soft.
-            self.ghost_lowpass += (taps - self.ghost_lowpass) * 0.24;
-            self.ghost_delay[self.ghost_position] =
-                (input + self.ghost_lowpass * FEEDBACK).clamp(-1.0, 1.0);
-
-            let output = (input * (1.0 - WET) + taps * WET).clamp(-1.0, 1.0);
-            *sample = output * PCM_SCALE;
-            self.ghost_position = (self.ghost_position + 1) % len;
-        }
-    }
-
     /// Bright, high-pitched cartoon timbre with gentle peak softening.
     fn process_chipmunk_stage(&mut self, frame: &mut Frame) {
         const NORMALIZE: f32 = 1.0 / PCM_SCALE;
@@ -328,9 +228,6 @@ impl VoiceEffectDenoiser {
         self.eq.process(frame);
         match effect {
             VoiceEffect::Demon => self.process_demon_stage(frame),
-            VoiceEffect::Robot => self.process_robot_stage(frame),
-            VoiceEffect::Alien => self.process_alien_stage(frame),
-            VoiceEffect::Ghost => self.process_ghost_stage(frame),
             VoiceEffect::Chipmunk => self.process_chipmunk_stage(frame),
             VoiceEffect::Natural | VoiceEffect::Feminine => {}
         }
@@ -369,10 +266,6 @@ impl Denoiser for VoiceEffectDenoiser {
                     self.eq.set_gains([0.0; EQ_BANDS]);
                     self.echo.fill(0.0);
                     self.echo_position = 0;
-                    self.ghost_delay.fill(0.0);
-                    self.ghost_position = 0;
-                    self.ghost_lowpass = 0.0;
-                    self.modulation_phase = 0.0;
                 }
             }
             return speech_probability;
@@ -424,10 +317,6 @@ impl Denoiser for VoiceEffectDenoiser {
         self.eq.reset();
         self.echo.fill(0.0);
         self.echo_position = 0;
-        self.ghost_delay.fill(0.0);
-        self.ghost_position = 0;
-        self.ghost_lowpass = 0.0;
-        self.modulation_phase = 0.0;
         self.level_delay.fill(-100.0);
         self.fade_out_mode = None;
         self.fade_remaining = if self.mode == VoiceEffect::Natural {
@@ -468,26 +357,24 @@ mod tests {
         assert_eq!(VoiceEffect::Feminine.formant_semitones(), 5.0);
         assert_eq!(VoiceEffect::Demon.transpose_semitones(), -6.0);
         assert_eq!(VoiceEffect::Demon.formant_semitones(), -3.0);
-        assert_eq!(VoiceEffect::Robot.transpose_semitones(), 0.0);
-        assert_eq!(VoiceEffect::Alien.transpose_semitones(), 5.0);
-        assert_eq!(VoiceEffect::Ghost.transpose_semitones(), -2.0);
         assert_eq!(VoiceEffect::Chipmunk.transpose_semitones(), 12.0);
+        assert_eq!(VoiceEffect::Chipmunk.formant_semitones(), 8.0);
     }
 
     #[test]
-    fn every_effect_key_round_trips_through_preferences() {
+    fn supported_effect_keys_round_trip_and_retired_keys_fall_back_to_natural() {
         for effect in [
             VoiceEffect::Natural,
             VoiceEffect::Feminine,
             VoiceEffect::Demon,
-            VoiceEffect::Robot,
-            VoiceEffect::Alien,
-            VoiceEffect::Ghost,
             VoiceEffect::Chipmunk,
         ] {
             assert_eq!(VoiceEffect::from_key(effect.key()), effect);
             let control = VoiceEffectControl::new(effect);
             assert_eq!(control.get(), effect);
+        }
+        for retired in ["robot", "alien", "ghost"] {
+            assert_eq!(VoiceEffect::from_key(retired), VoiceEffect::Natural);
         }
     }
 
@@ -504,13 +391,10 @@ mod tests {
     }
 
     #[test]
-    fn playful_effects_are_finite_and_report_their_latency() {
+    fn supported_effects_are_finite_and_report_their_latency() {
         for effect in [
             VoiceEffect::Feminine,
             VoiceEffect::Demon,
-            VoiceEffect::Robot,
-            VoiceEffect::Alien,
-            VoiceEffect::Ghost,
             VoiceEffect::Chipmunk,
         ] {
             let control = VoiceEffectControl::new(effect);
@@ -523,7 +407,8 @@ mod tests {
                 let mut frame = [0.0; FRAME_SIZE];
                 for (i, sample) in frame.iter_mut().enumerate() {
                     let t = (frame_index * FRAME_SIZE + i) as f32 / SAMPLE_RATE;
-                    *sample = (2.0 * std::f32::consts::PI * 180.0 * t).sin() * PCM_SCALE * 0.4;
+                    *sample =
+                        (2.0 * std::f32::consts::PI * 180.0 * t).sin() * PCM_SCALE * 0.4;
                 }
                 model.process_frame(&mut frame);
                 assert!(frame.iter().all(|sample| sample.is_finite()));
