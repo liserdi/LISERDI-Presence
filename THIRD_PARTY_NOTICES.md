@@ -58,7 +58,9 @@ The portable bundle includes the RNNoise COPYING and AUTHORS notices. Build weig
 The optional experimental voice effects use audio-stretch 0.1.0:
 
 - Source: https://github.com/neodsp/audio-stretch
-- Crate: https://crates.io/crates/audio-stretch
+- Crate: https://crates.io/crates/audio-stretch (version 0.1.0, locally vendored).
+- Upstream revision: d5c351dfd7c31c5cd34e6790fbda04637cc4c91e.
+- Local patch: require the custom frequency-map callback to implement Send, so the stretcher safely satisfies Vidar's Send audio-denoiser contract. No pitch/time-stretch algorithm code is otherwise changed.
 - Licence: MIT.
 - Algorithm attribution: native Rust port of Signalsmith Stretch 1.3.2 by Geraint Luff / Signalsmith Audio Ltd.
 - Upstream revision used by the crate: d5c351dfd7c31c5cd34e6790fbda04637cc4c91e (audio-stretch source repository).

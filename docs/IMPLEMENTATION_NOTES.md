@@ -33,7 +33,9 @@ Status: DPDFNet, the in-memory test recorder, A/B playback, five EQ profiles and
 ## Experimental pitch/formant voice effects
 
 - The optional effects wrap the selected Denoiser. DPDFNet still runs first; audio-stretch modifies its output frame afterwards.
-- Dependency: audio-stretch 0.1.0, MIT, a Rust port of Signalsmith Stretch 1.3.2.
+- Dependency: locally vendored audio-stretch 0.1.0, MIT, a Rust port of Signalsmith Stretch 1.3.2.
+- The only local upstream-source change adds Send to the stored frequency-map closure type and setter bound. The app does not set a custom map; the bound makes the dependency safely movable into Vidar's worker thread without unsafe code.
+- Original upstream revision: d5c351dfd7c31c5cd34e6790fbda04637cc4c91e.
 - The mono 48-kHz stretcher uses the cheaper preset, configured once before the live stream. Each 10-ms frame is sent through process_interleaved using stack buffers; no audio-thread heap allocation is intended.
 - Feminine: +4 semitones pitch, +2 semitones formant shift, plus a light presence EQ.
 - Demon: -6 semitones pitch, -3 semitones formant shift, darker EQ, soft saturation and a 25-ms feedback echo.
