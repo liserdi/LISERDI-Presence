@@ -136,11 +136,9 @@ impl eframe::App for LiserdiVoice {
                     );
                     let load = engine.meters().snapshot().load * 100.0;
                     ui.label(
-                        RichText::new(format!(
-                            "Навантаження аудіообробки: {load:.1}% одного ядра"
-                        ))
-                        .size(12.0)
-                        .color(Color32::from_gray(180)),
+                        RichText::new(format!("Навантаження аудіообробки: {load:.1}% одного ядра"))
+                            .size(12.0)
+                            .color(Color32::from_gray(180)),
                     );
                 }
 
@@ -155,11 +153,9 @@ impl eframe::App for LiserdiVoice {
 
                 ui.add_space(16.0);
                 ui.label(
-                    RichText::new(
-                        "У Discord вибери «CABLE Output (VB-Audio Virtual Cable)».",
-                    )
-                    .size(12.0)
-                    .color(Color32::from_gray(170)),
+                    RichText::new("У Discord вибери «CABLE Output (VB-Audio Virtual Cable)».")
+                        .size(12.0)
+                        .color(Color32::from_gray(170)),
                 );
                 ui.add_space(5.0);
                 ui.label(
