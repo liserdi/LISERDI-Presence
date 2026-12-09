@@ -25,10 +25,14 @@ const VOICE_PRESETS: [(&str, &str); 5] = [
     ("radio", "Радіо"),
 ];
 
-const VOICE_EFFECTS: [(&str, &str); 3] = [
+const VOICE_EFFECTS: [(&str, &str); 7] = [
     ("natural", "Звичайний"),
-    ("female", "Жіночий (експеримент)"),
-    ("demon", "Демонічний (експеримент)"),
+    ("female", "Жіночий"),
+    ("demon", "Демонічний"),
+    ("robot", "Робот"),
+    ("alien", "Прибулець"),
+    ("ghost", "Привид"),
+    ("chipmunk", "Бурундук"),
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -585,8 +589,7 @@ impl eframe::App for LiserdiVoice {
         visuals.widgets.inactive.bg_fill = Color32::from_rgb(30, 43, 60);
         visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(30, 43, 60);
         visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, text);
-        visuals.widgets.inactive.bg_stroke =
-            egui::Stroke::new(1.0, Color32::from_rgb(54, 72, 94));
+        visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, Color32::from_rgb(54, 72, 94));
         visuals.widgets.hovered.bg_fill = Color32::from_rgb(39, 61, 78);
         visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(39, 61, 78);
         visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, accent);
@@ -1398,12 +1401,7 @@ fn metric_chip(ui: &mut egui::Ui, label: &str, value: &str, value_color: Color32
                         .strong()
                         .color(Color32::from_rgb(151, 166, 184)),
                 );
-                ui.label(
-                    RichText::new(value)
-                        .size(12.0)
-                        .strong()
-                        .color(value_color),
-                );
+                ui.label(RichText::new(value).size(12.0).strong().color(value_color));
             });
         });
 }
