@@ -1000,6 +1000,18 @@ fn enumerate_physical_microphones() -> Vec<Endpoint> {
     .unwrap_or_default()
 }
 
+/// Keep the adaptive gate focused on intelligibility rather than aggressive silence.
+fn tune_gate_for_speech_intelligibility(settings: &mut EngineSettings) {
+    settings.gate.threshold = 0.64;
+    settings.gate.close_threshold = 0.48;
+    settings.gate.hangover_ms = 420.0;
+    settings.gate.onset_threshold = 0.30;
+    settings.gate.onset_snr_db = 8.0;
+    settings.gate.floor_gain = 0.08;
+    settings.gate.sustain_snr_db = 5.0;
+    settings.gate.sustain_threshold = 0.20;
+}
+
 fn start_engine(
     preset: &str,
     voice_effect: VoiceEffectControl,
@@ -1036,6 +1048,7 @@ fn start_engine(
 
     let (microphone, cable_output) = endpoints;
     let mut settings = EngineSettings::from_config(&Config::default(), microphone.is_laptop_mic());
+    tune_gate_for_speech_intelligibility(&mut settings);
     settings.eq_db = preset_gains(preset);
 
     let selection = create_preferred_denoiser()?;
@@ -1087,6 +1100,21 @@ mod tests {
                 "invalid EQ gains in preset {key}"
             );
         }
+    }
+
+    #[test]
+    fn speech_gate_uses_less_aggressive_thresholds_and_audible_floor() {
+        let mut settings = EngineSettings::from_config(&Config::default(), false);
+        tune_gate_for_speech_intelligibility(&mut settings);
+
+        assert_eq!(settings.gate.threshold, 0.64);
+        assert_eq!(settings.gate.close_threshold, 0.48);
+        assert_eq!(settings.gate.hangover_ms, 420.0);
+        assert_eq!(settings.gate.onset_threshold, 0.30);
+        assert_eq!(settings.gate.onset_snr_db, 8.0);
+        assert_eq!(settings.gate.floor_gain, 0.08);
+        assert_eq!(settings.gate.sustain_snr_db, 5.0);
+        assert_eq!(settings.gate.sustain_threshold, 0.20);
     }
 
     #[test]

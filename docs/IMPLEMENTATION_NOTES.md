@@ -11,6 +11,12 @@ Status: DPDFNet, the in-memory test recorder, A/B playback, five EQ profiles and
 - The UI displays the active denoiser and the audio processing time as a percentage of one CPU core.
 - The app uses ONNX Runtime CPU execution. No NVIDIA GPU is required.
 
+### Speech-preserving denoising and gate
+
+- DPDFNet is configured with a 15 dB maximum per-bin attenuation limit. The limiter mixes a bounded share of the time-aligned original spectrum back into the enhanced spectrum; it does not disable the neural denoiser.
+- The adaptive gate uses a lower open/close threshold, a longer hangover, a more permissive onset/sustain rule, and a slightly higher closed-state floor to reduce clipped quiet syllables.
+- These values are a first speech-first balance based on the user's HP ZBook listening feedback. The trade-off must be checked again on the same microphone: preserve word beginnings and consonants without bringing clicks and keyboard taps back.
+
 ## Test recorder and A/B playback
 
 - The UI offers an explicitly initiated 5- or 10-second test.
@@ -37,7 +43,7 @@ Status: DPDFNet, the in-memory test recorder, A/B playback, five EQ profiles and
 - The only local upstream-source change adds Send to the stored frequency-map closure type and setter bound. The app does not set a custom map; the bound makes the dependency safely movable into Vidar's worker thread without unsafe code.
 - Original upstream revision: d5c351dfd7c31c5cd34e6790fbda04637cc4c91e.
 - The mono 48-kHz stretcher uses the cheaper preset, configured once before the live stream. Each 10-ms frame is sent through process_interleaved using stack buffers; no audio-thread heap allocation is intended.
-- Feminine: +4 semitones pitch, +2 semitones formant shift, plus a light presence EQ.
+- Feminine: +8 semitones pitch, +5 semitones formant shift, plus a light presence EQ. This is a stronger experimental shift and still needs subjective listening tests.
 - Demon: -6 semitones pitch, -3 semitones formant shift, darker EQ, soft saturation and a 25-ms feedback echo.
 - Natural is transparent and adds no pitch-shifter latency. The wrapper reads the selected effect from an atomic control so the UI can change it without restarting WASAPI. A short fade-in/out reduces switching artefacts.
 - The wrapper adds the audio-stretch output_latency() to the inner model delay and delays level measurements by the corresponding number of 10-ms frames so the adaptive gate stays aligned.

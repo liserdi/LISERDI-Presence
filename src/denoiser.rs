@@ -18,6 +18,10 @@ fn preferred_spec() -> DenoiseSpec {
         engine: DenoiseEngine::DpdfNet,
         dpdfnet_vad: "spectral".to_owned(),
         dpdfnet_model: "dpdfnet2_48khz_hr".to_owned(),
+        // Keep some of the original spectrum in every bin. This is a speech-first
+        // compromise: strong suppression remains, but quiet consonants are less
+        // likely to be completely erased by the model.
+        dpdfnet_attn_limit_db: Some(15.0),
         ..DenoiseSpec::default()
     }
 }
@@ -71,6 +75,7 @@ mod tests {
         assert_eq!(spec.engine, DenoiseEngine::DpdfNet);
         assert_eq!(spec.dpdfnet_vad, "spectral");
         assert_eq!(spec.dpdfnet_model, "dpdfnet2_48khz_hr");
+        assert_eq!(spec.dpdfnet_attn_limit_db, Some(15.0));
     }
 
     /// Loads the real ONNX model and runtime, then runs actual audio frames through it.

@@ -51,7 +51,7 @@ impl VoiceEffect {
     fn transpose_semitones(self) -> f32 {
         match self {
             Self::Natural => 0.0,
-            Self::Feminine => 4.0,
+            Self::Feminine => 8.0,
             Self::Demon => -6.0,
         }
     }
@@ -59,7 +59,7 @@ impl VoiceEffect {
     fn formant_semitones(self) -> f32 {
         match self {
             Self::Natural => 0.0,
-            Self::Feminine => 2.0,
+            Self::Feminine => 5.0,
             Self::Demon => -3.0,
         }
     }
@@ -329,6 +329,14 @@ mod tests {
         fn name(&self) -> &'static str {
             "test-model"
         }
+    }
+
+    #[test]
+    fn feminine_effect_uses_a_distinct_pitch_and_formant_shift() {
+        assert_eq!(VoiceEffect::Feminine.transpose_semitones(), 8.0);
+        assert_eq!(VoiceEffect::Feminine.formant_semitones(), 5.0);
+        assert_eq!(VoiceEffect::Demon.transpose_semitones(), -6.0);
+        assert_eq!(VoiceEffect::Demon.formant_semitones(), -3.0);
     }
 
     #[test]
