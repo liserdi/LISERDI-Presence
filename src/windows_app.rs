@@ -8,11 +8,13 @@ use vidar_config::{Config, EngineSettings};
 use vidar_win::router::{best_physical_mic, cable_render};
 use vidar_win::{AudioSystem, Endpoint, Flow, WinAudio};
 
-use crate::denoiser::RnNoiseDenoiser;
+use crate::denoiser::create_preferred_denoiser;
 
 pub struct LiserdiVoice {
     engine: Option<Engine>,
     status: String,
+    model_status: String,
+    fallback_warning: Option<String>,
     status_is_error: bool,
 }
 
@@ -20,7 +22,9 @@ impl Default for LiserdiVoice {
     fn default() -> Self {
         Self {
             engine: None,
-            status: "Готово. Натисни кнопку, щоб очистити звук мікрофона.".into(),
+            status: "Готово. Натисни кнопку, щоб увімкнути очищення голосу.".into(),
+            model_status: String::new(),
+            fallback_warning: None,
             status_is_error: false,
         }
     }
@@ -31,14 +35,18 @@ impl LiserdiVoice {
         if let Some(engine) = self.engine.take() {
             engine.stop();
             self.status = "Обробку вимкнено.".into();
+            self.model_status.clear();
+            self.fallback_warning = None;
             self.status_is_error = false;
             return;
         }
 
         match start_engine() {
-            Ok((engine, status)) => {
-                self.engine = Some(engine);
-                self.status = status;
+            Ok(started) => {
+                self.engine = Some(started.engine);
+                self.status = started.stream_status;
+                self.model_status = started.model_status;
+                self.fallback_warning = started.fallback_warning;
                 self.status_is_error = false;
             }
             Err(error) => {
@@ -82,19 +90,19 @@ impl eframe::App for LiserdiVoice {
 
         egui::CentralPanel::default().show(ui, |ui| {
             ui.vertical_centered(|ui| {
-                ui.add_space(24.0);
+                ui.add_space(20.0);
                 ui.heading(RichText::new("LISERDI Voice").size(28.0).strong());
                 ui.add_space(8.0);
                 ui.label(
-                    RichText::new("Чистіший голос для Discord")
+                    RichText::new("Локальне очищення голосу для Discord")
                         .size(15.0)
                         .color(Color32::from_gray(190)),
                 );
-                ui.add_space(34.0);
+                ui.add_space(28.0);
 
                 let clicked = ui
                     .add_sized(
-                        [320.0, 82.0],
+                        [320.0, 78.0],
                         egui::Button::new(RichText::new(button_label).size(18.0).strong())
                             .fill(button_fill),
                     )
@@ -104,7 +112,7 @@ impl eframe::App for LiserdiVoice {
                     self.toggle_processing();
                 }
 
-                ui.add_space(20.0);
+                ui.add_space(18.0);
                 let status_color = if self.status_is_error {
                     Color32::from_rgb(235, 116, 116)
                 } else if self.engine.is_some() {
@@ -114,21 +122,48 @@ impl eframe::App for LiserdiVoice {
                 };
                 ui.label(
                     RichText::new(self.status.as_str())
-                        .size(14.0)
+                        .size(13.0)
                         .color(status_color),
                 );
 
-                ui.add_space(18.0);
+                if let Some(engine) = self.engine.as_ref() {
+                    ui.add_space(8.0);
+                    ui.label(
+                        RichText::new(format!("Модель: {}", self.model_status))
+                            .size(13.0)
+                            .strong()
+                            .color(Color32::from_rgb(155, 205, 255)),
+                    );
+                    let load = engine.meters().snapshot().load * 100.0;
+                    ui.label(
+                        RichText::new(format!(
+                            "Навантаження аудіообробки: {load:.1}% одного ядра"
+                        ))
+                        .size(12.0)
+                        .color(Color32::from_gray(180)),
+                    );
+                }
+
+                if let Some(warning) = self.fallback_warning.as_deref() {
+                    ui.add_space(6.0);
+                    ui.label(
+                        RichText::new(warning)
+                            .size(11.0)
+                            .color(Color32::from_rgb(240, 174, 100)),
+                    );
+                }
+
+                ui.add_space(16.0);
                 ui.label(
                     RichText::new(
-                        "У Discord вибери мікрофон «CABLE Output (VB-Audio Virtual Cable)».",
+                        "У Discord вибери «CABLE Output (VB-Audio Virtual Cable)».",
                     )
                     .size(12.0)
                     .color(Color32::from_gray(170)),
                 );
                 ui.add_space(5.0);
                 ui.label(
-                    RichText::new("Обробка локальна. Голос не записується.")
+                    RichText::new("Звук обробляється на цьому ПК і не записується.")
                         .size(12.0)
                         .color(Color32::from_gray(145)),
                 );
@@ -141,8 +176,15 @@ impl eframe::App for LiserdiVoice {
     }
 }
 
+struct StartedEngine {
+    engine: Engine,
+    stream_status: String,
+    model_status: String,
+    fallback_warning: Option<String>,
+}
+
 /// Finds a physical input and an already-installed cable output. Windows defaults are not changed.
-fn start_engine() -> Result<(Engine, String), String> {
+fn start_engine() -> Result<StartedEngine, String> {
     let endpoints = std::thread::spawn(|| -> Result<(Endpoint, Endpoint), String> {
         let audio = WinAudio::new().map_err(|error| error.to_string())?;
 
@@ -163,7 +205,10 @@ fn start_engine() -> Result<(Engine, String), String> {
 
     let (microphone, cable_output) = endpoints;
     let settings = EngineSettings::from_config(&Config::default(), microphone.is_laptop_mic());
-    let denoiser = Box::new(RnNoiseDenoiser::new());
+
+    // DPDFNet is preferred. If its model or ONNX Runtime is unavailable, the UI states
+    // explicitly that the lighter RNNoise fallback is active.
+    let selection = create_preferred_denoiser()?;
 
     let engine = Engine::start(
         EngineConfig {
@@ -174,15 +219,20 @@ fn start_engine() -> Result<(Engine, String), String> {
             low_latency: false,
             bluetooth_buffer: microphone.bus.is_bluetooth(),
         },
-        Some(denoiser),
+        Some(selection.processor),
     )
     .map_err(|error| format!("Не вдалося запустити обробку: {error:?}"))?;
 
-    let status = format!(
+    let stream_status = format!(
         "Обробка активна: {} → {}",
         engine.info().input_name,
         engine.info().output_name
     );
 
-    Ok((engine, status))
+    Ok(StartedEngine {
+        engine,
+        stream_status,
+        model_status: selection.label.to_owned(),
+        fallback_warning: selection.warning,
+    })
 }
