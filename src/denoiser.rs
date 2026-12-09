@@ -2,9 +2,7 @@
 //!
 //! DPDFNet and its ONNX Runtime are loaded locally. No network access is performed at runtime.
 
-use vidar_denoise::{
-    create_with_fallback, DenoiseSpec, Engine as DenoiseEngine,
-};
+use vidar_denoise::{DenoiseSpec, Engine as DenoiseEngine, create_with_fallback};
 use vidar_dsp::Denoiser;
 
 pub struct DenoiserSelection {
