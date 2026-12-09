@@ -1,47 +1,64 @@
 # Third-party notices
 
-This repository is a private development project. No installer or binary release is produced
-by the current prototype. Before distributing a binary, the complete resolved dependency graph
-must be audited and its licence texts packaged.
+This is a private development project. The portable build is intended for testing by the project owner. A public binary release requires a complete resolved dependency licence report and a separate runtime network audit.
 
-## Vidar audio engine and DSP
+## Vidar audio engine, DSP and denoiser
 
-The prototype uses these Rust crates from Vidar as pinned Git dependencies:
+The application uses these pinned Rust crates from Vidar:
 
-- `vidar-audio`
-- `vidar-config`
-- `vidar-dsp`
-- `vidar-win`
+- vidar-audio
+- vidar-config
+- vidar-denoise
+- vidar-dsp
+- vidar-win
 
 Source: https://github.com/skraga/vidar  
-Pinned revision: `615e5b97667a754d8409c70191c0d460f3a4457f` (release v0.4.1)  
+Pinned revision: 615e5b97667a754d8409c70191c0d460f3a4457f (release v0.4.1)  
 Licence: MIT  
 Copyright: Copyright (c) 2026 Ihsan (@skttr87)
 
-The MIT licence text is retained in [third_party/licenses/VIDAR-MIT.txt](third_party/licenses/VIDAR-MIT.txt).
-The app does not use Vidar's desktop UI or updater. It does not call Vidar's VB-CABLE installer
-or endpoint-branding functions, and no VB-CABLE driver files are included in this repository.
+The MIT licence text is retained in third_party/licenses/VIDAR-MIT.txt. The app does not use Vidar's desktop UI, updater, driver installer, or endpoint-branding functions. VB-CABLE driver files are not bundled or redistributed.
 
-## nnnoiseless / RNNoise
+## DPDFNet Voice HD model
 
-The microphone denoiser uses `nnnoiseless` version `0.5.2`, a pure-Rust implementation derived
-from Xiph's RNNoise.
+The application uses the dpdfnet2_48khz_hr.onnx model as its preferred denoiser.
 
-Source: https://github.com/jneem/nnnoiseless  
-Licence: BSD 3-Clause  
-Copyright notices and conditions: [third_party/licenses/RNNOISE-BSD-3-Clause.txt](third_party/licenses/RNNOISE-BSD-3-Clause.txt)
+Source: https://huggingface.co/Ceva-IP/DPDFNet  
+Pinned model revision: dd6818d00f50c836fed43a6243ebe49116de5964  
+SHA-256: 7f0575a5cec0ba4ffd8f8bd657e06d007e4ccdd955d76faab922b9d3291dc14b  
+Licence: Apache-2.0 (model card and upstream project licence).  
+Copyright holder: the model card does not identify a specific copyright holder.
+
+The model is downloaded only during build/package preparation, verified by SHA-256, and distributed unmodified. The portable bundle includes a copy of the Apache-2.0 licence. No model download is performed by the running application.
+
+## Microsoft ONNX Runtime
+
+The portable package includes onnxruntime.dll from Microsoft's official NuGet package:
+
+- Package: Microsoft.ML.OnnxRuntime 1.32.0
+- Source: https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime/1.32.0
+- NuGet package SHA-256: a9150bc2992cbbb6722070da9910e1ffa989a8bfc67bdd5bb8e745ca755641db
+- Licence: MIT, with additional notices for third-party components included in the package.
+
+The package preparation script copies Microsoft's LICENSE and ThirdPartyNotices.txt into the portable bundle. The runtime is loaded locally; the app does not download ONNX Runtime at startup.
+
+## RNNoise fallback and build weights
+
+RNNoise is included through the pinned vidar-denoise dependency and serves as a lighter fallback if DPDFNet cannot load.
+
+- Source: https://github.com/xiph/rnnoise
+- Revision: 70f1d256acd4b34a572f999a05c87bf00b67730d (as recorded by the pinned Vidar revision)
+- Licence: BSD-3-Clause.
+- Model weights: fetched from https://media.xiph.org/rnnoise/models/ and verified against the SHA-256 recorded in the pinned dependency's third_party/rnnoise/model_version.
+
+The portable bundle includes the RNNoise COPYING and AUTHORS notices. Build weights are fetched into the Cargo Git checkout only to compile the dependency; they are not copied as loose runtime files because the dependency compiles them into the executable.
 
 ## VB-CABLE
 
-VB-CABLE is **not bundled, modified, installed, or redistributed** by LISERDI Voice. The user
-installs it separately from the official source: https://vb-audio.com/Cable/
+VB-CABLE is **not bundled, modified, installed, or redistributed** by LISERDI Voice. The user installs it separately from the official source: https://vb-audio.com/Cable/
 
-VB-CABLE is VB-Audio donationware with its own terms. LISERDI Voice does not claim ownership
-of it or repackage its driver.
+VB-CABLE is VB-Audio donationware with its own terms. LISERDI Voice does not claim ownership of it or repackage its driver.
 
 ## Remaining dependency notices
 
-The first source prototype does not yet contain a generated `Cargo.lock` or a complete
-third-party licence inventory for the transitive GUI and Windows dependencies. Do not publish
-or distribute binaries until the lockfile is committed and a complete licence report has been
-reviewed.
+The current manifest does not yet include a committed Cargo.lock or a generated complete third-party licence inventory for every resolved Rust dependency. Do not publish or redistribute this build as a public release until the lockfile is committed and the full licence report is reviewed.
