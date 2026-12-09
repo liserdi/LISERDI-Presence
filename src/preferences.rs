@@ -69,9 +69,15 @@ impl Preferences {
                 continue;
             };
             match key {
-                "microphone_id" => preferences.microphone_id = decode_hex(value).filter(|s| !s.is_empty()),
-                "microphone_name" => preferences.microphone_name = decode_hex(value).filter(|s| !s.is_empty()),
-                "voice_preset" if matches!(value, "natural" | "clear" | "warm" | "soft" | "radio") => {
+                "microphone_id" => {
+                    preferences.microphone_id = decode_hex(value).filter(|s| !s.is_empty())
+                }
+                "microphone_name" => {
+                    preferences.microphone_name = decode_hex(value).filter(|s| !s.is_empty())
+                }
+                "voice_preset"
+                    if matches!(value, "natural" | "clear" | "warm" | "soft" | "radio") =>
+                {
                     preferences.voice_preset = value.to_owned();
                 }
                 "voice_effect" if matches!(value, "natural" | "female" | "demon") => {
@@ -92,8 +98,14 @@ impl Preferences {
 
         let contents = format!(
             "{HEADER}\nmicrophone_id={}\nmicrophone_name={}\nvoice_preset={}\nvoice_effect={}\n",
-            self.microphone_id.as_deref().map(encode_hex).unwrap_or_default(),
-            self.microphone_name.as_deref().map(encode_hex).unwrap_or_default(),
+            self.microphone_id
+                .as_deref()
+                .map(encode_hex)
+                .unwrap_or_default(),
+            self.microphone_name
+                .as_deref()
+                .map(encode_hex)
+                .unwrap_or_default(),
             self.voice_preset,
             self.voice_effect
         );

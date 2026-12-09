@@ -106,7 +106,9 @@ impl Default for LiserdiVoice {
                 .find(|mic| Some(mic.id.as_str()) == preferences.microphone_id.as_deref())
                 .or_else(|| {
                     preferences.microphone_name.as_deref().and_then(|name| {
-                        microphones.iter().find(|mic| mic.name.eq_ignore_ascii_case(name))
+                        microphones
+                            .iter()
+                            .find(|mic| mic.name.eq_ignore_ascii_case(name))
                     })
                 });
             if let Some(microphone) = saved {
@@ -125,7 +127,8 @@ impl Default for LiserdiVoice {
         let voice_effect_control =
             VoiceEffectControl::new(VoiceEffect::from_key(&preferences.voice_effect));
         let status = if missing_saved_microphone {
-            "Збережений мікрофон не знайдено. Використовується пристрій Windows за замовчуванням.".into()
+            "Збережений мікрофон не знайдено. Використовується пристрій Windows за замовчуванням."
+                .into()
         } else {
             "Готово. Натисни кнопку, щоб увімкнути очищення голосу.".into()
         };
@@ -241,7 +244,9 @@ impl LiserdiVoice {
                 .find(|mic| mic.id == saved_id)
                 .or_else(|| {
                     saved_name.as_deref().and_then(|name| {
-                        self.microphones.iter().find(|mic| mic.name.eq_ignore_ascii_case(name))
+                        self.microphones
+                            .iter()
+                            .find(|mic| mic.name.eq_ignore_ascii_case(name))
                     })
                 });
             if let Some(microphone) = microphone {
@@ -1007,9 +1012,7 @@ fn start_engine(
             audio
                 .endpoint(id)
                 .filter(|endpoint| {
-                    endpoint.is_active()
-                        && endpoint.flow == Flow::Capture
-                        && !endpoint.is_virtual()
+                    endpoint.is_active() && endpoint.flow == Flow::Capture && !endpoint.is_virtual()
                 })
                 .ok_or_else(|| {
                     "Вибраний мікрофон більше недоступний. Онови список пристроїв.".to_owned()
