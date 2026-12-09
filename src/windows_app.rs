@@ -578,8 +578,7 @@ impl eframe::App for LiserdiVoice {
         visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, text);
         visuals.widgets.inactive.bg_fill = Color32::from_rgb(30, 43, 60);
         visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(30, 43, 60);
-        visuals.widgets.inactive.bg_stroke =
-            egui::Stroke::new(1.0, Color32::from_rgb(54, 72, 94));
+        visuals.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, Color32::from_rgb(54, 72, 94));
         visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, text);
         visuals.widgets.hovered.bg_fill = Color32::from_rgb(39, 61, 78);
         visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(39, 61, 78);
@@ -1245,10 +1244,7 @@ impl eframe::App for LiserdiVoice {
 fn card_frame() -> egui::Frame {
     egui::Frame::new()
         .fill(Color32::from_rgb(19, 28, 42))
-        .stroke(egui::Stroke::new(
-            1.0,
-            Color32::from_rgb(39, 55, 73),
-        ))
+        .stroke(egui::Stroke::new(1.0, Color32::from_rgb(39, 55, 73)))
         .corner_radius(egui::CornerRadius::same(14))
         .inner_margin(egui::Margin::same(14))
 }
@@ -1262,18 +1258,8 @@ fn section_heading(
     muted: Color32,
 ) {
     ui.horizontal(|ui| {
-        ui.label(
-            RichText::new(number)
-                .size(10.0)
-                .strong()
-                .color(accent),
-        );
-        ui.label(
-            RichText::new(title)
-                .size(16.0)
-                .strong()
-                .color(text),
-        );
+        ui.label(RichText::new(number).size(10.0).strong().color(accent));
+        ui.label(RichText::new(title).size(16.0).strong().color(text));
     });
     ui.add_space(2.0);
     ui.label(
