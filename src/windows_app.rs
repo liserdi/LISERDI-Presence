@@ -14,7 +14,7 @@ use vidar_win::router::{best_physical, best_physical_mic, cable_render};
 use vidar_win::{AudioSystem, Endpoint, Flow, WinAudio};
 
 use crate::denoiser::create_preferred_denoiser;
-use crate::voice_effect::{with_voice_effect, VoiceEffect, VoiceEffectControl};
+use crate::voice_effect::{VoiceEffect, VoiceEffectControl, with_voice_effect};
 
 const VOICE_PRESETS: [(&str, &str); 5] = [
     ("natural", "Природний"),
@@ -811,10 +811,7 @@ fn preset_label(preset: &str) -> &'static str {
 }
 
 /// Finds a physical input and an already-installed cable output. Windows defaults are not changed.
-fn start_engine(
-    preset: &str,
-    voice_effect: VoiceEffectControl,
-) -> Result<StartedEngine, String> {
+fn start_engine(preset: &str, voice_effect: VoiceEffectControl) -> Result<StartedEngine, String> {
     let endpoints = thread::spawn(|| -> Result<(Endpoint, Endpoint), String> {
         let audio = WinAudio::new().map_err(|error| error.to_string())?;
 

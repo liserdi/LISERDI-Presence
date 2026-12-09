@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering::Relaxed};
 
 use audio_stretch::Stretch;
-use vidar_dsp::{Denoiser, Frame, VoiceEq, EQ_BANDS, FRAME_SIZE, PCM_SCALE};
+use vidar_dsp::{Denoiser, EQ_BANDS, FRAME_SIZE, Frame, PCM_SCALE, VoiceEq};
 
 const SAMPLE_RATE: f32 = 48_000.0;
 const FADE_FRAMES: usize = 5;
@@ -356,9 +356,7 @@ mod tests {
                 let mut frame = [0.0; FRAME_SIZE];
                 for (i, sample) in frame.iter_mut().enumerate() {
                     let t = (frame_index * FRAME_SIZE + i) as f32 / SAMPLE_RATE;
-                    *sample = (2.0 * std::f32::consts::PI * 180.0 * t).sin()
-                        * PCM_SCALE
-                        * 0.4;
+                    *sample = (2.0 * std::f32::consts::PI * 180.0 * t).sin() * PCM_SCALE * 0.4;
                 }
                 model.process_frame(&mut frame);
                 assert!(frame.iter().all(|sample| sample.is_finite()));

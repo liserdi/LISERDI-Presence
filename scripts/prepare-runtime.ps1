@@ -118,6 +118,8 @@ Copy-Item -LiteralPath $ortNotices -Destination (Join-Path $licenseDirectory "ON
 Copy-Item -LiteralPath (Join-Path $rnnoiseRoot "COPYING") -Destination (Join-Path $licenseDirectory "RNNoise-COPYING.txt") -Force
 Copy-Item -LiteralPath (Join-Path $rnnoiseRoot "AUTHORS") -Destination (Join-Path $licenseDirectory "RNNoise-AUTHORS.txt") -Force
 Copy-Item -LiteralPath (Join-Path $upstreamRoot "third_party\licenses\Apache-2.0.txt") -Destination (Join-Path $licenseDirectory "DPDFNet-Apache-2.0.txt") -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot "third_party\licenses\AUDIO-STRETCH-MIT.txt") -Destination (Join-Path $licenseDirectory "audio-stretch-MIT.txt") -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot "third_party\licenses\AUDIO-STRETCH-NOTICE.md") -Destination (Join-Path $licenseDirectory "audio-stretch-NOTICE.md") -Force
 
 $modelHash = Get-Sha256 $modelPath
 $ortHash = Get-Sha256 (Join-Path $bundleRoot "onnxruntime.dll")

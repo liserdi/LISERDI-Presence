@@ -63,7 +63,7 @@ The optional experimental voice effects use audio-stretch 0.1.0:
 - Algorithm attribution: native Rust port of Signalsmith Stretch 1.3.2 by Geraint Luff / Signalsmith Audio Ltd.
 - Upstream revision used by the crate: d5c351dfd7c31c5cd34e6790fbda04637cc4c91e (audio-stretch source repository).
 
-The dependency is used for local phase-vocoder pitch shifting and formant adjustment. Its upstream LICENSE and NOTICE.md preserve Signalsmith attribution. The C++ reference sources in that repository are not linked into LISERDI Voice.
+The dependency is used for local phase-vocoder pitch shifting and formant adjustment. Its upstream LICENSE and NOTICE.md are retained in third_party/licenses/ and copied into the portable bundle's licenses/ folder. The C++ reference sources in that repository are not linked into LISERDI Voice.
 
 ## VB-CABLE
 
