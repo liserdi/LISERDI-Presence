@@ -23,6 +23,10 @@ jobs:
           targets: x86_64-pc-windows-msvc
           components: rustfmt, clippy
 
+      - name: Resolve pinned dependencies and prepare verified DPDFNet assets
+        shell: pwsh
+        run: ./scripts/prepare-runtime.ps1
+
       - name: Format check
         run: cargo fmt --all -- --check
 
@@ -31,20 +35,28 @@ jobs:
         run: pwsh -NoProfile -File scripts/check-runtime-network.ps1
 
       - name: Compile
-        run: cargo check
+        run: cargo check --locked
 
       - name: Tests
-        run: cargo test --all-targets
+        run: cargo test --all-targets --locked
 
       - name: Release build
-        run: cargo build --release
+        run: cargo build --release --locked
 
-      - name: Upload Windows x64 build
+      - name: Assemble portable package
+        shell: pwsh
+        run: |
+          Copy-Item -LiteralPath target/release/liserdi-voice.exe -Destination target/liserdi-voice-bundle/liserdi-voice.exe -Force
+          Copy-Item -LiteralPath Cargo.lock -Destination target/liserdi-voice-bundle/Cargo.lock -Force
+          Copy-Item -LiteralPath README.md -Destination target/liserdi-voice-bundle/PROJECT-README.md -Force
+          Copy-Item -LiteralPath THIRD_PARTY_NOTICES.md -Destination target/liserdi-voice-bundle/THIRD_PARTY_NOTICES.md -Force
+          Write-Host "Portable package contents:"
+          Get-ChildItem -LiteralPath target/liserdi-voice-bundle -Recurse | Select-Object FullName, Length
+
+      - name: Upload Windows x64 portable build with DPDFNet
         uses: actions/upload-artifact@v4
         with:
-          name: liserdi-voice-windows-x64
-          path: |
-            target/release/liserdi-voice.exe
-            Cargo.lock
+          name: liserdi-voice-windows-x64-dpdfnet
+          path: target/liserdi-voice-bundle/
           if-no-files-found: error
           retention-days: 14
