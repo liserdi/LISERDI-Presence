@@ -44,6 +44,13 @@ jobs:
       - name: Tests
         run: cargo test --all-targets --locked
 
+      - name: DPDFNet runtime smoke test
+        shell: pwsh
+        run: |
+          $env:VIDAR_MODELS_DIR = Join-Path $PWD "target/liserdi-voice-bundle/models"
+          $env:ORT_DYLIB_PATH = Join-Path $PWD "target/liserdi-voice-bundle/onnxruntime.dll"
+          cargo test --locked dpdfnet_runtime_loads_and_processes_audio_frames -- --ignored --nocapture
+
       - name: Release build
         run: cargo build --release --locked
 
