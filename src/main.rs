@@ -3,6 +3,8 @@
 #[cfg(windows)]
 mod denoiser;
 #[cfg(windows)]
+mod preferences;
+#[cfg(windows)]
 mod voice_effect;
 #[cfg(windows)]
 mod windows_app;

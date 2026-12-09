@@ -14,6 +14,7 @@ use vidar_win::router::{best_physical, best_physical_mic, cable_render};
 use vidar_win::{AudioSystem, Endpoint, Flow, WinAudio};
 
 use crate::denoiser::create_preferred_denoiser;
+use crate::preferences::Preferences;
 use crate::voice_effect::{VoiceEffect, VoiceEffectControl, with_voice_effect};
 
 const VOICE_PRESETS: [(&str, &str); 5] = [
@@ -64,6 +65,8 @@ pub struct LiserdiVoice {
     engine: Option<Engine>,
     active_settings: Option<EngineSettings>,
     microphone_id: Option<String>,
+    microphones: Vec<Endpoint>,
+    preferences: Preferences,
     voice_preset: String,
     selected_voice_effect: String,
     voice_effect_control: VoiceEffectControl,
@@ -93,14 +96,50 @@ pub struct LiserdiVoice {
 impl Default for LiserdiVoice {
     fn default() -> Self {
         let (test_tx, test_rx) = mpsc::channel();
+        let mut preferences = Preferences::load();
+        let microphones = enumerate_physical_microphones();
+        let mut missing_saved_microphone = false;
+
+        if preferences.microphone_id.is_some() {
+            let saved = microphones
+                .iter()
+                .find(|mic| Some(mic.id.as_str()) == preferences.microphone_id.as_deref())
+                .or_else(|| {
+                    preferences.microphone_name.as_deref().and_then(|name| {
+                        microphones.iter().find(|mic| mic.name.eq_ignore_ascii_case(name))
+                    })
+                });
+            if let Some(microphone) = saved {
+                preferences.microphone_id = Some(microphone.id.clone());
+                preferences.microphone_name = Some(microphone.name.clone());
+            } else {
+                preferences.microphone_id = None;
+                preferences.microphone_name = None;
+                missing_saved_microphone = true;
+            }
+        }
+        if missing_saved_microphone {
+            let _ = preferences.save();
+        }
+
+        let voice_effect_control =
+            VoiceEffectControl::new(VoiceEffect::from_key(&preferences.voice_effect));
+        let status = if missing_saved_microphone {
+            "Збережений мікрофон не знайдено. Використовується пристрій Windows за замовчуванням.".into()
+        } else {
+            "Готово. Натисни кнопку, щоб увімкнути очищення голосу.".into()
+        };
+
         Self {
             engine: None,
             active_settings: None,
             microphone_id: None,
-            voice_preset: "natural".into(),
-            selected_voice_effect: "natural".into(),
-            voice_effect_control: VoiceEffectControl::default(),
-            status: "Готово. Натисни кнопку, щоб увімкнути очищення голосу.".into(),
+            microphones,
+            preferences: preferences.clone(),
+            voice_preset: preferences.voice_preset.clone(),
+            selected_voice_effect: preferences.voice_effect.clone(),
+            voice_effect_control,
+            status,
             model_status: String::new(),
             fallback_warning: None,
             status_is_error: false,
@@ -138,7 +177,11 @@ impl LiserdiVoice {
             return;
         }
 
-        match start_engine(&self.voice_preset, self.voice_effect_control.clone()) {
+        match start_engine(
+            &self.voice_preset,
+            self.voice_effect_control.clone(),
+            self.preferences.microphone_id.clone(),
+        ) {
             Ok(started) => {
                 self.microphone_id = Some(started.microphone_id);
                 self.active_settings = Some(started.settings);
@@ -165,16 +208,53 @@ impl LiserdiVoice {
             engine.controls().set_eq(gains);
         }
         let label = preset_label(preset);
+        self.preferences.voice_preset = preset.to_owned();
         self.status = format!("Профіль голосу: {label}.");
         self.status_is_error = false;
+        self.persist_preferences();
     }
 
     fn apply_voice_effect(&mut self, key: &str) {
         let effect = VoiceEffect::from_key(key);
         self.selected_voice_effect = effect.key().to_owned();
         self.voice_effect_control.set(effect);
+        self.preferences.voice_effect = effect.key().to_owned();
         self.status = format!("Голосовий ефект: {}.", effect.label());
         self.status_is_error = false;
+        self.persist_preferences();
+    }
+
+    fn persist_preferences(&mut self) {
+        if let Err(error) = self.preferences.save() {
+            self.status = format!("Не вдалося зберегти налаштування: {error}");
+            self.status_is_error = true;
+        }
+    }
+
+    fn refresh_microphones(&mut self) {
+        self.microphones = enumerate_physical_microphones();
+        if let Some(saved_id) = self.preferences.microphone_id.clone() {
+            let saved_name = self.preferences.microphone_name.clone();
+            let microphone = self
+                .microphones
+                .iter()
+                .find(|mic| mic.id == saved_id)
+                .or_else(|| {
+                    saved_name.as_deref().and_then(|name| {
+                        self.microphones.iter().find(|mic| mic.name.eq_ignore_ascii_case(name))
+                    })
+                });
+            if let Some(microphone) = microphone {
+                self.preferences.microphone_id = Some(microphone.id.clone());
+                self.preferences.microphone_name = Some(microphone.name.clone());
+            } else {
+                self.preferences.microphone_id = None;
+                self.preferences.microphone_name = None;
+                self.status = "Збережений мікрофон недоступний. Вибери інший пристрій.".into();
+                self.status_is_error = true;
+            }
+        }
+        self.persist_preferences();
     }
 
     fn refresh_health(&mut self) {
@@ -566,6 +646,83 @@ impl eframe::App for LiserdiVoice {
 
                     ui.add_space(10.0);
                     ui.separator();
+                    ui.heading("Мікрофон");
+
+                    let microphones = self.microphones.clone();
+                    let mut selected_microphone_id = self.preferences.microphone_id.clone();
+                    let selected_microphone_label = selected_microphone_id
+                        .as_deref()
+                        .and_then(|id| microphones.iter().find(|mic| mic.id == id))
+                        .map_or("Автовибір Windows", |mic| mic.name.as_str());
+                    let microphone_before = selected_microphone_id.clone();
+                    let mut refresh_microphones = false;
+                    ui.horizontal(|ui| {
+                        ui.add_enabled_ui(!active, |ui| {
+                            egui::ComboBox::from_id_salt("input_microphone")
+                                .selected_text(selected_microphone_label)
+                                .show_ui(ui, |ui| {
+                                    ui.selectable_value(
+                                        &mut selected_microphone_id,
+                                        None,
+                                        "Автовибір Windows",
+                                    );
+                                    for microphone in &microphones {
+                                        ui.selectable_value(
+                                            &mut selected_microphone_id,
+                                            Some(microphone.id.clone()),
+                                            microphone.name.as_str(),
+                                        );
+                                    }
+                                });
+                        });
+                        if ui
+                            .add_enabled(!active, egui::Button::new("Оновити"))
+                            .clicked()
+                        {
+                            refresh_microphones = true;
+                        }
+                    });
+                    if microphone_before != selected_microphone_id {
+                        self.preferences.microphone_id = selected_microphone_id;
+                        self.preferences.microphone_name = self
+                            .preferences
+                            .microphone_id
+                            .as_deref()
+                            .and_then(|id| {
+                                self.microphones
+                                    .iter()
+                                    .find(|mic| mic.id == id)
+                                    .map(|mic| mic.name.clone())
+                            });
+                        self.status = self
+                            .preferences
+                            .microphone_name
+                            .as_ref()
+                            .map_or("Мікрофон: автовибір Windows.".to_owned(), |name| {
+                                format!("Мікрофон: {name}.")
+                            });
+                        self.status_is_error = false;
+                        self.persist_preferences();
+                    }
+                    if refresh_microphones {
+                        self.refresh_microphones();
+                    }
+                    if active {
+                        ui.label(
+                            RichText::new("Щоб змінити пристрій, спочатку вимкни обробку.")
+                                .size(11.0)
+                                .color(Color32::from_gray(155)),
+                        );
+                    } else if microphones.is_empty() {
+                        ui.label(
+                            RichText::new("Не знайдено активних фізичних мікрофонів.")
+                                .size(11.0)
+                                .color(Color32::from_gray(155)),
+                        );
+                    }
+
+                    ui.add_space(10.0);
+                    ui.separator();
                     ui.heading("Профіль голосу");
 
                     let preset_before = self.voice_preset.clone();
@@ -811,15 +968,59 @@ fn preset_label(preset: &str) -> &'static str {
 }
 
 /// Finds a physical input and an already-installed cable output. Windows defaults are not changed.
-fn start_engine(preset: &str, voice_effect: VoiceEffectControl) -> Result<StartedEngine, String> {
-    let endpoints = thread::spawn(|| -> Result<(Endpoint, Endpoint), String> {
-        let audio = WinAudio::new().map_err(|error| error.to_string())?;
-
-        let microphone = audio
+fn enumerate_physical_microphones() -> Vec<Endpoint> {
+    thread::spawn(|| {
+        let audio = WinAudio::new().ok()?;
+        let default_id = audio
             .default_endpoint(Flow::Capture)
             .filter(|endpoint| endpoint.is_active() && !endpoint.is_virtual())
-            .or_else(|| best_physical_mic(&audio))
-            .ok_or_else(|| "Фізичний мікрофон не знайдено.".to_owned())?;
+            .map(|endpoint| endpoint.id);
+        let mut microphones = audio
+            .endpoints(Flow::Capture)
+            .into_iter()
+            .filter(|endpoint| endpoint.is_active() && !endpoint.is_virtual())
+            .collect::<Vec<_>>();
+        microphones.sort_by(|left, right| {
+            let left_default = default_id.as_deref() == Some(left.id.as_str());
+            let right_default = default_id.as_deref() == Some(right.id.as_str());
+            right_default
+                .cmp(&left_default)
+                .then_with(|| left.name.to_lowercase().cmp(&right.name.to_lowercase()))
+        });
+        Some(microphones)
+    })
+    .join()
+    .ok()
+    .flatten()
+    .unwrap_or_default()
+}
+
+fn start_engine(
+    preset: &str,
+    voice_effect: VoiceEffectControl,
+    selected_microphone_id: Option<String>,
+) -> Result<StartedEngine, String> {
+    let endpoints = thread::spawn(move || -> Result<(Endpoint, Endpoint), String> {
+        let audio = WinAudio::new().map_err(|error| error.to_string())?;
+
+        let microphone = if let Some(id) = selected_microphone_id.as_deref() {
+            audio
+                .endpoint(id)
+                .filter(|endpoint| {
+                    endpoint.is_active()
+                        && endpoint.flow == Flow::Capture
+                        && !endpoint.is_virtual()
+                })
+                .ok_or_else(|| {
+                    "Вибраний мікрофон більше недоступний. Онови список пристроїв.".to_owned()
+                })?
+        } else {
+            audio
+                .default_endpoint(Flow::Capture)
+                .filter(|endpoint| endpoint.is_active() && !endpoint.is_virtual())
+                .or_else(|| best_physical_mic(&audio))
+                .ok_or_else(|| "Фізичний мікрофон не знайдено.".to_owned())?
+        };
 
         let cable_output = cable_render(&audio, None).ok_or_else(|| {
             "VB-CABLE не знайдено. Встанови його окремо з офіційного сайту VB-Audio.".to_owned()
