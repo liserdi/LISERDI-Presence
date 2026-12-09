@@ -295,12 +295,9 @@ impl VoiceEffectDenoiser {
         for sample in frame.iter_mut() {
             let input = (*sample * NORMALIZE).clamp(-1.5, 1.5);
             let len = self.ghost_delay.len();
-            let tap_a_index =
-                (self.ghost_position + len - GHOST_TAP_A) % len;
-            let tap_b_index =
-                (self.ghost_position + len - GHOST_TAP_B) % len;
-            let taps = self.ghost_delay[tap_a_index] * 0.62
-                + self.ghost_delay[tap_b_index] * 0.38;
+            let tap_a_index = (self.ghost_position + len - GHOST_TAP_A) % len;
+            let tap_b_index = (self.ghost_position + len - GHOST_TAP_B) % len;
+            let taps = self.ghost_delay[tap_a_index] * 0.62 + self.ghost_delay[tap_b_index] * 0.38;
 
             // A one-pole low-pass in the feedback path keeps repeats soft.
             self.ghost_lowpass += (taps - self.ghost_lowpass) * 0.24;
