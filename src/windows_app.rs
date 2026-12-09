@@ -560,379 +560,676 @@ impl Drop for LiserdiVoice {
 impl eframe::App for LiserdiVoice {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let context = ui.ctx().clone();
-        context.set_visuals(egui::Visuals::dark());
+        let mut visuals = egui::Visuals::dark();
+        let background = Color32::from_rgb(11, 16, 27);
+        let panel = Color32::from_rgb(20, 29, 43);
+        let accent = Color32::from_rgb(76, 205, 186);
+        let text = Color32::from_rgb(235, 242, 249);
+        let muted = Color32::from_rgb(151, 166, 184);
+
+        visuals.panel_fill = background;
+        visuals.window_fill = background;
+        visuals.extreme_bg_color = Color32::from_rgb(8, 12, 20);
+        visuals.faint_bg_color = Color32::from_rgb(28, 39, 55);
+        visuals.hyperlink_color = accent;
+        visuals.selection.bg_fill = Color32::from_rgb(35, 105, 103);
+        visuals.window_stroke = egui::Stroke::new(1.0, Color32::from_rgb(43, 59, 77));
+        visuals.widgets.noninteractive.bg_fill = panel;
+        visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, text);
+        visuals.widgets.inactive.bg_fill = Color32::from_rgb(30, 43, 60);
+        visuals.widgets.inactive.weak_bg_fill = Color32::from_rgb(30, 43, 60);
+        visuals.widgets.inactive.bg_stroke =
+            egui::Stroke::new(1.0, Color32::from_rgb(54, 72, 94));
+        visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, text);
+        visuals.widgets.hovered.bg_fill = Color32::from_rgb(39, 61, 78);
+        visuals.widgets.hovered.weak_bg_fill = Color32::from_rgb(39, 61, 78);
+        visuals.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, accent);
+        visuals.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, text);
+        visuals.widgets.active.bg_fill = Color32::from_rgb(35, 105, 103);
+        visuals.widgets.active.weak_bg_fill = Color32::from_rgb(35, 105, 103);
+        visuals.widgets.active.bg_stroke = egui::Stroke::new(1.0, accent);
+        visuals.widgets.active.fg_stroke = egui::Stroke::new(1.0, text);
+        visuals.widgets.inactive.corner_radius = egui::CornerRadius::same(9);
+        visuals.widgets.hovered.corner_radius = egui::CornerRadius::same(9);
+        visuals.widgets.active.corner_radius = egui::CornerRadius::same(9);
+        context.set_visuals(visuals);
+
         self.refresh_test_events();
         self.refresh_health();
 
         let active = self.engine.is_some();
+        let can_change_options = matches!(self.test_phase, TestPhase::Idle | TestPhase::Ready);
         let (button_label, button_fill) = if active {
-            ("ВИМКНУТИ", Color32::from_rgb(153, 54, 54))
+            ("ВИМКНУТИ ОБРОБКУ", Color32::from_rgb(137, 62, 70))
         } else {
-            ("УВІМКНУТИ ЧИСТИЙ ГОЛОС", Color32::from_rgb(42, 117, 91))
+            ("УВІМКНУТИ ЧИСТИЙ ГОЛОС", Color32::from_rgb(35, 139, 119))
         };
 
-        egui::CentralPanel::default().show(ui, |ui| {
-            egui::ScrollArea::vertical()
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
-                    ui.vertical_centered(|ui| {
-                        ui.add_space(12.0);
-                        ui.heading(RichText::new("LISERDI Voice").size(28.0).strong());
-                        ui.add_space(6.0);
-                        ui.label(
-                            RichText::new("Локальне очищення голосу для Discord")
-                                .size(14.0)
-                                .color(Color32::from_gray(190)),
-                        );
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::new()
+                    .fill(background)
+                    .inner_margin(egui::Margin::same(18)),
+            )
+            .show(ui, |ui| {
+                egui::ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        ui.add_space(4.0);
+
+                        ui.horizontal(|ui| {
+                            egui::Frame::new()
+                                .fill(Color32::from_rgb(25, 72, 77))
+                                .stroke(egui::Stroke::new(
+                                    1.0,
+                                    Color32::from_rgb(55, 137, 133),
+                                ))
+                                .corner_radius(egui::CornerRadius::same(12))
+                                .inner_margin(egui::Margin::same(11))
+                                .show(ui, |ui| {
+                                    ui.label(
+                                        RichText::new("LV")
+                                            .size(20.0)
+                                            .strong()
+                                            .color(accent),
+                                    );
+                                });
+
+                            ui.add_space(10.0);
+                            ui.vertical(|ui| {
+                                ui.label(
+                                    RichText::new("LISERDI Voice")
+                                        .size(28.0)
+                                        .strong()
+                                        .color(text),
+                                );
+                                ui.label(
+                                    RichText::new("Чистий голос. Локальна обробка.")
+                                        .size(13.0)
+                                        .color(muted),
+                                );
+                            });
+
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    let (label, fill, dot) = if active {
+                                        (
+                                            "ПРАЦЮЄ",
+                                            Color32::from_rgb(22, 68, 58),
+                                            Color32::from_rgb(100, 228, 177),
+                                        )
+                                    } else {
+                                        (
+                                            "ГОТОВО",
+                                            Color32::from_rgb(35, 47, 64),
+                                            Color32::from_rgb(155, 174, 195),
+                                        )
+                                    };
+                                    egui::Frame::new()
+                                        .fill(fill)
+                                        .corner_radius(egui::CornerRadius::same(18))
+                                        .inner_margin(egui::Margin::same(9))
+                                        .show(ui, |ui| {
+                                            ui.horizontal(|ui| {
+                                                ui.label(
+                                                    RichText::new("●")
+                                                        .color(dot)
+                                                        .size(11.0),
+                                                );
+                                                ui.label(
+                                                    RichText::new(label)
+                                                        .size(10.0)
+                                                        .strong()
+                                                        .color(text),
+                                                );
+                                            });
+                                        });
+                                },
+                            );
+                        });
+
                         ui.add_space(18.0);
 
-                        let clicked = ui
-                            .add_sized(
-                                [320.0, 70.0],
-                                egui::Button::new(
-                                    RichText::new(button_label).size(18.0).strong(),
-                                )
-                                .fill(button_fill),
-                            )
-                            .clicked();
-
-                        if clicked {
-                            self.toggle_processing();
-                        }
-
-                        ui.add_space(12.0);
-                        let status_color = if self.status_is_error {
-                            Color32::from_rgb(235, 116, 116)
-                        } else if self.engine.is_some() {
-                            Color32::from_rgb(120, 210, 160)
-                        } else {
-                            Color32::from_gray(205)
-                        };
-                        ui.label(
-                            RichText::new(self.status.as_str())
-                                .size(13.0)
-                                .color(status_color),
-                        );
-
-                        if let Some(engine) = self.engine.as_ref() {
-                            ui.add_space(6.0);
-                            ui.label(
-                                RichText::new(format!("Модель: {}", self.model_status))
-                                    .size(13.0)
-                                    .strong()
-                                    .color(Color32::from_rgb(155, 205, 255)),
-                            );
-                            let load = engine.meters().snapshot().load * 100.0;
-                            ui.label(
-                                RichText::new(format!(
-                                    "Навантаження аудіообробки: {load:.1}% одного ядра"
-                                ))
-                                .size(12.0)
-                                .color(Color32::from_gray(180)),
-                            );
-                        }
-
-                        if let Some(warning) = self.fallback_warning.as_deref() {
-                            ui.add_space(5.0);
-                            ui.label(
-                                RichText::new(warning)
-                                    .size(11.0)
-                                    .color(Color32::from_rgb(240, 174, 100)),
-                            );
-                        }
-
-                        ui.add_space(12.0);
-                        ui.label(
-                            RichText::new("У Discord вибери «CABLE Output (VB-Audio Virtual Cable)».")
-                                .size(12.0)
-                                .color(Color32::from_gray(170)),
-                        );
-                    });
-
-                    ui.add_space(10.0);
-                    ui.separator();
-                    ui.heading("Мікрофон");
-
-                    let microphones = self.microphones.clone();
-                    let mut selected_microphone_id = self.preferences.microphone_id.clone();
-                    let selected_microphone_label = selected_microphone_id
-                        .as_deref()
-                        .and_then(|id| microphones.iter().find(|mic| mic.id == id))
-                        .map_or("Автовибір Windows", |mic| mic.name.as_str());
-                    let microphone_before = selected_microphone_id.clone();
-                    let mut refresh_microphones = false;
-                    ui.horizontal(|ui| {
-                        ui.add_enabled_ui(!active, |ui| {
-                            egui::ComboBox::from_id_salt("input_microphone")
-                                .selected_text(selected_microphone_label)
-                                .show_ui(ui, |ui| {
-                                    ui.selectable_value(
-                                        &mut selected_microphone_id,
-                                        None,
-                                        "Автовибір Windows",
-                                    );
-                                    for microphone in &microphones {
-                                        ui.selectable_value(
-                                            &mut selected_microphone_id,
-                                            Some(microphone.id.clone()),
-                                            microphone.name.as_str(),
-                                        );
-                                    }
-                                });
-                        });
-                        if ui
-                            .add_enabled(!active, egui::Button::new("Оновити"))
-                            .clicked()
-                        {
-                            refresh_microphones = true;
-                        }
-                    });
-                    if microphone_before != selected_microphone_id {
-                        self.preferences.microphone_id = selected_microphone_id;
-                        self.preferences.microphone_name = self
-                            .preferences
-                            .microphone_id
-                            .as_deref()
-                            .and_then(|id| {
-                                self.microphones
-                                    .iter()
-                                    .find(|mic| mic.id == id)
-                                    .map(|mic| mic.name.clone())
-                            });
-                        self.status = self
-                            .preferences
-                            .microphone_name
-                            .as_ref()
-                            .map_or("Мікрофон: автовибір Windows.".to_owned(), |name| {
-                                format!("Мікрофон: {name}.")
-                            });
-                        self.status_is_error = false;
-                        self.persist_preferences();
-                    }
-                    if refresh_microphones {
-                        self.refresh_microphones();
-                    }
-                    if active {
-                        ui.label(
-                            RichText::new("Щоб змінити пристрій, спочатку вимкни обробку.")
-                                .size(11.0)
-                                .color(Color32::from_gray(155)),
-                        );
-                    } else if microphones.is_empty() {
-                        ui.label(
-                            RichText::new("Не знайдено активних фізичних мікрофонів.")
-                                .size(11.0)
-                                .color(Color32::from_gray(155)),
-                        );
-                    }
-
-                    ui.add_space(10.0);
-                    ui.separator();
-                    ui.heading("Профіль голосу");
-
-                    let preset_before = self.voice_preset.clone();
-                    ui.add_enabled_ui(
-                        matches!(self.test_phase, TestPhase::Idle | TestPhase::Ready),
-                        |ui| {
-                            egui::ComboBox::from_label("Звучання")
-                                .selected_text(preset_label(&self.voice_preset))
-                                .show_ui(ui, |ui| {
-                                    for (key, label) in VOICE_PRESETS {
-                                        ui.selectable_value(
-                                            &mut self.voice_preset,
-                                            key.to_owned(),
-                                            label,
-                                        );
-                                    }
-                                });
-                        },
-                    );
-                    if preset_before != self.voice_preset {
-                        let selected = self.voice_preset.clone();
-                        self.apply_voice_preset(&selected);
-                    }
-                    ui.label(
-                        RichText::new("Профіль змінює тембр після шумозаглушення, не замінюючи DPDFNet.")
-                            .size(11.0)
-                            .color(Color32::from_gray(160)),
-                    );
-
-                    ui.add_space(10.0);
-                    ui.separator();
-                    ui.heading("Розважальний ефект");
-                    ui.label(
-                        RichText::new("Зміна висоти й формант після шумозаглушення.")
-                            .size(11.0)
-                            .color(Color32::from_gray(170)),
-                    );
-                    let effect_before = self.selected_voice_effect.clone();
-                    let effect_label = VOICE_EFFECTS
-                        .iter()
-                        .find(|(key, _)| *key == self.selected_voice_effect.as_str())
-                        .map_or("Звичайний", |(_, label)| *label);
-                    ui.add_enabled_ui(
-                        matches!(self.test_phase, TestPhase::Idle | TestPhase::Ready),
-                        |ui| {
-                            egui::ComboBox::from_label("Голос")
-                                .selected_text(effect_label)
-                                .show_ui(ui, |ui| {
-                                    for (key, label) in VOICE_EFFECTS {
-                                        ui.selectable_value(
-                                            &mut self.selected_voice_effect,
-                                            key.to_owned(),
-                                            label,
-                                        );
-                                    }
-                                });
-                        },
-                    );
-                    if effect_before != self.selected_voice_effect {
-                        let selected = self.selected_voice_effect.clone();
-                        self.apply_voice_effect(&selected);
-                    }
-
-                    ui.add_space(10.0);
-                    ui.separator();
-                    ui.heading("Тест мікрофона");
-                    ui.label(
-                        RichText::new("Запиши короткий фрагмент і перемикай оригінал / очищений голос.")
-                            .size(12.0)
-                            .color(Color32::from_gray(190)),
-                    );
-
-                    ui.horizontal(|ui| {
-                        ui.label("Тривалість:");
-                        egui::ComboBox::from_id_salt("voice_test_duration")
-                            .selected_text(format!("{} секунд", self.test_seconds))
-                            .show_ui(ui, |ui| {
-                                ui.selectable_value(&mut self.test_seconds, 5, "5 секунд");
-                                ui.selectable_value(&mut self.test_seconds, 10, "10 секунд");
-                            });
-                    });
-
-                    match self.test_phase {
-                        TestPhase::Recording => {
-                            ui.add(
-                                egui::ProgressBar::new(self.test_progress)
-                                    .show_percentage()
-                                    .text("Запис голосу"),
-                            );
-                            if ui.button("Скасувати запис").clicked() {
-                                self.cancel_test_recording();
-                            }
-                        }
-                        TestPhase::Processing => {
+                        card_frame().show(ui, |ui| {
                             ui.horizontal(|ui| {
-                                ui.spinner();
-                                ui.label("Обробляю запис через шумозаглушення…");
+                                ui.vertical(|ui| {
+                                    ui.label(
+                                        RichText::new("ОБРОБКА МІКРОФОНА")
+                                            .size(10.0)
+                                            .strong()
+                                            .color(accent),
+                                    );
+                                    ui.add_space(3.0);
+                                    ui.label(
+                                        RichText::new(if active {
+                                            "Твій голос очищується"
+                                        } else {
+                                            "Готовий до запуску"
+                                        })
+                                        .size(20.0)
+                                        .strong()
+                                        .color(text),
+                                    );
+                                });
                             });
-                        }
-                        TestPhase::Playing(_) => {
-                            ui.label(
-                                RichText::new("Відтворення повторюється до натискання «Стоп».")
-                                    .size(11.0)
-                                    .color(Color32::from_gray(170)),
-                            );
-                        }
-                        TestPhase::Idle | TestPhase::Ready => {
-                            let can_record = active && self.test_worker.is_none();
-                            if ui
-                                .add_enabled(can_record, egui::Button::new("Записати тест"))
-                                .clicked()
-                            {
-                                self.start_test_recording();
+
+                            ui.add_space(13.0);
+                            let clicked = ui
+                                .add_sized(
+                                    [ui.available_width(), 58.0],
+                                    egui::Button::new(
+                                        RichText::new(button_label).size(16.0).strong(),
+                                    )
+                                    .fill(button_fill),
+                                )
+                                .clicked();
+                            if clicked {
+                                self.toggle_processing();
                             }
-                            if !active {
+
+                            ui.add_space(10.0);
+                            let status_color = if self.status_is_error {
+                                Color32::from_rgb(245, 133, 133)
+                            } else if active {
+                                Color32::from_rgb(119, 220, 177)
+                            } else {
+                                muted
+                            };
+                            ui.label(
+                                RichText::new(format!("●  {}", self.status))
+                                    .size(12.0)
+                                    .color(status_color),
+                            );
+
+                            if active {
+                                ui.add_space(8.0);
+                                ui.horizontal_wrapped(|ui| {
+                                    egui::Frame::new()
+                                        .fill(Color32::from_rgb(27, 43, 60))
+                                        .corner_radius(egui::CornerRadius::same(8))
+                                        .inner_margin(egui::Margin::same(8))
+                                        .show(ui, |ui| {
+                                            ui.vertical(|ui| {
+                                                ui.label(
+                                                    RichText::new("МОДЕЛЬ")
+                                                        .size(9.0)
+                                                        .strong()
+                                                        .color(muted),
+                                                );
+                                                ui.label(
+                                                    RichText::new(self.model_status.as_str())
+                                                        .size(12.0)
+                                                        .strong()
+                                                        .color(Color32::from_rgb(173, 213, 255)),
+                                                );
+                                            });
+                                        });
+                                    if let Some(engine) = self.engine.as_ref() {
+                                        let load = engine.meters().snapshot().load * 100.0;
+                                        egui::Frame::new()
+                                            .fill(Color32::from_rgb(27, 43, 60))
+                                            .corner_radius(egui::CornerRadius::same(8))
+                                            .inner_margin(egui::Margin::same(8))
+                                            .show(ui, |ui| {
+                                                ui.vertical(|ui| {
+                                                    ui.label(
+                                                        RichText::new("CPU")
+                                                            .size(9.0)
+                                                            .strong()
+                                                            .color(muted),
+                                                    );
+                                                    ui.label(
+                                                        RichText::new(format!(
+                                                            "{load:.1}% одного ядра"
+                                                        ))
+                                                        .size(12.0)
+                                                        .strong()
+                                                        .color(text),
+                                                    );
+                                                });
+                                            });
+                                    }
+                                });
+                            }
+
+                            if let Some(warning) = self.fallback_warning.as_deref() {
+                                ui.add_space(8.0);
                                 ui.label(
-                                    RichText::new("Спочатку увімкни очищення голосу.")
+                                    RichText::new(format!("Увага: {warning}"))
                                         .size(11.0)
-                                        .color(Color32::from_gray(155)),
+                                        .color(Color32::from_rgb(244, 183, 111)),
                                 );
                             }
-                        }
-                    }
 
-                    ui.label(
-                        RichText::new(self.test_status.as_str())
-                            .size(11.0)
-                            .color(Color32::from_gray(175)),
-                    );
+                            ui.add_space(8.0);
+                            ui.label(
+                                RichText::new(
+                                    "У Discord як пристрій введення вибери CABLE Output (VB-Audio Virtual Cable).",
+                                )
+                                .size(11.0)
+                                .color(muted),
+                            );
+                        });
 
-                    let test_clip_length = self.test_clip.as_ref().map(|clip| clip.original.len());
-                    if let Some(clip_length) = test_clip_length {
-                        ui.add_space(4.0);
-                        ui.horizontal(|ui| {
-                            let can_play = self.test_worker.is_none()
-                                || matches!(self.test_phase, TestPhase::Playing(_));
-                            if ui
-                                .add_enabled(can_play, egui::Button::new("Оригінал"))
-                                .clicked()
-                            {
-                                self.play_test_track(0);
+                        ui.add_space(14.0);
+
+                        ui.columns(2, |columns| {
+                            card_frame().show(&mut columns[0], |ui| {
+                                section_heading(ui, "01", "Джерело звуку", accent, text, muted);
+                                ui.add_space(9.0);
+                                ui.label(
+                                    RichText::new("ФІЗИЧНИЙ МІКРОФОН")
+                                        .size(9.0)
+                                        .strong()
+                                        .color(muted),
+                                );
+
+                                let microphones = self.microphones.clone();
+                                let mut selected_microphone_id =
+                                    self.preferences.microphone_id.clone();
+                                let selected_microphone_label = selected_microphone_id
+                                    .as_deref()
+                                    .and_then(|id| microphones.iter().find(|mic| mic.id == id))
+                                    .map_or_else(
+                                        || "Автовибір Windows".to_owned(),
+                                        |mic| mic.name.clone(),
+                                    );
+                                let microphone_before = selected_microphone_id.clone();
+                                let mut refresh_microphones = false;
+
+                                ui.horizontal(|ui| {
+                                    ui.add_enabled_ui(!active, |ui| {
+                                        egui::ComboBox::from_id_salt("input_microphone")
+                                            .width((ui.available_width() - 46.0).max(120.0))
+                                            .selected_text(selected_microphone_label)
+                                            .show_ui(ui, |ui| {
+                                                ui.selectable_value(
+                                                    &mut selected_microphone_id,
+                                                    None,
+                                                    "Автовибір Windows",
+                                                );
+                                                for microphone in &microphones {
+                                                    ui.selectable_value(
+                                                        &mut selected_microphone_id,
+                                                        Some(microphone.id.clone()),
+                                                        microphone.name.as_str(),
+                                                    );
+                                                }
+                                            });
+                                    });
+                                    if ui
+                                        .add_enabled(!active, egui::Button::new("↻"))
+                                        .on_hover_text("Оновити список мікрофонів")
+                                        .clicked()
+                                    {
+                                        refresh_microphones = true;
+                                    }
+                                });
+
+                                if microphone_before != selected_microphone_id {
+                                    self.preferences.microphone_id = selected_microphone_id;
+                                    self.preferences.microphone_name = self
+                                        .preferences
+                                        .microphone_id
+                                        .as_deref()
+                                        .and_then(|id| {
+                                            self.microphones
+                                                .iter()
+                                                .find(|mic| mic.id == id)
+                                                .map(|mic| mic.name.clone())
+                                        });
+                                    self.status = self
+                                        .preferences
+                                        .microphone_name
+                                        .as_ref()
+                                        .map_or(
+                                            "Мікрофон: автовибір Windows.".to_owned(),
+                                            |name| format!("Мікрофон: {name}."),
+                                        );
+                                    self.status_is_error = false;
+                                    self.persist_preferences();
+                                }
+
+                                if refresh_microphones {
+                                    self.refresh_microphones();
+                                }
+
+                                ui.add_space(8.0);
+                                let microphone_hint = if active {
+                                    "Щоб змінити пристрій, спочатку вимкни обробку."
+                                } else if microphones.is_empty() {
+                                    "Не знайдено активних фізичних мікрофонів."
+                                } else {
+                                    "Вибір зберігається автоматично."
+                                };
+                                ui.label(
+                                    RichText::new(microphone_hint)
+                                        .size(10.0)
+                                        .color(muted),
+                                );
+                            });
+
+                            card_frame().show(&mut columns[1], |ui| {
+                                section_heading(ui, "02", "Звучання голосу", accent, text, muted);
+
+                                ui.add_space(9.0);
+                                ui.label(
+                                    RichText::new("ЕКВАЛАЙЗЕР")
+                                        .size(9.0)
+                                        .strong()
+                                        .color(muted),
+                                );
+
+                                let preset_before = self.voice_preset.clone();
+                                ui.add_enabled_ui(can_change_options, |ui| {
+                                    egui::ComboBox::from_label("Профіль")
+                                        .width(ui.available_width())
+                                        .selected_text(preset_label(&self.voice_preset))
+                                        .show_ui(ui, |ui| {
+                                            for (key, label) in VOICE_PRESETS {
+                                                ui.selectable_value(
+                                                    &mut self.voice_preset,
+                                                    key.to_owned(),
+                                                    label,
+                                                );
+                                            }
+                                        });
+                                });
+                                if preset_before != self.voice_preset {
+                                    let selected = self.voice_preset.clone();
+                                    self.apply_voice_preset(&selected);
+                                }
+
+                                ui.add_space(5.0);
+                                ui.label(
+                                    RichText::new(
+                                        "«Чіткий» — рекомендована відправна точка.",
+                                    )
+                                    .size(10.0)
+                                    .color(muted),
+                                );
+
+                                ui.add_space(13.0);
+                                ui.separator();
+                                ui.add_space(8.0);
+
+                                ui.label(
+                                    RichText::new("ГОЛОСОВИЙ ЕФЕКТ")
+                                        .size(9.0)
+                                        .strong()
+                                        .color(muted),
+                                );
+
+                                let effect_before = self.selected_voice_effect.clone();
+                                let effect_label = VOICE_EFFECTS
+                                    .iter()
+                                    .find(|(key, _)| {
+                                        *key == self.selected_voice_effect.as_str()
+                                    })
+                                    .map_or("Звичайний", |(_, label)| *label);
+                                ui.add_enabled_ui(can_change_options, |ui| {
+                                    egui::ComboBox::from_label("Режим")
+                                        .width(ui.available_width())
+                                        .selected_text(effect_label)
+                                        .show_ui(ui, |ui| {
+                                            for (key, label) in VOICE_EFFECTS {
+                                                ui.selectable_value(
+                                                    &mut self.selected_voice_effect,
+                                                    key.to_owned(),
+                                                    label,
+                                                );
+                                            }
+                                        });
+                                });
+                                if effect_before != self.selected_voice_effect {
+                                    let selected = self.selected_voice_effect.clone();
+                                    self.apply_voice_effect(&selected);
+                                }
+                                ui.label(
+                                    RichText::new("Додатковий ефект після очищення.")
+                                        .size(10.0)
+                                        .color(muted),
+                                );
+                            });
+                        });
+
+                        ui.add_space(14.0);
+
+                        card_frame().show(ui, |ui| {
+                            section_heading(ui, "03", "Тест мікрофона", accent, text, muted);
+                            ui.add_space(3.0);
+                            ui.label(
+                                RichText::new(
+                                    "Порівняй оригінал з очищеним голосом без створення аудіофайлів.",
+                                )
+                                .size(11.0)
+                                .color(muted),
+                            );
+
+                            ui.add_space(11.0);
+                            ui.horizontal(|ui| {
+                                ui.label(
+                                    RichText::new("ТРИВАЛІСТЬ")
+                                        .size(9.0)
+                                        .strong()
+                                        .color(muted),
+                                );
+                                egui::ComboBox::from_id_salt("voice_test_duration")
+                                    .selected_text(format!("{} секунд", self.test_seconds))
+                                    .show_ui(ui, |ui| {
+                                        ui.selectable_value(
+                                            &mut self.test_seconds,
+                                            5,
+                                            "5 секунд",
+                                        );
+                                        ui.selectable_value(
+                                            &mut self.test_seconds,
+                                            10,
+                                            "10 секунд",
+                                        );
+                                    });
+
+                                ui.add_space(8.0);
+                                match self.test_phase {
+                                    TestPhase::Recording => {
+                                        if ui.button("Скасувати запис").clicked() {
+                                            self.cancel_test_recording();
+                                        }
+                                    }
+                                    TestPhase::Processing => {
+                                        ui.spinner();
+                                        ui.label("Обробка запису…");
+                                    }
+                                    TestPhase::Playing(_) => {
+                                        if ui.button("Стоп").clicked() {
+                                            self.stop_test_playback();
+                                        }
+                                    }
+                                    TestPhase::Idle | TestPhase::Ready => {
+                                        let can_record =
+                                            active && self.test_worker.is_none();
+                                        if ui
+                                            .add_enabled(
+                                                can_record,
+                                                egui::Button::new("●  Записати тест")
+                                                    .fill(Color32::from_rgb(35, 119, 111)),
+                                            )
+                                            .clicked()
+                                        {
+                                            self.start_test_recording();
+                                        }
+                                    }
+                                }
+                            });
+
+                            match self.test_phase {
+                                TestPhase::Recording => {
+                                    ui.add_space(8.0);
+                                    ui.add(
+                                        egui::ProgressBar::new(self.test_progress)
+                                            .show_percentage()
+                                            .text("Запис голосу"),
+                                    );
+                                }
+                                TestPhase::Processing => {
+                                    ui.add_space(8.0);
+                                    ui.horizontal(|ui| {
+                                        ui.spinner();
+                                        ui.label("Запис готовий. DPDFNet обробляє аудіо…");
+                                    });
+                                }
+                                TestPhase::Playing(_) => {
+                                    ui.label(
+                                        RichText::new(
+                                            "Відтворення повторюється. Перемикай A/B для порівняння.",
+                                        )
+                                        .size(10.0)
+                                        .color(muted),
+                                    );
+                                }
+                                TestPhase::Idle | TestPhase::Ready => {
+                                    if !active {
+                                        ui.label(
+                                            RichText::new(
+                                                "Спочатку увімкни очищення голосу.",
+                                            )
+                                            .size(10.0)
+                                            .color(muted),
+                                        );
+                                    }
+                                }
                             }
-                            if ui
-                                .add_enabled(can_play, egui::Button::new("Очищений"))
-                                .clicked()
-                            {
-                                self.play_test_track(1);
-                            }
-                            if self.test_phase == TestPhase::Playing(0)
-                                || self.test_phase == TestPhase::Playing(1)
-                            {
-                                if ui.button("Стоп").clicked() {
-                                    self.stop_test_playback();
+
+                            ui.add_space(5.0);
+                            ui.label(
+                                RichText::new(self.test_status.as_str())
+                                    .size(11.0)
+                                    .color(if matches!(
+                                        self.test_phase,
+                                        TestPhase::Recording | TestPhase::Processing
+                                    ) {
+                                        accent
+                                    } else {
+                                        muted
+                                    }),
+                            );
+
+                            if let Some(clip) = self.test_clip.as_ref() {
+                                ui.add_space(10.0);
+                                ui.separator();
+                                ui.add_space(9.0);
+                                ui.horizontal(|ui| {
+                                    let original_fill = if self.test_phase == TestPhase::Playing(0) {
+                                        Color32::from_rgb(45, 90, 112)
+                                    } else {
+                                        Color32::from_rgb(30, 43, 60)
+                                    };
+                                    let cleaned_fill = if self.test_phase == TestPhase::Playing(1) {
+                                        Color32::from_rgb(35, 105, 91)
+                                    } else {
+                                        Color32::from_rgb(30, 43, 60)
+                                    };
+                                    let can_play = self.test_worker.is_none()
+                                        || matches!(self.test_phase, TestPhase::Playing(_));
+
+                                    if ui
+                                        .add_enabled(
+                                            can_play,
+                                            egui::Button::new("A  Оригінал")
+                                                .fill(original_fill),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.play_test_track(0);
+                                    }
+                                    if ui
+                                        .add_enabled(
+                                            can_play,
+                                            egui::Button::new("B  Очищений")
+                                                .fill(cleaned_fill),
+                                        )
+                                        .clicked()
+                                    {
+                                        self.play_test_track(1);
+                                    }
+                                    ui.label(
+                                        RichText::new(format!(
+                                            "{:.1} с · {}",
+                                            clip.original.len() as f64 / 48_000.0,
+                                            self.test_model_status
+                                        ))
+                                        .size(10.0)
+                                        .color(muted),
+                                    );
+                                });
+
+                                if let Some(metrics) = self.test_metrics {
+                                    ui.add_space(9.0);
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "Шум у паузах: {:+.1} дБ",
+                                                metrics.noise_removed_db
+                                            ))
+                                            .size(11.0)
+                                            .color(text),
+                                        );
+                                        ui.label(
+                                            RichText::new(format!(
+                                                "Зміна рівня голосу: {:+.1} дБ",
+                                                metrics.voice_change_db
+                                            ))
+                                            .size(11.0)
+                                            .color(text),
+                                        );
+                                    });
+                                }
+
+                                if let (Some(cpu), Some(delay)) =
+                                    (self.test_cpu_percent, self.test_delay_ms)
+                                {
+                                    ui.label(
+                                        RichText::new(format!(
+                                            "Обробка тесту: {cpu:.1}% одного ядра · затримка моделі: {delay:.0} мс"
+                                        ))
+                                        .size(10.0)
+                                        .color(muted),
+                                    );
+                                }
+
+                                if let Some(warning) = self.test_warning.as_deref() {
+                                    ui.add_space(5.0);
+                                    ui.label(
+                                        RichText::new(warning)
+                                            .size(10.0)
+                                            .color(Color32::from_rgb(244, 183, 111)),
+                                    );
                                 }
                             }
                         });
 
-                        ui.label(
-                            RichText::new(format!(
-                                "Тривалість запису: {:.1} с · {}",
-                                clip_length as f64 / 48_000.0,
-                                self.test_model_status
-                            ))
-                            .size(11.0)
-                            .color(Color32::from_gray(160)),
-                        );
-                        if let Some(metrics) = self.test_metrics {
+                        ui.add_space(13.0);
+                        ui.horizontal_wrapped(|ui| {
                             ui.label(
-                                RichText::new(format!(
-                                    "Зміна шуму в паузах: {:.1} дБ · зміна рівня голосу: {:+.1} дБ",
-                                    metrics.noise_removed_db, metrics.voice_change_db
-                                ))
-                                .size(11.0)
-                                .color(Color32::from_gray(175)),
+                                RichText::new("● ЛОКАЛЬНА ОБРОБКА")
+                                    .size(9.0)
+                                    .strong()
+                                    .color(accent),
                             );
-                        }
-                        if let Some(cpu) = self.test_cpu_percent {
-                            if let Some(delay) = self.test_delay_ms {
-                                ui.label(
-                                    RichText::new(format!(
-                                        "Обробка тесту: {cpu:.1}% одного ядра · затримка моделі: {delay:.0} мс"
-                                    ))
-                                    .size(11.0)
-                                    .color(Color32::from_gray(175)),
-                                );
-                            }
-                        }
-                        if let Some(warning) = self.test_warning.as_deref() {
                             ui.label(
-                                RichText::new(warning)
+                                RichText::new("·")
                                     .size(10.0)
-                                    .color(Color32::from_rgb(240, 174, 100)),
+                                    .color(muted),
                             );
-                        }
-                    }
-
-                    ui.add_space(12.0);
-                    ui.separator();
-                    ui.label(
-                        RichText::new("Тестовий запис зберігається лише в оперативній пам'яті та видаляється після закриття програми або нового тесту.")
-                            .size(11.0)
-                            .color(Color32::from_gray(145)),
-                    );
-                });
-        });
+                            ui.label(
+                                RichText::new("Тестовий запис лише в оперативній пам'яті")
+                                    .size(9.0)
+                                    .color(muted),
+                            );
+                        });
+                    });
+            });
 
         if active
             || matches!(
@@ -945,6 +1242,50 @@ impl eframe::App for LiserdiVoice {
     }
 }
 
+fn card_frame() -> egui::Frame {
+    egui::Frame::new()
+        .fill(Color32::from_rgb(19, 28, 42))
+        .stroke(egui::Stroke::new(
+            1.0,
+            Color32::from_rgb(39, 55, 73),
+        ))
+        .corner_radius(egui::CornerRadius::same(14))
+        .inner_margin(egui::Margin::same(14))
+}
+
+fn section_heading(
+    ui: &mut egui::Ui,
+    number: &str,
+    title: &str,
+    accent: Color32,
+    text: Color32,
+    muted: Color32,
+) {
+    ui.horizontal(|ui| {
+        ui.label(
+            RichText::new(number)
+                .size(10.0)
+                .strong()
+                .color(accent),
+        );
+        ui.label(
+            RichText::new(title)
+                .size(16.0)
+                .strong()
+                .color(text),
+        );
+    });
+    ui.add_space(2.0);
+    ui.label(
+        RichText::new("────────────────")
+            .size(8.0)
+            .color(Color32::from_rgb(
+                muted.r().saturating_sub(80),
+                muted.g().saturating_sub(80),
+                muted.b().saturating_sub(80),
+            )),
+    );
+}
 struct StartedEngine {
     engine: Engine,
     microphone_id: String,
