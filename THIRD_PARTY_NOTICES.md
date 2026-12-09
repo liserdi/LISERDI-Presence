@@ -53,6 +53,18 @@ RNNoise is included through the pinned vidar-denoise dependency and serves as a 
 
 The portable bundle includes the RNNoise COPYING and AUTHORS notices. Build weights are fetched into the Cargo Git checkout only to compile the dependency; they are not copied as loose runtime files because the dependency compiles them into the executable.
 
+## Pitch and formant voice effects
+
+The optional experimental voice effects use audio-stretch 0.1.0:
+
+- Source: https://github.com/neodsp/audio-stretch
+- Crate: https://crates.io/crates/audio-stretch
+- Licence: MIT.
+- Algorithm attribution: native Rust port of Signalsmith Stretch 1.3.2 by Geraint Luff / Signalsmith Audio Ltd.
+- Upstream revision used by the crate: d5c351dfd7c31c5cd34e6790fbda04637cc4c91e (audio-stretch source repository).
+
+The dependency is used for local phase-vocoder pitch shifting and formant adjustment. Its upstream LICENSE and NOTICE.md preserve Signalsmith attribution. The C++ reference sources in that repository are not linked into LISERDI Voice.
+
 ## VB-CABLE
 
 VB-CABLE is **not bundled, modified, installed, or redistributed** by LISERDI Voice. The user installs it separately from the official source: https://vb-audio.com/Cable/

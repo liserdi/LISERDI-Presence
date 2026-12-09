@@ -1,7 +1,7 @@
-# Implementation notes — DPDFNet, A/B voice test and EQ presets
+# Implementation notes — DPDFNet, A/B voice test, EQ presets and voice effects
 
 Date: 2026-12-09  
-Status: DPDFNet is integrated. The in-memory test recorder, A/B playback and five EQ profiles have now been added to main; Windows CI and hardware verification are required before calling them complete.
+Status: DPDFNet, the in-memory test recorder, A/B playback, five EQ profiles and experimental pitch/formant voice effects have been added to main. Windows CI and hardware verification are required before calling the new effects complete.
 
 ## DPDFNet engine
 
@@ -30,6 +30,17 @@ Status: DPDFNet is integrated. The in-memory test recorder, A/B playback and fiv
 - EQ changes are applied through Engine.controls().set_eq and are crossfaded by Vidar's VoiceEq.
 - Test processing receives the selected EQ curve in its EngineSettings snapshot.
 
+## Experimental pitch/formant voice effects
+
+- The optional effects wrap the selected Denoiser. DPDFNet still runs first; audio-stretch modifies its output frame afterwards.
+- Dependency: audio-stretch 0.1.0, MIT, a Rust port of Signalsmith Stretch 1.3.2.
+- The mono 48-kHz stretcher uses the cheaper preset, configured once before the live stream. Each 10-ms frame is sent through process_interleaved using stack buffers; no audio-thread heap allocation is intended.
+- Feminine: +4 semitones pitch, +2 semitones formant shift, plus a light presence EQ.
+- Demon: -6 semitones pitch, -3 semitones formant shift, darker EQ, soft saturation and a 25-ms feedback echo.
+- Natural is transparent and adds no pitch-shifter latency. The wrapper reads the selected effect from an atomic control so the UI can change it without restarting WASAPI. A short fade-in/out reduces switching artefacts.
+- The wrapper adds the audio-stretch output_latency() to the inner model delay and delays level measurements by the corresponding number of 10-ms frames so the adaptive gate stays aligned.
+- The voice-test worker snapshots the selected effect at record start and uses the same wrapper for its offline A/B processing.
+
 ## Runtime assets
 
 The Windows build uses scripts/prepare-runtime.ps1 to prepare external assets:
@@ -47,7 +58,7 @@ The model and DLL are placed beside the executable in models/ and the bundle roo
 - The 5/10-second offline processing pass uses a second DPDFNet instance briefly while the live engine is still running. Measure dropouts and CPU on the HP ZBook. If this causes glitches, the test worker should be throttled or the app should offer a pause-before-analysis option.
 - The test creates a second shared-mode capture client. Confirm the installed Realtek/Intel/USB capture driver permits it.
 - The EQ profiles are starting curves, not guaranteed best settings for every microphone. Listen to each one on the target laptop.
-- Fun pitch/formant voice effects are not part of this change. They require a separate DSP approach and CPU/latency validation.
+- The voice effects are experimental. Verify naturalness, pitch stability, CPU, latency and switching artefacts on the HP ZBook before relying on them in Discord.
 
 ## Privacy and safety choices
 

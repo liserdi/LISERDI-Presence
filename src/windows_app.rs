@@ -14,6 +14,7 @@ use vidar_win::router::{best_physical, best_physical_mic, cable_render};
 use vidar_win::{AudioSystem, Endpoint, Flow, WinAudio};
 
 use crate::denoiser::create_preferred_denoiser;
+use crate::voice_effect::{with_voice_effect, VoiceEffect, VoiceEffectControl};
 
 const VOICE_PRESETS: [(&str, &str); 5] = [
     ("natural", "Природний"),
@@ -21,6 +22,12 @@ const VOICE_PRESETS: [(&str, &str); 5] = [
     ("warm", "Теплий"),
     ("soft", "М'який"),
     ("radio", "Радіо"),
+];
+
+const VOICE_EFFECTS: [(&str, &str); 3] = [
+    ("natural", "Звичайний"),
+    ("female", "Жіночий (експеримент)"),
+    ("demon", "Демонічний (експеримент)"),
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,6 +65,8 @@ pub struct LiserdiVoice {
     active_settings: Option<EngineSettings>,
     microphone_id: Option<String>,
     voice_preset: String,
+    selected_voice_effect: String,
+    voice_effect_control: VoiceEffectControl,
     status: String,
     model_status: String,
     fallback_warning: Option<String>,
@@ -89,6 +98,8 @@ impl Default for LiserdiVoice {
             active_settings: None,
             microphone_id: None,
             voice_preset: "natural".into(),
+            selected_voice_effect: "natural".into(),
+            voice_effect_control: VoiceEffectControl::default(),
             status: "Готово. Натисни кнопку, щоб увімкнути очищення голосу.".into(),
             model_status: String::new(),
             fallback_warning: None,
@@ -127,7 +138,7 @@ impl LiserdiVoice {
             return;
         }
 
-        match start_engine(&self.voice_preset) {
+        match start_engine(&self.voice_preset, self.voice_effect_control.clone()) {
             Ok(started) => {
                 self.microphone_id = Some(started.microphone_id);
                 self.active_settings = Some(started.settings);
@@ -155,6 +166,14 @@ impl LiserdiVoice {
         }
         let label = preset_label(preset);
         self.status = format!("Профіль голосу: {label}.");
+        self.status_is_error = false;
+    }
+
+    fn apply_voice_effect(&mut self, key: &str) {
+        let effect = VoiceEffect::from_key(key);
+        self.selected_voice_effect = effect.key().to_owned();
+        self.voice_effect_control.set(effect);
+        self.status = format!("Голосовий ефект: {}.", effect.label());
         self.status_is_error = false;
     }
 
@@ -264,6 +283,7 @@ impl LiserdiVoice {
             self.test_status = "Спочатку увімкни очищення голосу.".into();
             return;
         };
+        let selected_effect = VoiceEffect::from_key(&self.selected_voice_effect);
 
         self.test_record_cancel.store(false, Relaxed);
         self.test_clip = None;
@@ -325,9 +345,13 @@ impl LiserdiVoice {
                 }
             };
 
-            let model_label = selection.label.to_owned();
+            let model_label = format!("{} · {}", selection.label, selected_effect.label());
             let warning = selection.warning.clone();
-            let processed = voice_test::process(&original, &settings, Some(selection.processor));
+            let processor = with_voice_effect(
+                selection.processor,
+                VoiceEffectControl::new(selected_effect),
+            );
+            let processed = voice_test::process(&original, &settings, Some(processor));
             let metrics = voice_test::metrics(&original, &processed.samples, None);
 
             let _ = tx.send(TestEvent::Ready {
@@ -573,6 +597,40 @@ impl eframe::App for LiserdiVoice {
 
                     ui.add_space(10.0);
                     ui.separator();
+                    ui.heading("Розважальний ефект");
+                    ui.label(
+                        RichText::new("Зміна висоти й формант після шумозаглушення.")
+                            .size(11.0)
+                            .color(Color32::from_gray(170)),
+                    );
+                    let effect_before = self.selected_voice_effect.clone();
+                    let effect_label = VOICE_EFFECTS
+                        .iter()
+                        .find(|(key, _)| *key == self.selected_voice_effect.as_str())
+                        .map_or("Звичайний", |(_, label)| *label);
+                    ui.add_enabled_ui(
+                        matches!(self.test_phase, TestPhase::Idle | TestPhase::Ready),
+                        |ui| {
+                            egui::ComboBox::from_label("Голос")
+                                .selected_text(effect_label)
+                                .show_ui(ui, |ui| {
+                                    for (key, label) in VOICE_EFFECTS {
+                                        ui.selectable_value(
+                                            &mut self.selected_voice_effect,
+                                            key.to_owned(),
+                                            label,
+                                        );
+                                    }
+                                });
+                        },
+                    );
+                    if effect_before != self.selected_voice_effect {
+                        let selected = self.selected_voice_effect.clone();
+                        self.apply_voice_effect(&selected);
+                    }
+
+                    ui.add_space(10.0);
+                    ui.separator();
                     ui.heading("Тест мікрофона");
                     ui.label(
                         RichText::new("Запиши короткий фрагмент і перемикай оригінал / очищений голос.")
@@ -753,7 +811,10 @@ fn preset_label(preset: &str) -> &'static str {
 }
 
 /// Finds a physical input and an already-installed cable output. Windows defaults are not changed.
-fn start_engine(preset: &str) -> Result<StartedEngine, String> {
+fn start_engine(
+    preset: &str,
+    voice_effect: VoiceEffectControl,
+) -> Result<StartedEngine, String> {
     let endpoints = thread::spawn(|| -> Result<(Endpoint, Endpoint), String> {
         let audio = WinAudio::new().map_err(|error| error.to_string())?;
 
@@ -777,6 +838,9 @@ fn start_engine(preset: &str) -> Result<StartedEngine, String> {
     settings.eq_db = preset_gains(preset);
 
     let selection = create_preferred_denoiser()?;
+    let model_status = selection.label.to_owned();
+    let fallback_warning = selection.warning;
+    let processor = with_voice_effect(selection.processor, voice_effect);
 
     let engine = Engine::start(
         EngineConfig {
@@ -787,7 +851,7 @@ fn start_engine(preset: &str) -> Result<StartedEngine, String> {
             low_latency: false,
             bluetooth_buffer: microphone.bus.is_bluetooth(),
         },
-        Some(selection.processor),
+        Some(processor),
     )
     .map_err(|error| format!("Не вдалося запустити обробку: {error:?}"))?;
 
@@ -802,8 +866,8 @@ fn start_engine(preset: &str) -> Result<StartedEngine, String> {
         microphone_id: microphone.id,
         settings,
         stream_status,
-        model_status: selection.label.to_owned(),
-        fallback_warning: selection.warning,
+        model_status,
+        fallback_warning,
     })
 }
 

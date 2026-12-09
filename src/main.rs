@@ -3,6 +3,8 @@
 #[cfg(windows)]
 mod denoiser;
 #[cfg(windows)]
+mod voice_effect;
+#[cfg(windows)]
 mod windows_app;
 
 #[cfg(windows)]
@@ -12,8 +14,8 @@ fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("LISERDI Voice")
-            .with_inner_size([540.0, 650.0])
-            .with_min_inner_size([500.0, 570.0])
+            .with_inner_size([540.0, 720.0])
+            .with_min_inner_size([500.0, 620.0])
             .with_maximize_button(false),
         centered: true,
         ..Default::default()
