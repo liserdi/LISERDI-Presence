@@ -2,8 +2,6 @@
 //!
 //! DPDFNet and its ONNX Runtime are loaded locally. No network access is performed at runtime.
 
-use std::path::PathBuf;
-
 use vidar_denoise::{DenoiseSpec, Engine as DenoiseEngine, create_with_fallback};
 use vidar_dsp::Denoiser;
 
@@ -68,6 +66,7 @@ pub fn create_preferred_denoiser() -> Result<DenoiserSelection, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
 
     #[test]
     fn preferred_model_is_dpdfnet_with_spectral_vad() {

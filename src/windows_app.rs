@@ -1114,23 +1114,30 @@ impl eframe::App for LiserdiVoice {
                                     }),
                             );
 
-                            if let Some(clip) = self.test_clip.as_ref() {
+                            if let Some(clip_length_samples) =
+                                self.test_clip.as_ref().map(|clip| clip.original.len())
+                            {
+                                let current_phase = self.test_phase;
+                                let can_play = self.test_worker.is_none()
+                                    || matches!(current_phase, TestPhase::Playing(_));
+                                let duration_seconds = clip_length_samples as f64 / 48_000.0;
+                                let model_status = self.test_model_status.clone();
+                                let mut requested_track = None;
+
                                 ui.add_space(10.0);
                                 ui.separator();
                                 ui.add_space(9.0);
                                 ui.horizontal(|ui| {
-                                    let original_fill = if self.test_phase == TestPhase::Playing(0) {
+                                    let original_fill = if current_phase == TestPhase::Playing(0) {
                                         Color32::from_rgb(45, 90, 112)
                                     } else {
                                         Color32::from_rgb(30, 43, 60)
                                     };
-                                    let cleaned_fill = if self.test_phase == TestPhase::Playing(1) {
+                                    let cleaned_fill = if current_phase == TestPhase::Playing(1) {
                                         Color32::from_rgb(35, 105, 91)
                                     } else {
                                         Color32::from_rgb(30, 43, 60)
                                     };
-                                    let can_play = self.test_worker.is_none()
-                                        || matches!(self.test_phase, TestPhase::Playing(_));
 
                                     if ui
                                         .add_enabled(
@@ -1140,7 +1147,7 @@ impl eframe::App for LiserdiVoice {
                                         )
                                         .clicked()
                                     {
-                                        self.play_test_track(0);
+                                        requested_track = Some(0);
                                     }
                                     if ui
                                         .add_enabled(
@@ -1150,18 +1157,20 @@ impl eframe::App for LiserdiVoice {
                                         )
                                         .clicked()
                                     {
-                                        self.play_test_track(1);
+                                        requested_track = Some(1);
                                     }
                                     ui.label(
                                         RichText::new(format!(
-                                            "{:.1} с · {}",
-                                            clip.original.len() as f64 / 48_000.0,
-                                            self.test_model_status
+                                            "{duration_seconds:.1} с · {model_status}"
                                         ))
                                         .size(10.0)
                                         .color(muted),
                                     );
                                 });
+
+                                if let Some(track) = requested_track {
+                                    self.play_test_track(track);
+                                }
 
                                 if let Some(metrics) = self.test_metrics {
                                     ui.add_space(9.0);
