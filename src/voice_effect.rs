@@ -12,7 +12,6 @@ use vidar_dsp::{Denoiser, EQ_BANDS, FRAME_SIZE, Frame, PCM_SCALE, VoiceEq};
 
 const SAMPLE_RATE: f32 = 48_000.0;
 const FADE_FRAMES: usize = 5;
-const ECHO_SAMPLES: usize = 1_200; // 25 ms.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[repr(u8)]
@@ -55,27 +54,27 @@ impl VoiceEffect {
     fn transpose_semitones(self) -> f32 {
         match self {
             Self::Natural => 0.0,
-            Self::Feminine => 8.0,
-            Self::Demon => -6.0,
-            Self::Chipmunk => 12.0,
+            Self::Feminine => 4.5,
+            Self::Demon => -4.0,
+            Self::Chipmunk => 8.0,
         }
     }
 
     fn formant_semitones(self) -> f32 {
         match self {
             Self::Natural => 0.0,
-            Self::Feminine => 5.0,
-            Self::Demon => -3.0,
-            Self::Chipmunk => 8.0,
+            Self::Feminine => 2.5,
+            Self::Demon => -2.0,
+            Self::Chipmunk => 5.0,
         }
     }
 
     fn eq_curve(self) -> [f64; EQ_BANDS] {
         match self {
             Self::Natural => [0.0; EQ_BANDS],
-            Self::Feminine => [0.0, -0.5, -1.0, 1.0, 2.0, 1.5, 1.0],
-            Self::Demon => [2.5, 2.0, 0.0, -1.5, -2.0, -3.0, -4.0],
-            Self::Chipmunk => [0.0, -1.0, 0.0, 1.5, 2.5, 3.0, 2.0],
+            Self::Feminine => [0.0, -0.3, -0.5, 0.6, 1.1, 0.8, 0.4],
+            Self::Demon => [1.5, 1.0, 0.3, -0.4, -0.8, -1.2, -1.4],
+            Self::Chipmunk => [0.0, -0.5, 0.2, 0.8, 1.4, 1.4, 0.9],
         }
     }
 }
@@ -124,8 +123,6 @@ struct VoiceEffectDenoiser {
     effect_latency: usize,
     effect_delay_frames: usize,
     eq: VoiceEq,
-    echo: [f32; ECHO_SAMPLES],
-    echo_position: usize,
     level_delay: Vec<f64>,
     fade_remaining: usize,
 }
@@ -134,10 +131,11 @@ impl VoiceEffectDenoiser {
     fn new(inner: Box<dyn Denoiser>, control: VoiceEffectControl) -> Self {
         let mode = control.get();
         let mut stretch = Stretch::new();
-        // The cheaper preset reduces work and keeps all setup allocations off the
-        // audio thread. Split computation is disabled to avoid adding its extra hop
-        // to the already fixed phase-vocoder latency.
-        stretch.preset_cheaper(1, SAMPLE_RATE, false);
+        // Use the quality preset: its more frequent spectral updates reduce
+        // modulation roughness on sustained speech. All setup allocations happen
+        // here, before the live audio stream starts. Split computation stays off
+        // to avoid adding another processing hop to the phase-vocoder latency.
+        stretch.preset_default(1, SAMPLE_RATE, false);
         configure_stretch(&mut stretch, mode);
         let effect_latency = stretch.output_latency();
         let effect_delay_frames = effect_latency.div_ceil(FRAME_SIZE);
@@ -154,8 +152,6 @@ impl VoiceEffectDenoiser {
             effect_latency,
             effect_delay_frames,
             eq,
-            echo: [0.0; ECHO_SAMPLES],
-            echo_position: 0,
             level_delay: vec![-100.0; effect_delay_frames],
             fade_remaining: if mode == VoiceEffect::Natural {
                 0
@@ -183,8 +179,6 @@ impl VoiceEffectDenoiser {
         configure_stretch(&mut self.stretch, next);
         self.stretch.reset();
         self.eq.set_gains(next.eq_curve());
-        self.echo.fill(0.0);
-        self.echo_position = 0;
         self.level_delay.fill(-100.0);
         self.fade_remaining = if next == VoiceEffect::Natural {
             0
@@ -193,20 +187,16 @@ impl VoiceEffectDenoiser {
         };
     }
 
+    /// Adds restrained harmonic density without echo or audible clipping.
     fn process_demon_stage(&mut self, frame: &mut Frame) {
         const NORMALIZE: f32 = 1.0 / PCM_SCALE;
-        const FEEDBACK: f32 = 0.22;
-        const WET: f32 = 0.14;
-        let denominator = 1.55_f32.tanh();
+        const DRIVE: f32 = 1.22;
+        let denominator = DRIVE.tanh();
 
         for sample in frame.iter_mut() {
             let input = (*sample * NORMALIZE).clamp(-2.0, 2.0);
-            let saturated = (input * 1.55).tanh() / denominator;
-            let delayed = self.echo[self.echo_position];
-            let output = (saturated + delayed * WET).clamp(-1.0, 1.0);
-            self.echo[self.echo_position] = (saturated + delayed * FEEDBACK).clamp(-1.0, 1.0);
-            self.echo_position = (self.echo_position + 1) % ECHO_SAMPLES;
-            *sample = output * PCM_SCALE;
+            let saturated = (input * DRIVE).tanh() / denominator;
+            *sample = saturated * PCM_SCALE;
         }
     }
 
@@ -264,8 +254,6 @@ impl Denoiser for VoiceEffectDenoiser {
                     self.fade_out_mode = None;
                     self.stretch.reset();
                     self.eq.set_gains([0.0; EQ_BANDS]);
-                    self.echo.fill(0.0);
-                    self.echo_position = 0;
                 }
             }
             return speech_probability;
@@ -315,8 +303,6 @@ impl Denoiser for VoiceEffectDenoiser {
         self.inner.reset();
         self.stretch.reset();
         self.eq.reset();
-        self.echo.fill(0.0);
-        self.echo_position = 0;
         self.level_delay.fill(-100.0);
         self.fade_out_mode = None;
         self.fade_remaining = if self.mode == VoiceEffect::Natural {
@@ -353,12 +339,12 @@ mod tests {
 
     #[test]
     fn voice_effects_have_distinct_pitch_and_formant_profiles() {
-        assert_eq!(VoiceEffect::Feminine.transpose_semitones(), 8.0);
-        assert_eq!(VoiceEffect::Feminine.formant_semitones(), 5.0);
-        assert_eq!(VoiceEffect::Demon.transpose_semitones(), -6.0);
-        assert_eq!(VoiceEffect::Demon.formant_semitones(), -3.0);
-        assert_eq!(VoiceEffect::Chipmunk.transpose_semitones(), 12.0);
-        assert_eq!(VoiceEffect::Chipmunk.formant_semitones(), 8.0);
+        assert_eq!(VoiceEffect::Feminine.transpose_semitones(), 4.5);
+        assert_eq!(VoiceEffect::Feminine.formant_semitones(), 2.5);
+        assert_eq!(VoiceEffect::Demon.transpose_semitones(), -4.0);
+        assert_eq!(VoiceEffect::Demon.formant_semitones(), -2.0);
+        assert_eq!(VoiceEffect::Chipmunk.transpose_semitones(), 8.0);
+        assert_eq!(VoiceEffect::Chipmunk.formant_semitones(), 5.0);
     }
 
     #[test]
