@@ -372,19 +372,6 @@ impl LiserdiVoice {
             return;
         }
 
-        let Some(audio) = WinAudio::new().ok() else {
-            self.test_status = "Не вдалося відкрити аудіопристрої Windows.".into();
-            return;
-        };
-        let speaker = audio
-            .default_endpoint(Flow::Render)
-            .filter(|endpoint| endpoint.is_active() && !endpoint.is_virtual())
-            .or_else(|| best_physical(&audio, Flow::Render));
-        let Some(speaker_id) = speaker.map(|endpoint| endpoint.id) else {
-            self.test_status = "Не знайдено фізичні навушники або динаміки.".into();
-            return;
-        };
-
         let current = Arc::new(AtomicUsize::new(track_index.min(1)));
         let cancel = Arc::new(AtomicBool::new(false));
         let tx = self.test_tx.clone();
@@ -397,6 +384,26 @@ impl LiserdiVoice {
         self.test_status = "Відтворення по колу. Перемикай A/B для порівняння.".into();
 
         self.test_worker = Some(thread::spawn(move || {
+            let audio = match WinAudio::new() {
+                Ok(audio) => audio,
+                Err(error) => {
+                    let _ = tx.send(TestEvent::PlaybackFinished(Some(format!(
+                        "Не вдалося відкрити аудіопристрої Windows: {error}"
+                    ))));
+                    return;
+                }
+            };
+            let speaker = audio
+                .default_endpoint(Flow::Render)
+                .filter(|endpoint| endpoint.is_active() && !endpoint.is_virtual())
+                .or_else(|| best_physical(&audio, Flow::Render));
+            let Some(speaker_id) = speaker.map(|endpoint| endpoint.id) else {
+                let _ = tx.send(TestEvent::PlaybackFinished(Some(
+                    "Не знайдено фізичні навушники або динаміки.".into(),
+                )));
+                return;
+            };
+
             let tracks = [clip.original.as_slice(), clip.cleaned.as_slice()];
             let length = clip.original.len();
             let playback = voice_test::Playback {
@@ -599,7 +606,6 @@ impl eframe::App for LiserdiVoice {
                                 ui.spinner();
                                 ui.label("Обробляю запис через шумозаглушення…");
                             });
-                            ui.add(egui::ProgressBar::new(0.65).animate(true));
                         }
                         TestPhase::Playing(_) => {
                             ui.label(
