@@ -86,7 +86,7 @@ DPDFNet має приблизно 50 мс алгоритмічної затри�
 
 ## Збірка з вихідного коду
 
-Потрібні Windows 10/11 x64, Rust 1.95.0 MSVC, Visual Studio Build Tools із C++ workload та доступ до інтернету під час підготовки залежностей і runtime-файлів.
+Потрібні Windows 10/11 x64, Rust 1.95.0 MSVC, Visual Studio Build Tools із C++ workload та доступ до інтернету під час підготовки runtime-файлів. Граф Cargo зафіксовано за успішною CI-збіркою в стиснутому snapshot у `scripts/lockfile-snapshot/`: сценарій відновлює `Cargo.lock`, перевіряє SHA-256 і виконує `cargo fetch --locked`, щоб наступні збірки не підбирали нові версії залежностей автоматично.
 
 ~~~powershell
 .\scripts\prepare-runtime.ps1

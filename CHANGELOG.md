@@ -5,6 +5,7 @@
 ## [0.2.0-dev] — 2026-12-09
 
 ### Додано
+- Зафіксовано точний Cargo dependency graph із перевіреної Windows CI-збірки; підготовка відновлює lock-файл за SHA-256 і використовує `cargo fetch --locked`.
 - DPDFNet Voice HD як основну модель шумозаглушення через ONNX Runtime 1.32.0 CPU.
 - Спектральний VAD для DPDFNet, щоб уникнути додаткового RNNoise side-chain.
 - RNNoise збережено як резервну модель, якщо DPDFNet або ONNX Runtime не завантажуються.

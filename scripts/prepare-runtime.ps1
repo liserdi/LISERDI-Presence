@@ -36,9 +36,50 @@ function Download-Verified(
     Write-Host "[OK] SHA-256 verified: $([IO.Path]::GetFileName($Destination))"
 }
 
-# Resolve the pinned dependency and prepare its build-time RNNoise weights.
-& cargo fetch
-if ($LASTEXITCODE -ne 0) { throw "cargo fetch failed with exit code $LASTEXITCODE" }
+# Restore the exact Cargo.lock produced by the successful Windows CI build.
+$expectedLockSha256 = "2c59fbf9c432dfdf3fc9a775aa0eeadba018140e05f8433fc36198258570edc9"
+$lockPath = Join-Path $repoRoot "Cargo.lock"
+
+if (-not (Test-Path -LiteralPath $lockPath)) {
+    $lockParts = @(
+        (Join-Path $PSScriptRoot "lockfile-snapshot\\Cargo.lock.gz.part-001"),
+        (Join-Path $PSScriptRoot "lockfile-snapshot\\Cargo.lock.gz.part-002")
+    )
+    $lockArchive = Join-Path $env:TEMP "liserdi-voice-cargo-lock-$PID.gz"
+    $archiveStream = [IO.File]::Create($lockArchive)
+    try {
+        foreach ($partPath in $lockParts) {
+            if (-not (Test-Path -LiteralPath $partPath)) {
+                throw "Pinned Cargo lock snapshot part not found: $partPath"
+            }
+            $partStream = [IO.File]::OpenRead($partPath)
+            try { $partStream.CopyTo($archiveStream) }
+            finally { $partStream.Dispose() }
+        }
+    }
+    finally { $archiveStream.Dispose() }
+
+    $sourceStream = [IO.File]::OpenRead($lockArchive)
+    $destinationStream = [IO.File]::Create($lockPath)
+    $gzipStream = [IO.Compression.GzipStream]::new($sourceStream, [IO.Compression.CompressionMode]::Decompress)
+    try { $gzipStream.CopyTo($destinationStream) }
+    finally {
+        $gzipStream.Dispose()
+        $destinationStream.Dispose()
+        $sourceStream.Dispose()
+        Remove-Item -LiteralPath $lockArchive -Force -ErrorAction SilentlyContinue
+    }
+}
+
+$actualLockSha256 = Get-Sha256 $lockPath
+if ($actualLockSha256 -ne $expectedLockSha256) {
+    throw "Cargo.lock SHA-256 mismatch. Expected $expectedLockSha256, got $actualLockSha256"
+}
+Write-Host "[OK] Restored and verified pinned Cargo.lock: $actualLockSha256"
+
+# Resolve only the pinned dependency graph and prepare its build-time RNNoise weights.
+& cargo fetch --locked
+if ($LASTEXITCODE -ne 0) { throw "cargo fetch --locked failed with exit code $LASTEXITCODE" }
 
 $metadataOutput = & cargo metadata --format-version 1
 if ($LASTEXITCODE -ne 0) { throw "cargo metadata failed with exit code $LASTEXITCODE" }
