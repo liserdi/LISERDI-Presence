@@ -1,54 +1,67 @@
 # Архітектура LISERDI Voice
 
-**Статус:** перший Windows source prototype додано. Збірка та апаратні перевірки ще не пройдені.
+**Статус:** Windows-застосунок із DPDFNet Voice HD, A/B-тестом мікрофона та EQ-профілями. Потрібні перевірки на реальному цільовому ноутбуці.
 
 ## Основний сценарій
 
-Головний екран містить назву, одну велику кнопку старт/стоп і короткий статус. Налаштування пристрою та діагностика не повинні захаращувати основний екран.
+Головне вікно містить одну кнопку старт/стоп, статус моделі, профіль голосу та окремий блок тестування. Додаткові параметри не повинні захаращувати основний сценарій.
 
-## Потік аудіо прототипу
+## Живий аудіопотік
 
 Фізичний мікрофон  
 → WASAPI capture  
-→ Vidar DSP (high-pass, denoise interface, gate, leveler, limiter)  
-→ RNNoise через pure-Rust `nnnoiseless`  
+→ Vidar DSP (high-pass, DPDFNet, adaptive gate, leveler, EQ, limiter)  
 → WASAPI render у playback endpoint VB-CABLE  
 → recording endpoint VB-CABLE у Discord.
 
-Обробка потокова, 10-мс блоками при 48 кГц; запис аудіо на диск не передбачено.
+Обробка потокова, блоками по 10 мс при 48 кГц. Основний аудіопотік не записується на диск.
+
+## Тест мікрофона та A/B
+
+- Запис запускається лише за явним натисканням користувача; тривалість обмежена 5 або 10 секундами.
+- Другий WASAPI capture-клієнт відкриває той самий фізичний мікрофон у shared mode, не зупиняючи основний потік.
+- Сирий mono-mix записується в оперативну пам'ять.
+- Після запису фрагмент обробляється офлайн тим самим Vidar Processor і DPDFNet.
+- Оригінал та очищена версія вирівняні за часом і відтворюються з фізичного пристрою виводу Windows; VB-CABLE не використовується як пристрій прослуховування.
+- Під час циклічного відтворення вибір треку можна перемкнути атомарно; рушій робить короткий crossfade.
+- Новий тест замінює попередній. Після закриття програми аудіобуфери звільняються.
+- Аудіофайли не створюються. Запис не відправляється до мережі.
+
+## Профілі голосу
+
+Профілі Natural, Clear, Warm, Soft та Radio використовують наявний семисмуговий Vidar VoiceEq. Вони змінюють EQ після DPDFNet, а не модель шумозаглушення. Зміна EQ передається через lock-free Controls та згладжується рушієм.
 
 ## Компоненти
 
 | Компонент | Реалізація |
 |---|---|
 | Desktop UI | Rust + eframe, мінімальне українське вікно |
-| WASAPI engine | `vidar-audio`, pinned Git commit |
-| DSP | `vidar-dsp`, pinned Git commit |
-| Windows endpoints | `vidar-win`, pinned Git commit |
-| Settings baseline | `vidar-config`, pinned Git commit |
-| Noise suppression | `nnnoiseless 0.5.2`, RNNoise на CPU |
+| WASAPI engine | vidar-audio, pinned Git commit |
+| DSP | vidar-dsp, pinned Git commit |
+| Windows endpoints | vidar-win, pinned Git commit |
+| Settings baseline | vidar-config, pinned Git commit |
+| Noise suppression | DPDFNet Voice HD через ONNX Runtime CPU; RNNoise fallback |
+| A/B voice test | vidar_audio::voice_test з того самого pinned Vidar commit |
+| Voice tone | Семисмуговий VoiceEq |
 
-Повний commit SHA та правила походження коду описані в [UPSTREAM_BASELINES.md](UPSTREAM_BASELINES.md).
+Повний commit SHA та правила походження коду описані в документації upstream baselines.
 
 ## Вибір пристроїв
 
 - Використовується поточний Windows default capture microphone, лише якщо він фізичний та активний.
 - Якщо default microphone віртуальний або недоступний, вибирається фізичний fallback.
 - Вхідні віртуальні пристрої відкидаються, щоб не створювати feedback loop.
-- Для виходу шукається лише playback endpoint VB-CABLE.
+- Для живого виходу шукається лише playback endpoint VB-CABLE.
+- Для A/B-відтворення вибирається фізичний Windows default render endpoint або інший активний фізичний пристрій.
 - Програма не змінює Windows default input/output.
-- У Discord користувач вручну вибирає recording endpoint кабелю (зазвичай `CABLE Output`).
-
-## Чому RNNoise спочатку
-
-У Vidar є DPDFNet/ONNX, але його runtime-модель і ONNX Runtime додають складність першій збірці. Для першого прототипу обрано pure-Rust `nnnoiseless`: це дозволяє перевірити весь live audio path без окремого 78-МБ RNNoise weight bundle або нативного C build step.
-
-DPDFNet залишається кандидатом наступного етапу. Рішення прийматиметься після реальних CPU/latency та A/B тестів на HP ZBook.
+- У Discord користувач вручну вибирає recording endpoint кабелю (зазвичай CABLE Output).
 
 ## Приватність і мережа
 
-- У застосунку немає updater, telemetry, cloud inference або запису аудіо.
-- Build-time Cargo завантажує залежності з GitHub/crates.io.
+- У звичайному режимі застосунок не записує аудіо.
+- Є короткий opt-in тестовий запис лише в оперативній пам'яті; файли не створюються.
+- Немає хмарної обробки або телеметрії.
+- Build-time Cargo та скрипт підготовки завантажують залежності й моделі; runtime не завантажує моделі чи DLL.
 - Runtime-відсутність мережевих з'єднань ще треба підтвердити зовнішнім тестом.
 
 ## Критерії готовності MVP
@@ -58,6 +71,6 @@ DPDFNet залишається кандидатом наступного ета�
 3. Discord чує чистий звук через VB-CABLE.
 4. Кнопка старт/стоп не залишає мікрофон у некоректному стані.
 5. Runtime не відкриває мережевих з'єднань.
-6. Голос не записується на диск.
+6. Тестовий запис є лише opt-in, обмежений 10 секундами й не створює файлів.
 7. A/B-тест підтверджує природність голосу й відсутність обрізання початків слів.
 8. CPU та end-to-end latency виміряні на цільовому ноутбуці.

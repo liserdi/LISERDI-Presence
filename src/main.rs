@@ -12,8 +12,8 @@ fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("LISERDI Voice")
-            .with_inner_size([460.0, 390.0])
-            .with_min_inner_size([420.0, 350.0])
+            .with_inner_size([540.0, 650.0])
+            .with_min_inner_size([500.0, 570.0])
             .with_maximize_button(false),
         centered: true,
         ..Default::default()

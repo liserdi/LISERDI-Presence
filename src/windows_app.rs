@@ -1,31 +1,115 @@
-//! Minimal Windows UI and audio lifecycle. No updater, telemetry or audio recording.
+//! Minimal Windows UI, live audio lifecycle and an opt-in in-memory microphone test.
 
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
+use std::sync::mpsc::{self, Receiver, Sender, TryRecvError};
+use std::sync::Arc;
+use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 use eframe::egui::{self, Color32, RichText};
+use vidar_audio::voice_test;
 use vidar_audio::{Engine, EngineConfig, Health};
 use vidar_config::{Config, EngineSettings};
-use vidar_win::router::{best_physical_mic, cable_render};
+use vidar_win::router::{best_physical, best_physical_mic, cable_render};
 use vidar_win::{AudioSystem, Endpoint, Flow, WinAudio};
 
 use crate::denoiser::create_preferred_denoiser;
 
+const VOICE_PRESETS: [(&str, &str); 5] = [
+    ("natural", "Природний"),
+    ("clear", "Чіткий"),
+    ("warm", "Теплий"),
+    ("soft", "М'який"),
+    ("radio", "Радіо"),
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TestPhase {
+    Idle,
+    Recording,
+    Processing,
+    Ready,
+    Playing(usize),
+}
+
+struct TestClip {
+    original: Vec<f32>,
+    cleaned: Vec<f32>,
+}
+
+enum TestEvent {
+    RecordingProgress(f32),
+    Processing,
+    Ready {
+        clip: TestClip,
+        metrics: voice_test::Metrics,
+        cpu_percent: f64,
+        delay_ms: f64,
+        model_label: String,
+        warning: Option<String>,
+    },
+    Error(String),
+    Cancelled,
+    PlaybackFinished(Option<String>),
+}
+
 pub struct LiserdiVoice {
     engine: Option<Engine>,
+    active_settings: Option<EngineSettings>,
+    microphone_id: Option<String>,
+    voice_preset: String,
     status: String,
     model_status: String,
     fallback_warning: Option<String>,
     status_is_error: bool,
+
+    test_seconds: u32,
+    test_phase: TestPhase,
+    test_progress: f32,
+    test_status: String,
+    test_clip: Option<Arc<TestClip>>,
+    test_metrics: Option<voice_test::Metrics>,
+    test_cpu_percent: Option<f64>,
+    test_delay_ms: Option<f64>,
+    test_model_status: String,
+    test_warning: Option<String>,
+    test_tx: Sender<TestEvent>,
+    test_rx: Receiver<TestEvent>,
+    test_record_cancel: Arc<AtomicBool>,
+    test_playback_cancel: Option<Arc<AtomicBool>>,
+    test_playback_track: Option<Arc<AtomicUsize>>,
+    test_worker: Option<JoinHandle<()>>,
 }
 
 impl Default for LiserdiVoice {
     fn default() -> Self {
+        let (test_tx, test_rx) = mpsc::channel();
         Self {
             engine: None,
+            active_settings: None,
+            microphone_id: None,
+            voice_preset: "natural".into(),
             status: "Готово. Натисни кнопку, щоб увімкнути очищення голосу.".into(),
             model_status: String::new(),
             fallback_warning: None,
             status_is_error: false,
+
+            test_seconds: 5,
+            test_phase: TestPhase::Idle,
+            test_progress: 0.0,
+            test_status: "Запис не зберігається на диск.".into(),
+            test_clip: None,
+            test_metrics: None,
+            test_cpu_percent: None,
+            test_delay_ms: None,
+            test_model_status: String::new(),
+            test_warning: None,
+            test_tx,
+            test_rx,
+            test_record_cancel: Arc::new(AtomicBool::new(false)),
+            test_playback_cancel: None,
+            test_playback_track: None,
+            test_worker: None,
         }
     }
 }
@@ -34,6 +118,8 @@ impl LiserdiVoice {
     fn toggle_processing(&mut self) {
         if let Some(engine) = self.engine.take() {
             engine.stop();
+            self.active_settings = None;
+            self.microphone_id = None;
             self.status = "Обробку вимкнено.".into();
             self.model_status.clear();
             self.fallback_warning = None;
@@ -41,8 +127,10 @@ impl LiserdiVoice {
             return;
         }
 
-        match start_engine() {
+        match start_engine(&self.voice_preset) {
             Ok(started) => {
+                self.microphone_id = Some(started.microphone_id);
+                self.active_settings = Some(started.settings);
                 self.engine = Some(started.engine);
                 self.status = started.stream_status;
                 self.model_status = started.model_status;
@@ -54,6 +142,20 @@ impl LiserdiVoice {
                 self.status_is_error = true;
             }
         }
+    }
+
+    fn apply_voice_preset(&mut self, preset: &str) {
+        self.voice_preset = preset.to_owned();
+        let gains = preset_gains(preset);
+        if let Some(settings) = self.active_settings.as_mut() {
+            settings.eq_db = gains;
+        }
+        if let Some(engine) = self.engine.as_ref() {
+            engine.controls().set_eq(gains);
+        }
+        let label = preset_label(preset);
+        self.status = format!("Профіль голосу: {label}.");
+        self.status_is_error = false;
     }
 
     fn refresh_health(&mut self) {
@@ -73,12 +175,275 @@ impl LiserdiVoice {
             self.status_is_error = true;
         }
     }
+
+    fn reap_test_worker(&mut self) {
+        if self.test_worker.as_ref().is_some_and(JoinHandle::is_finished) {
+            if let Some(worker) = self.test_worker.take() {
+                let _ = worker.join();
+            }
+        }
+    }
+
+    fn refresh_test_events(&mut self) {
+        loop {
+            match self.test_rx.try_recv() {
+                Ok(TestEvent::RecordingProgress(progress)) => {
+                    self.test_progress = progress.clamp(0.0, 1.0);
+                }
+                Ok(TestEvent::Processing) => {
+                    self.test_phase = TestPhase::Processing;
+                    self.test_progress = 1.0;
+                    self.test_status = "Запис готовий. Обробляю його DPDFNet…".into();
+                }
+                Ok(TestEvent::Ready {
+                    clip,
+                    metrics,
+                    cpu_percent,
+                    delay_ms,
+                    model_label,
+                    warning,
+                }) => {
+                    self.test_clip = Some(Arc::new(clip));
+                    self.test_metrics = Some(metrics);
+                    self.test_cpu_percent = Some(cpu_percent);
+                    self.test_delay_ms = Some(delay_ms);
+                    self.test_model_status = model_label;
+                    self.test_warning = warning;
+                    self.test_phase = TestPhase::Ready;
+                    self.test_progress = 1.0;
+                    self.test_status = "Готово. Перемикай оригінал та очищений звук.".into();
+                }
+                Ok(TestEvent::Error(message)) => {
+                    self.test_phase = TestPhase::Idle;
+                    self.test_progress = 0.0;
+                    self.test_status = message;
+                }
+                Ok(TestEvent::Cancelled) => {
+                    self.test_phase = TestPhase::Idle;
+                    self.test_progress = 0.0;
+                    self.test_status = "Тест скасовано.".into();
+                }
+                Ok(TestEvent::PlaybackFinished(error)) => {
+                    self.test_playback_cancel = None;
+                    self.test_playback_track = None;
+                    self.test_phase = if self.test_clip.is_some() {
+                        TestPhase::Ready
+                    } else {
+                        TestPhase::Idle
+                    };
+                    if let Some(message) = error {
+                        self.test_status = message;
+                    } else {
+                        self.test_status = "Прослуховування зупинено.".into();
+                    }
+                }
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => break,
+            }
+        }
+        self.reap_test_worker();
+    }
+
+    fn start_test_recording(&mut self) {
+        self.reap_test_worker();
+        if self.test_worker.is_some()
+            || !matches!(self.test_phase, TestPhase::Idle | TestPhase::Ready)
+        {
+            return;
+        }
+
+        let Some(input_id) = self.microphone_id.clone() else {
+            self.test_status = "Спочатку увімкни очищення голосу.".into();
+            return;
+        };
+        let Some(settings) = self.active_settings.clone() else {
+            self.test_status = "Спочатку увімкни очищення голосу.".into();
+            return;
+        };
+
+        self.test_record_cancel.store(false, Relaxed);
+        self.test_clip = None;
+        self.test_metrics = None;
+        self.test_cpu_percent = None;
+        self.test_delay_ms = None;
+        self.test_model_status.clear();
+        self.test_warning = None;
+        self.test_progress = 0.0;
+        self.test_phase = TestPhase::Recording;
+        self.test_status = format!("Говори. Запис триває до {} секунд…", self.test_seconds);
+
+        let seconds = self.test_seconds;
+        let cancel = self.test_record_cancel.clone();
+        let tx = self.test_tx.clone();
+
+        self.test_worker = Some(thread::spawn(move || {
+            let recorded = voice_test::record_raw(
+                Some(&input_id),
+                f64::from(seconds),
+                &|| cancel.load(Relaxed),
+                &mut |progress, _level_db| {
+                    let _ = tx.send(TestEvent::RecordingProgress(progress as f32));
+                },
+            );
+
+            let original = match recorded {
+                Ok(samples) if !cancel.load(Relaxed) && samples.len() >= 48_000 => samples,
+                Ok(_) if cancel.load(Relaxed) => {
+                    let _ = tx.send(TestEvent::Cancelled);
+                    return;
+                }
+                Ok(_) => {
+                    let _ = tx.send(TestEvent::Error(
+                        "Запис вийшов надто коротким. Спробуй ще раз.".into(),
+                    ));
+                    return;
+                }
+                Err(error) => {
+                    let _ = tx.send(TestEvent::Error(format!(
+                        "{}. {}",
+                        error.title, error.advice
+                    )));
+                    return;
+                }
+            };
+
+            if cancel.load(Relaxed) {
+                let _ = tx.send(TestEvent::Cancelled);
+                return;
+            }
+
+            let _ = tx.send(TestEvent::Processing);
+            let selection = match create_preferred_denoiser() {
+                Ok(selection) => selection,
+                Err(error) => {
+                    let _ = tx.send(TestEvent::Error(error));
+                    return;
+                }
+            };
+
+            let model_label = selection.label.to_owned();
+            let warning = selection.warning.clone();
+            let processed = voice_test::process(&original, &settings, Some(selection.processor));
+            let metrics = voice_test::metrics(&original, &processed.samples, None);
+
+            let _ = tx.send(TestEvent::Ready {
+                clip: TestClip {
+                    original,
+                    cleaned: processed.samples,
+                },
+                metrics,
+                cpu_percent: processed.cpu_percent,
+                delay_ms: processed.delay_ms,
+                model_label,
+                warning,
+            });
+        }));
+    }
+
+    fn cancel_test_recording(&mut self) {
+        if self.test_phase == TestPhase::Recording {
+            self.test_record_cancel.store(true, Relaxed);
+            self.test_status = "Скасовую запис…".into();
+        }
+    }
+
+    fn play_test_track(&mut self, track_index: usize) {
+        let Some(clip) = self.test_clip.clone() else {
+            return;
+        };
+
+        if let Some(current) = self.test_playback_track.as_ref() {
+            current.store(track_index.min(1), Relaxed);
+            self.test_phase = TestPhase::Playing(track_index.min(1));
+            self.test_status = if track_index == 0 {
+                "Зараз звучить оригінал. Можеш перемкнути на очищений.".into()
+            } else {
+                "Зараз звучить очищений голос. Можеш перемкнути на оригінал.".into()
+            };
+            return;
+        }
+
+        self.reap_test_worker();
+        if self.test_worker.is_some() {
+            return;
+        }
+
+        let Some(audio) = WinAudio::new().ok() else {
+            self.test_status = "Не вдалося відкрити аудіопристрої Windows.".into();
+            return;
+        };
+        let speaker = audio
+            .default_endpoint(Flow::Render)
+            .filter(|endpoint| endpoint.is_active() && !endpoint.is_virtual())
+            .or_else(|| best_physical(&audio, Flow::Render));
+        let Some(speaker_id) = speaker.map(|endpoint| endpoint.id) else {
+            self.test_status = "Не знайдено фізичні навушники або динаміки.".into();
+            return;
+        };
+
+        let current = Arc::new(AtomicUsize::new(track_index.min(1)));
+        let cancel = Arc::new(AtomicBool::new(false));
+        let tx = self.test_tx.clone();
+        let current_for_worker = current.clone();
+        let cancel_for_worker = cancel.clone();
+
+        self.test_playback_track = Some(current);
+        self.test_playback_cancel = Some(cancel);
+        self.test_phase = TestPhase::Playing(track_index.min(1));
+        self.test_status = "Відтворення по колу. Перемикай A/B для порівняння.".into();
+
+        self.test_worker = Some(thread::spawn(move || {
+            let tracks = [clip.original.as_slice(), clip.cleaned.as_slice()];
+            let length = clip.original.len();
+            let playback = voice_test::Playback {
+                tracks: &tracks,
+                current: &current_for_worker,
+                start: 0,
+                range: 0..length,
+                looping: true,
+                tone: None,
+            };
+            let result = voice_test::play(
+                Some(&speaker_id),
+                &playback,
+                &cancel_for_worker,
+                &mut |_| {},
+            );
+            let error = result
+                .err()
+                .map(|e| format!("{}. {}", e.title, e.advice));
+            let _ = tx.send(TestEvent::PlaybackFinished(error));
+        }));
+    }
+
+    fn stop_test_playback(&mut self) {
+        if let Some(cancel) = self.test_playback_cancel.as_ref() {
+            cancel.store(true, Relaxed);
+            self.test_status = "Зупиняю відтворення…".into();
+        }
+    }
+}
+
+impl Drop for LiserdiVoice {
+    fn drop(&mut self) {
+        self.test_record_cancel.store(true, Relaxed);
+        if let Some(cancel) = self.test_playback_cancel.as_ref() {
+            cancel.store(true, Relaxed);
+        }
+        if let Some(worker) = self.test_worker.take() {
+            let _ = worker.join();
+        }
+        if let Some(engine) = self.engine.take() {
+            engine.stop();
+        }
+    }
 }
 
 impl eframe::App for LiserdiVoice {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let context = ui.ctx().clone();
         context.set_visuals(egui::Visuals::dark());
+        self.refresh_test_events();
         self.refresh_health();
 
         let active = self.engine.is_some();
@@ -89,99 +454,299 @@ impl eframe::App for LiserdiVoice {
         };
 
         egui::CentralPanel::default().show(ui, |ui| {
-            ui.vertical_centered(|ui| {
-                ui.add_space(20.0);
-                ui.heading(RichText::new("LISERDI Voice").size(28.0).strong());
-                ui.add_space(8.0);
-                ui.label(
-                    RichText::new("Локальне очищення голосу для Discord")
-                        .size(15.0)
-                        .color(Color32::from_gray(190)),
-                );
-                ui.add_space(28.0);
+            egui::ScrollArea::vertical()
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    ui.vertical_centered(|ui| {
+                        ui.add_space(12.0);
+                        ui.heading(RichText::new("LISERDI Voice").size(28.0).strong());
+                        ui.add_space(6.0);
+                        ui.label(
+                            RichText::new("Локальне очищення голосу для Discord")
+                                .size(14.0)
+                                .color(Color32::from_gray(190)),
+                        );
+                        ui.add_space(18.0);
 
-                let clicked = ui
-                    .add_sized(
-                        [320.0, 78.0],
-                        egui::Button::new(RichText::new(button_label).size(18.0).strong())
-                            .fill(button_fill),
-                    )
-                    .clicked();
+                        let clicked = ui
+                            .add_sized(
+                                [320.0, 70.0],
+                                egui::Button::new(
+                                    RichText::new(button_label).size(18.0).strong(),
+                                )
+                                .fill(button_fill),
+                            )
+                            .clicked();
 
-                if clicked {
-                    self.toggle_processing();
-                }
+                        if clicked {
+                            self.toggle_processing();
+                        }
 
-                ui.add_space(18.0);
-                let status_color = if self.status_is_error {
-                    Color32::from_rgb(235, 116, 116)
-                } else if self.engine.is_some() {
-                    Color32::from_rgb(120, 210, 160)
-                } else {
-                    Color32::from_gray(205)
-                };
-                ui.label(
-                    RichText::new(self.status.as_str())
-                        .size(13.0)
-                        .color(status_color),
-                );
+                        ui.add_space(12.0);
+                        let status_color = if self.status_is_error {
+                            Color32::from_rgb(235, 116, 116)
+                        } else if self.engine.is_some() {
+                            Color32::from_rgb(120, 210, 160)
+                        } else {
+                            Color32::from_gray(205)
+                        };
+                        ui.label(
+                            RichText::new(self.status.as_str())
+                                .size(13.0)
+                                .color(status_color),
+                        );
 
-                if let Some(engine) = self.engine.as_ref() {
-                    ui.add_space(8.0);
-                    ui.label(
-                        RichText::new(format!("Модель: {}", self.model_status))
-                            .size(13.0)
-                            .strong()
-                            .color(Color32::from_rgb(155, 205, 255)),
+                        if let Some(engine) = self.engine.as_ref() {
+                            ui.add_space(6.0);
+                            ui.label(
+                                RichText::new(format!("Модель: {}", self.model_status))
+                                    .size(13.0)
+                                    .strong()
+                                    .color(Color32::from_rgb(155, 205, 255)),
+                            );
+                            let load = engine.meters().snapshot().load * 100.0;
+                            ui.label(
+                                RichText::new(format!(
+                                    "Навантаження аудіообробки: {load:.1}% одного ядра"
+                                ))
+                                .size(12.0)
+                                .color(Color32::from_gray(180)),
+                            );
+                        }
+
+                        if let Some(warning) = self.fallback_warning.as_deref() {
+                            ui.add_space(5.0);
+                            ui.label(
+                                RichText::new(warning)
+                                    .size(11.0)
+                                    .color(Color32::from_rgb(240, 174, 100)),
+                            );
+                        }
+
+                        ui.add_space(12.0);
+                        ui.label(
+                            RichText::new("У Discord вибери «CABLE Output (VB-Audio Virtual Cable)».")
+                                .size(12.0)
+                                .color(Color32::from_gray(170)),
+                        );
+                    });
+
+                    ui.add_space(10.0);
+                    ui.separator();
+                    ui.heading("Профіль голосу");
+
+                    let preset_before = self.voice_preset.clone();
+                    ui.add_enabled_ui(
+                        !matches!(self.test_phase, TestPhase::Recording | TestPhase::Processing),
+                        |ui| {
+                            egui::ComboBox::from_label("Звучання")
+                                .selected_text(preset_label(&self.voice_preset))
+                                .show_ui(ui, |ui| {
+                                    for (key, label) in VOICE_PRESETS {
+                                        ui.selectable_value(
+                                            &mut self.voice_preset,
+                                            key.to_owned(),
+                                            label,
+                                        );
+                                    }
+                                });
+                        },
                     );
-                    let load = engine.meters().snapshot().load * 100.0;
+                    if preset_before != self.voice_preset {
+                        let selected = self.voice_preset.clone();
+                        self.apply_voice_preset(&selected);
+                    }
                     ui.label(
-                        RichText::new(format!("Навантаження аудіообробки: {load:.1}% одного ядра"))
-                            .size(12.0)
-                            .color(Color32::from_gray(180)),
-                    );
-                }
-
-                if let Some(warning) = self.fallback_warning.as_deref() {
-                    ui.add_space(6.0);
-                    ui.label(
-                        RichText::new(warning)
+                        RichText::new("Профіль змінює тембр після шумозаглушення, не замінюючи DPDFNet.")
                             .size(11.0)
-                            .color(Color32::from_rgb(240, 174, 100)),
+                            .color(Color32::from_gray(160)),
                     );
-                }
 
-                ui.add_space(16.0);
-                ui.label(
-                    RichText::new("У Discord вибери «CABLE Output (VB-Audio Virtual Cable)».")
-                        .size(12.0)
-                        .color(Color32::from_gray(170)),
-                );
-                ui.add_space(5.0);
-                ui.label(
-                    RichText::new("Звук обробляється на цьому ПК і не записується.")
-                        .size(12.0)
-                        .color(Color32::from_gray(145)),
-                );
-            });
+                    ui.add_space(10.0);
+                    ui.separator();
+                    ui.heading("Тест мікрофона");
+                    ui.label(
+                        RichText::new("Запиши короткий фрагмент і перемикай оригінал / очищений голос.")
+                            .size(12.0)
+                            .color(Color32::from_gray(190)),
+                    );
+
+                    ui.horizontal(|ui| {
+                        ui.label("Тривалість:");
+                        egui::ComboBox::from_id_salt("voice_test_duration")
+                            .selected_text(format!("{} секунд", self.test_seconds))
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(&mut self.test_seconds, 5, "5 секунд");
+                                ui.selectable_value(&mut self.test_seconds, 10, "10 секунд");
+                            });
+                    });
+
+                    match self.test_phase {
+                        TestPhase::Recording => {
+                            ui.add(
+                                egui::ProgressBar::new(self.test_progress)
+                                    .show_percentage()
+                                    .text("Запис голосу"),
+                            );
+                            if ui.button("Скасувати запис").clicked() {
+                                self.cancel_test_recording();
+                            }
+                        }
+                        TestPhase::Processing => {
+                            ui.horizontal(|ui| {
+                                ui.spinner();
+                                ui.label("Обробляю запис через шумозаглушення…");
+                            });
+                            ui.add(egui::ProgressBar::new(0.65).animate(true));
+                        }
+                        TestPhase::Playing(_) => {
+                            ui.label(
+                                RichText::new("Відтворення повторюється до натискання «Стоп».")
+                                    .size(11.0)
+                                    .color(Color32::from_gray(170)),
+                            );
+                        }
+                        TestPhase::Idle | TestPhase::Ready => {
+                            let can_record = active && self.test_worker.is_none();
+                            if ui
+                                .add_enabled(can_record, egui::Button::new("Записати тест"))
+                                .clicked()
+                            {
+                                self.start_test_recording();
+                            }
+                            if !active {
+                                ui.label(
+                                    RichText::new("Спочатку увімкни очищення голосу.")
+                                        .size(11.0)
+                                        .color(Color32::from_gray(155)),
+                                );
+                            }
+                        }
+                    }
+
+                    ui.label(
+                        RichText::new(self.test_status.as_str())
+                            .size(11.0)
+                            .color(Color32::from_gray(175)),
+                    );
+
+                    let test_clip_length = self.test_clip.as_ref().map(|clip| clip.original.len());
+                    if let Some(clip_length) = test_clip_length {
+                        ui.add_space(4.0);
+                        ui.horizontal(|ui| {
+                            let can_play = self.test_worker.is_none()
+                                || matches!(self.test_phase, TestPhase::Playing(_));
+                            if ui
+                                .add_enabled(can_play, egui::Button::new("Оригінал"))
+                                .clicked()
+                            {
+                                self.play_test_track(0);
+                            }
+                            if ui
+                                .add_enabled(can_play, egui::Button::new("Очищений"))
+                                .clicked()
+                            {
+                                self.play_test_track(1);
+                            }
+                            if self.test_phase == TestPhase::Playing(0)
+                                || self.test_phase == TestPhase::Playing(1)
+                            {
+                                if ui.button("Стоп").clicked() {
+                                    self.stop_test_playback();
+                                }
+                            }
+                        });
+
+                        ui.label(
+                            RichText::new(format!(
+                                "Тривалість запису: {:.1} с · {}",
+                                clip_length as f64 / 48_000.0,
+                                self.test_model_status
+                            ))
+                            .size(11.0)
+                            .color(Color32::from_gray(160)),
+                        );
+                        if let Some(metrics) = self.test_metrics {
+                            ui.label(
+                                RichText::new(format!(
+                                    "Зміна шуму в паузах: {:.1} дБ · зміна рівня голосу: {:+.1} дБ",
+                                    metrics.noise_removed_db, metrics.voice_change_db
+                                ))
+                                .size(11.0)
+                                .color(Color32::from_gray(175)),
+                            );
+                        }
+                        if let Some(cpu) = self.test_cpu_percent {
+                            if let Some(delay) = self.test_delay_ms {
+                                ui.label(
+                                    RichText::new(format!(
+                                        "Обробка тесту: {cpu:.1}% одного ядра · затримка моделі: {delay:.0} мс"
+                                    ))
+                                    .size(11.0)
+                                    .color(Color32::from_gray(175)),
+                                );
+                            }
+                        }
+                        if let Some(warning) = self.test_warning.as_deref() {
+                            ui.label(
+                                RichText::new(warning)
+                                    .size(10.0)
+                                    .color(Color32::from_rgb(240, 174, 100)),
+                            );
+                        }
+                    }
+
+                    ui.add_space(12.0);
+                    ui.separator();
+                    ui.label(
+                        RichText::new("Тестовий запис зберігається лише в оперативній пам'яті та видаляється після закриття програми або нового тесту.")
+                            .size(11.0)
+                            .color(Color32::from_gray(145)),
+                    );
+                });
         });
 
-        if active {
-            context.request_repaint_after(Duration::from_millis(500));
+        if active
+            || matches!(
+                self.test_phase,
+                TestPhase::Recording | TestPhase::Processing | TestPhase::Playing(_)
+            )
+        {
+            context.request_repaint_after(Duration::from_millis(250));
         }
     }
 }
 
 struct StartedEngine {
     engine: Engine,
+    microphone_id: String,
+    settings: EngineSettings,
     stream_status: String,
     model_status: String,
     fallback_warning: Option<String>,
 }
 
+fn preset_gains(preset: &str) -> [f64; vidar_dsp::EQ_BANDS] {
+    let name = match preset {
+        "clear" => "clear",
+        "warm" => "warm",
+        "soft" => "soft",
+        "radio" => "broadcast",
+        _ => "off",
+    };
+    vidar_dsp::eq_preset(name).unwrap_or([0.0; vidar_dsp::EQ_BANDS])
+}
+
+fn preset_label(preset: &str) -> &'static str {
+    VOICE_PRESETS
+        .iter()
+        .find(|(key, _)| *key == preset)
+        .map_or("Природний", |(_, label)| *label)
+}
+
 /// Finds a physical input and an already-installed cable output. Windows defaults are not changed.
-fn start_engine() -> Result<StartedEngine, String> {
-    let endpoints = std::thread::spawn(|| -> Result<(Endpoint, Endpoint), String> {
+fn start_engine(preset: &str) -> Result<StartedEngine, String> {
+    let endpoints = thread::spawn(|| -> Result<(Endpoint, Endpoint), String> {
         let audio = WinAudio::new().map_err(|error| error.to_string())?;
 
         let microphone = audio
@@ -200,17 +765,16 @@ fn start_engine() -> Result<StartedEngine, String> {
     .map_err(|_| "Не вдалося перевірити аудіопристрої.".to_owned())??;
 
     let (microphone, cable_output) = endpoints;
-    let settings = EngineSettings::from_config(&Config::default(), microphone.is_laptop_mic());
+    let mut settings = EngineSettings::from_config(&Config::default(), microphone.is_laptop_mic());
+    settings.eq_db = preset_gains(preset);
 
-    // DPDFNet is preferred. If its model or ONNX Runtime is unavailable, the UI states
-    // explicitly that the lighter RNNoise fallback is active.
     let selection = create_preferred_denoiser()?;
 
     let engine = Engine::start(
         EngineConfig {
-            input_id: Some(microphone.id),
+            input_id: Some(microphone.id.clone()),
             output_id: Some(cable_output.id),
-            settings,
+            settings: settings.clone(),
             raw_capture: false,
             low_latency: false,
             bluetooth_buffer: microphone.bus.is_bluetooth(),
@@ -227,8 +791,35 @@ fn start_engine() -> Result<StartedEngine, String> {
 
     Ok(StartedEngine {
         engine,
+        microphone_id: microphone.id,
+        settings,
         stream_status,
         model_status: selection.label.to_owned(),
         fallback_warning: selection.warning,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_voice_preset_has_a_finite_bounded_eq_curve() {
+        for (key, _) in VOICE_PRESETS {
+            let gains = preset_gains(key);
+            assert!(
+                gains.iter().all(|gain| gain.is_finite() && gain.abs() <= vidar_dsp::EQ_MAX_DB),
+                "invalid EQ gains in preset {key}"
+            );
+        }
+    }
+
+    #[test]
+    fn natural_preset_is_flat_and_radio_uses_broadcast_curve() {
+        assert_eq!(preset_gains("natural"), [0.0; vidar_dsp::EQ_BANDS]);
+        assert_eq!(
+            preset_gains("radio"),
+            vidar_dsp::eq_preset("broadcast").unwrap()
+        );
+    }
 }
