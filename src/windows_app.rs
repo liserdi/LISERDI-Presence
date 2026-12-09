@@ -1388,6 +1388,38 @@ impl eframe::App for LiserdiVoice {
     }
 }
 
+fn card_frame() -> egui::Frame {
+    egui::Frame::new()
+        .fill(Color32::from_rgb(19, 28, 42))
+        .stroke(egui::Stroke::new(1.0, Color32::from_rgb(39, 55, 73)))
+        .corner_radius(egui::CornerRadius::same(14))
+        .inner_margin(egui::Margin::same(14))
+}
+
+fn section_heading(
+    ui: &mut egui::Ui,
+    number: &str,
+    title: &str,
+    accent: Color32,
+    text: Color32,
+    muted: Color32,
+) {
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(number).size(9.0).strong().color(accent));
+        ui.label(RichText::new(title).size(15.0).strong().color(text));
+    });
+    ui.add_space(3.0);
+    ui.label(
+        RichText::new("────────────────")
+            .size(8.0)
+            .color(Color32::from_rgb(
+                muted.r().saturating_sub(80),
+                muted.g().saturating_sub(80),
+                muted.b().saturating_sub(80),
+            )),
+    );
+}
+
 fn metric_chip(ui: &mut egui::Ui, label: &str, value: &str, value_color: Color32) {
     egui::Frame::new()
         .fill(Color32::from_rgb(27, 43, 60))
