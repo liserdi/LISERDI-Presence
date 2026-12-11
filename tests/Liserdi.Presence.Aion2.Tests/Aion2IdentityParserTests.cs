@@ -59,8 +59,9 @@ public sealed class Aion2IdentityParserTests
         var decoder = new Aion2FrameDecoder();
         decoder.SessionDataDetected += updates.Add;
 
-        var aggregateBody = new List<byte> { 0x7A };
+        var aggregateBody = new List<byte> { 0x7A, 0x21, 0x36 };
         aggregateBody.AddRange(MapLoadBody(600321));
+        aggregateBody.AddRange([0x02, 0x97]);
         aggregateBody.AddRange(PartyRosterBody(3));
 
         var stream = new List<byte>();
