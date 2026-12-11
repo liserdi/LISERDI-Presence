@@ -110,3 +110,12 @@ Project: src/Liserdi.Presence.Aion2.
 - Synthetic tests cover the active-character match and rejection of another character's name/server.
 - CI run #47 passed all steps and published build-47. Live Global EU validation remains outstanding.
 - Known unsupported fields remain disabled or omitted: gathering activity, crafting activity, and localized Ukrainian map names. Item Level is exposed as Gear Score only when the validated party-roster match is present.
+
+
+## Live capture diagnosis — 2026-12-11
+
+- User reported that build-42 did not detect the active character. This is the first live-use failure report; prior CI only covered synthetic protocol tests and did not validate Npcap on a real Global EU adapter.
+- Root observability gap identified: the UI only showed that Npcap interfaces opened and were listening. It did not expose whether any packets, TCP packets or TCP payload bytes were actually received, so capture failure could not be distinguished from protocol-decoder mismatch.
+- Commit 76bd5fb adds live counters to the existing capture status: total packets, TCP packets, TCP payload bytes and packet parse errors. Counters refresh every two seconds and do not store packet contents.
+- Next diagnostic step: user launches AION 2 and reports the exact capture status line. Interpretation: zero packets = adapter/driver selection or capture permissions; packets but zero TCP = wrong adapter or traffic type; TCP payload > 0 but no character = TCP stream/protocol decoding path needs investigation.
+- This change is diagnostic only; do not claim character detection is fixed until tested against a live Global EU session.
