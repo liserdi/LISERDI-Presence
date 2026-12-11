@@ -137,6 +137,11 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
             stateParts.Add($"Фракція: {faction}");
         }
 
+        if (settings.ShowItemLevel && snapshot.ItemLevel is int itemLevel && itemLevel > 0)
+        {
+            stateParts.Add($"Рівень спорядження: {itemLevel:N0}");
+        }
+
         if (settings.ShowLocation && snapshot.LocationLabelUk is { } location)
         {
             stateParts.Add(location);

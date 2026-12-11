@@ -81,6 +81,8 @@
                                                Margin="0,5,0,0" />
                                     <TextBlock x:Name="CombatPowerText" Text="Бойова сила: —"
                                                Margin="0,5,0,0" />
+                                    <TextBlock x:Name="ItemLevelText" Text="Рівень спорядження (GS): —"
+                                               Margin="0,5,0,0" />
                                     <TextBlock x:Name="CharacterLevelText" Text="Рівень: —"
                                                Foreground="{StaticResource MutedBrush}"
                                                Margin="0,5,0,0" />
@@ -306,7 +308,7 @@
                             <CheckBox x:Name="ShowServerCheckBox" Content="Сервер" Margin="0,6" />
                             <CheckBox x:Name="ShowLocationCheckBox" Content="Локація / підземелля" Margin="0,6" />
                             <CheckBox x:Name="ShowCombatPowerCheckBox" Content="Бойова сила" Margin="0,6" />
-                            <CheckBox x:Name="ShowItemLevelCheckBox" Content="Рівень спорядження — ще не доступно" IsEnabled="False" ToolTip="Очікує перевіреного джерела Item Level / Gear Score." Margin="0,6" />
+                            <CheckBox x:Name="ShowItemLevelCheckBox" Content="Рівень спорядження (GS)" ToolTip="Показується лише коли серверний roster містить підтверджений запис твого персонажа." Margin="0,6" />
                             <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" Margin="0,6" />
                             <CheckBox x:Name="ShowPartySizeCheckBox" Content="Розмір групи" Margin="0,6" />
                             <CheckBox x:Name="ShowGatheringCheckBox" Content="Збирання ресурсів — ще не доступно" IsEnabled="False" ToolTip="Очікує перевіреного повідомлення про активність збирання." Margin="0,6" />

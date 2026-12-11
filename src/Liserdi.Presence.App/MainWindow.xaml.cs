@@ -99,6 +99,9 @@ public partial class MainWindow : Window
         CombatPowerText.Text = apiData?.CombatPower is long combatPower
             ? $"Бойова сила: {combatPower:N0}"
             : "Бойова сила: —";
+        ItemLevelText.Text = snapshot.ItemLevel is int itemLevel
+            ? $"Рівень спорядження (GS): {itemLevel:N0}"
+            : "Рівень спорядження (GS): —";
         CharacterLevelText.Text = apiData?.CharacterLevel is int level
             ? $"Рівень персонажа: {level}"
             : "Рівень персонажа: —";
