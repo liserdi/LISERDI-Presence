@@ -4,8 +4,8 @@
 
 - Repository: liserdi/LISERDI-Voice, private, primary branch main.
 - Product version: 0.4.0 development build.
-- Latest main commit at 2026-12-11 20:21 Kyiv time: 9256e483ca64b63771b9557537e15c4fd35727cc.
-- Latest fully verified release: Windows build run #34, success for every step (restore, build, tests, self-contained x64 publish, artifact upload and release publication). Run #42 (commit 9495c2c) has passed build and tests; self-contained publish is still running. Run #43 (current HEAD) failed during build; tests and publish were skipped. Its build error still needs diagnosis.
+- Latest documented main commit at 2026-12-11 20:21 Kyiv time: 43cfac445772ba0be36b16dc2c6a044a7894d44b.
+- Latest fully verified release: Windows build run #42 (commit 9495c2c), success for every step (restore, build, tests, self-contained x64 publish, artifact upload and release publication). Release: https://github.com/liserdi/LISERDI-Voice/releases/tag/build-42. Run #43 failed due to duplicated test members; the duplicate block was removed in commit f92431a. CI #45 is validating that correction; do not distribute a build from #43.
 - Release: https://github.com/liserdi/LISERDI-Voice/releases/tag/build-34
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
 - CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC and actual Discord image rendering remain manual validation items.
@@ -106,10 +106,10 @@ Project: src/Liserdi.Presence.Aion2.
 - Gear Score is accepted only when roster character name, server ID and class match the locally detected active character. Other party members' values must never be exposed as the user's Item Level.
 - Added synthetic decoder tests for exact active-character match and rejection of a different name/server. The latest test commit is 9256e483ca64b63771b9557537e15c4fd35727cc.
 - CI run #42 passed build and tests; publish was still running at the time of this log update. CI run #43 failed at Build before tests. Do not distribute an artifact from #43. Diagnose the build failure before proceeding.
-- The last verified downloadable release remains build-34 until a later run completes every publish/release step.
+- The latest verified downloadable release is build-42. A newer release must complete every publish/release step before replacing it.
 
 ### CI failure diagnosis and correction
 
 - Run #43 failed because the active-character Gear Score test block had been inserted twice in `Aion2IdentityParserTests.cs`, causing seven CS0111 duplicate-member compile errors. The application projects themselves compiled successfully.
 - Removed the second duplicate block in commit f92431abcf7e21750ab52b5223da41175bb357cb. A new CI run is expected; verify its build, tests and publish before calling this fixed or distributing a new EXE.
-- Run #42 has passed build, tests, self-contained publish and artifact upload; its release-publication step was still running at the latest check.
+- Run #42 completed successfully, including self-contained publish, artifact upload and release publication. Its verified EXE is available as build-42.
