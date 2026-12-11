@@ -17,6 +17,10 @@ Core Discord presence:
 - Activity/application title: AION 2.
 - Automatically identify the character currently active in the running game session.
 - Show that character's actual class name and matching existing official class emblem.
+- All descriptive Rich Presence text must be Ukrainian, independently of the game's English client language.
+- Centralize localization in an explicit dictionary keyed by stable identifiers/normalized source values. Never pass English source strings through as fallback.
+- If a displayed value has no verified Ukrainian translation, omit that field. Proper names intentionally retained (such as AION 2 and the player's chosen character name) are exceptions.
+- The app interface, settings, validation messages, and errors must also be Ukrainian.
 - Do not show session duration/timestamps, process state, PID, or character level.
 - Do not ask the user to choose a class manually. Character switching between mains/alts must update the class automatically.
 
@@ -32,7 +36,7 @@ Optional fields controlled by independent user checkboxes:
 - Crafting activity.
 - Group activity.
 
-Settings must be local, persistent, and default to a minimal presence. A field is shown only when enabled and its value is actually available. Never invent or infer a value from weak signals.
+Settings must be local, persistent, and default to a minimal presence. A field is shown only when enabled, its value is actually available, and a verified Ukrainian localization exists. Never invent or infer a value from weak signals.
 
 ## Data-source and safety gate
 
@@ -57,11 +61,12 @@ Settings must be local, persistent, and default to a minimal presence. A field i
 
 1. Automatic active-character identification from a compliant, reliable source.
 2. Automatic class name and class emblem updates when switching characters.
-3. User-configurable checkboxes for optional Rich Presence fields.
-4. Removal of manual class selection and session timer from the user-facing experience and Discord activity.
-5. Optional data-source implementations and their privacy/compliance review.
-6. Manual verification of the class emblem in Discord Desktop on the user's PC.
-7. Full runtime validation on the user's PC for the current baseline.
+3. Ukrainian localization dictionary and validation preventing English fallback values in Discord.
+4. User-configurable checkboxes for optional Rich Presence fields.
+5. Removal of manual class selection and session timer from the user-facing experience and Discord activity.
+6. Optional data-source implementations and their privacy/compliance review.
+7. Manual verification of the class emblem in Discord Desktop on the user's PC.
+8. Full runtime validation on the user's PC for the current baseline.
 
 ## Engineering rules
 

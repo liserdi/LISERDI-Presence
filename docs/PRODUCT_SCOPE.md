@@ -11,7 +11,7 @@ LISERDI Presence should automatically show which AION 2 character is currently b
 ## Required default Discord presence
 
 - Activity title: **AION 2**.
-- Character's actual class name.
+- Character's actual class name, displayed in Ukrainian.
 - Matching official AION 2 class emblem as the primary Rich Presence image where Discord's asset model permits it.
 - No session duration or start timestamp.
 - No process-running/status text.
@@ -19,6 +19,17 @@ LISERDI Presence should automatically show which AION 2 character is currently b
 - No character level.
 
 The class and emblem must update automatically when the active character changes.
+
+## Ukrainian localization — mandatory
+
+All user-visible Discord Rich Presence text must be Ukrainian, regardless of the game's client language or the source language of its data.
+
+- Translate/localize class names, character activity descriptions, faction names, location and dungeon names, and every optional field before sending activity to Discord.
+- Use a centralized, explicit localization dictionary keyed by stable game identifiers or normalized source values; do not scatter translations through UI or IPC code.
+- English source strings must never be passed through to Discord as a fallback.
+- If a value has no verified Ukrainian translation, omit that field rather than displaying its English original, a guessed translation, or a placeholder.
+- Proper names that are intentionally unchanged (for example, the game title **AION 2** or a character's chosen name) may remain as-is; all descriptive labels and generated phrases remain Ukrainian.
+- The app's own interface, settings, validation messages, and errors must also be Ukrainian.
 
 ## Optional fields
 
@@ -37,7 +48,7 @@ Each optional field has its own checkbox in the app settings:
 
 Defaults should be conservative: only the required game title, automatically detected class, and class emblem are enabled. Optional fields should start disabled.
 
-If an enabled field is unavailable, omit it from Discord rather than displaying a placeholder or guessed value.
+If an enabled field is unavailable or has no verified Ukrainian localization, omit it from Discord rather than displaying a placeholder, English original, or guessed value.
 
 ## UX requirements
 
@@ -49,6 +60,7 @@ If an enabled field is unavailable, omit it from Discord rather than displaying 
 - Preserve settings across upgrades.
 - Explain when a selected field cannot be supplied by the current data source.
 - Keep the app local-first and avoid telemetry or accounts.
+- All app UI, settings, validation and errors are Ukrainian.
 
 ## Automatic character identification
 
@@ -75,6 +87,7 @@ A release is considered stable only when:
 - Discord IPC connects, reconnects, updates, and clears cleanly.
 - Active character and class detection is verified against character switching.
 - Optional field toggles correctly control output and unavailable values are omitted.
+- Every displayed descriptive value is verified to be Ukrainian; English source values are localized or omitted.
 - The class image is verified in Discord Desktop.
 - No prohibited or unreviewed game access technique is included.
 - README and project log accurately describe the shipped capabilities.
