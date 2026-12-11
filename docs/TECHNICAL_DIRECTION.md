@@ -41,7 +41,7 @@ Preserve full raw info/equipment JSON in memory so this version does not discard
 - Npcap adapter emits validated normalized values; missing/stale values are omitted.
 - NCSOFT API enriches profile, stats, titles, rankings, equipment, skills, pet/wings and Daevanion information.
 - Current live fields: identity name/class/server, map ID, party size. Public profile fields include faction and Combat Power when provided.
-- Gear Score is read only from a matched active-character party entry; it is omitted when the roster lacks the active character or the field is invalid. Gathering/crafting activities and verified Ukrainian map-name resolution are not implemented yet. Do not infer them from incomplete values.
+- Item Level is read from the NCSOFT `stat.statList[]` entry with `type == "ItemLevel"`. If absent, Gear Score can be read from a matched active-character party entry; it is omitted when the roster lacks the active character or the field is invalid. Gathering/crafting activities and verified Ukrainian map-name resolution are not implemented yet. Do not infer them from incomplete values.
 - All descriptive values must pass through explicit Ukrainian localization before Discord publication; never pass English source strings through as fallback.
 - Default Discord presence contains AION 2, detected class and verified class emblem. Optional supported fields are controlled by independent checkboxes.
 - Do not publish session timestamps, duration, PID, process state or character level.
