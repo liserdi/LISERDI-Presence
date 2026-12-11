@@ -1,120 +1,284 @@
 using System.Diagnostics;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Navigation;
 using System.Windows.Threading;
-using Liserdi.Presence.Core.Models;
-using Liserdi.Presence.Core.Services;
+using Liserdi.Presence.Aion2.Models;
+using Liserdi.Presence.Aion2.Services;
 
 namespace Liserdi.Presence.App;
 
 public partial class MainWindow : Window
 {
-    private readonly IGameProcessDetector _detector = new ProcessGameDetector();
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true
+    };
+
+    private readonly Aion2RuntimeService _runtime = new();
     private readonly DiscordPresenceService _discord = new();
-    private readonly DispatcherTimer _timer;
-    private string _applicationId = string.Empty;
-    private string _classId = string.Empty;
-    private bool _refreshInProgress;
+    private readonly DispatcherTimer _discordTimer;
+    private readonly CancellationTokenSource _lifetime = new();
+    private PresenceSettings _settings;
+    private Aion2RuntimeSnapshot _snapshot = Aion2RuntimeSnapshot.Initial;
+    private bool _discordRefreshInProgress;
+    private bool _isClosing;
 
     public MainWindow()
     {
         InitializeComponent();
 
-        ClassComboBox.ItemsSource = Aion2ClassCatalog.All;
-        ClassComboBox.DisplayMemberPath = nameof(Aion2Class.DisplayName);
-        ClassComboBox.SelectedValuePath = nameof(Aion2Class.Id);
+        _settings = PresenceSettingsStore.LoadSettings();
+        ApplicationIdTextBox.Text = _settings.DiscordApplicationId;
+        ApplySettingsToControls();
 
-        var settings = PresenceSettingsStore.LoadSettings();
-        _applicationId = settings.DiscordApplicationId;
-        _classId = settings.Aion2ClassId ?? string.Empty;
-
-        ApplicationIdTextBox.Text = _applicationId;
-        ClassComboBox.SelectedValue = _classId;
-
-        _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        _timer.Tick += async (_, _) => await RefreshStatusAsync();
-
-        Loaded += async (_, _) =>
+        _discordTimer = new DispatcherTimer
         {
-            await RefreshStatusAsync();
-            _timer.Start();
+            Interval = TimeSpan.FromSeconds(3)
+        };
+        _discordTimer.Tick += async (_, _) => await RefreshDiscordAsync();
+
+        _runtime.SnapshotChanged += OnRuntimeSnapshotChanged;
+
+        Loaded += (_, _) =>
+        {
+            ApplySnapshot(_runtime.CurrentSnapshot);
+            _runtime.Start();
+            _discordTimer.Start();
         };
 
         Closed += async (_, _) =>
         {
-            _timer.Stop();
+            _isClosing = true;
+            _discordTimer.Stop();
+            _lifetime.Cancel();
+            _runtime.SnapshotChanged -= OnRuntimeSnapshotChanged;
+            _runtime.Dispose();
             await _discord.DisposeAsync();
+            _lifetime.Dispose();
         };
     }
 
-    private async Task RefreshStatusAsync()
+    private void OnRuntimeSnapshotChanged(Aion2RuntimeSnapshot snapshot)
     {
-        if (_refreshInProgress)
+        if (_isClosing)
         {
             return;
         }
 
-        _refreshInProgress = true;
+        _ = Dispatcher.InvokeAsync(() => ApplySnapshot(snapshot));
+    }
 
+    private void ApplySnapshot(Aion2RuntimeSnapshot snapshot)
+    {
+        if (_isClosing)
+        {
+            return;
+        }
+
+        _snapshot = snapshot;
+        var identity = snapshot.Identity;
+        var apiData = snapshot.ApiData;
+
+        CaptureStateText.Text = snapshot.CaptureStatus.Message;
+        ApiStatusText.Text = snapshot.ApiMessage;
+
+        CharacterNameText.Text = identity?.CharacterName ?? "Не визначено";
+        ClassNameText.Text = identity is null
+            ? "Клас: —"
+            : $"Клас: {identity.ClassNameUk}";
+
+        ServerNameText.Text = identity is null
+            ? "Сервер: —"
+            : $"Сервер: {apiData?.ServerName ?? identity.ServerId} · {RegionName(identity.Region)}";
+
+        FactionText.Text = $"Фракція: {LocalizeFaction(apiData?.FactionName) ?? "—"}";
+        CombatPowerText.Text = apiData?.CombatPower is long combatPower
+            ? $"Бойова сила: {combatPower:N0}"
+            : "Бойова сила: —";
+        CharacterLevelText.Text = apiData?.CharacterLevel is int level
+            ? $"Рівень персонажа: {level}"
+            : "Рівень персонажа: —";
+
+        ProfileJsonText.Text = FormatJson(apiData?.CharacterInfo);
+        StatsJsonText.Text = FormatJson(apiData?.Stats);
+        TitlesJsonText.Text = FormatJson(apiData?.Titles);
+        RankingJsonText.Text = FormatJson(apiData?.Ranking);
+        EquipmentJsonText.Text = FormatJson(apiData?.Equipment);
+        SkillsJsonText.Text = FormatJson(apiData?.Skills);
+        PetWingJsonText.Text = FormatJson(apiData?.PetWing);
+        DaevanionJsonText.Text = snapshot.DaevanionBoards.Count == 0
+            ? FormatJson(apiData?.Daevanion)
+            : JsonSerializer.Serialize(
+                snapshot.DaevanionBoards.Select(board => new
+                {
+                    board.Id,
+                    board.Name,
+                    board.Data
+                }),
+                JsonOptions);
+
+        FullApiJsonText.Text = apiData is null
+            ? "Дані API ще не отримані."
+            : JsonSerializer.Serialize(new
+            {
+                character = new
+                {
+                    apiData.CharacterId,
+                    apiData.ServerId,
+                    apiData.Region,
+                    apiData.RetrievedAtUtc
+                },
+                info = apiData.CharacterInfo,
+                equipment = apiData.Equipment,
+                daevanionBoards = snapshot.DaevanionBoards.Select(board => new
+                {
+                    board.Id,
+                    board.Name,
+                    board.Data
+                })
+            }, JsonOptions);
+
+        LoadDaevanionButton.IsEnabled = apiData is not null &&
+                                        snapshot.DaevanionBoards.Count == 0;
+    }
+
+    private async Task RefreshDiscordAsync()
+    {
+        if (_discordRefreshInProgress || _isClosing)
+        {
+            return;
+        }
+
+        _discordRefreshInProgress = true;
         try
         {
-            var now = DateTimeOffset.Now;
-            var snapshot = _detector.GetSnapshot(GameDefinition.Aion2, now);
-
-            if (!snapshot.IsRunning || snapshot.StartedAt is null)
-            {
-                GameStateText.Text = "Гру не запущено. Очікую AION2.exe…";
-                SessionTimeText.Text = string.Empty;
-                WindowTitleText.Text = string.Empty;
-            }
-            else
-            {
-                GameStateText.Text = "Гра запущена";
-                var elapsed = now - snapshot.StartedAt.Value;
-                var totalHours = (long)Math.Floor(elapsed.TotalHours);
-                SessionTimeText.Text = $"Сесія: {totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
-                WindowTitleText.Text = string.IsNullOrWhiteSpace(snapshot.WindowTitle)
-                    ? "Назва вікна: недоступна"
-                    : $"Назва вікна: {snapshot.WindowTitle}";
-            }
-
-            await _discord.RefreshAsync(_applicationId, _classId, snapshot);
-            DiscordStateText.Text = _discord.Status;
+            await _discord.RefreshAsync(
+                _settings.DiscordApplicationId,
+                _snapshot,
+                _settings,
+                _lifetime.Token);
+            DiscordStatusText.Text = _discord.Status;
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The window is closing.
         }
         catch (Exception exception)
         {
-            DiscordStateText.Text = $"Не вдалося оновити статус: {exception.Message}";
+            DiscordStatusText.Text = $"Помилка Discord: {exception.Message}";
         }
         finally
         {
-            _refreshInProgress = false;
+            _discordRefreshInProgress = false;
         }
     }
 
-    private async void SaveApplicationId_Click(object sender, RoutedEventArgs e)
+    private async void RefreshDiscord_Click(object sender, RoutedEventArgs e)
     {
-        var applicationId = ApplicationIdTextBox.Text.Trim();
-        if (!PresenceSettingsStore.IsValidApplicationId(applicationId))
+        await RefreshDiscordAsync();
+    }
+
+    private async void RefreshApi_Click(object sender, RoutedEventArgs e)
+    {
+        if (_snapshot.Identity is null)
         {
-            DiscordStateText.Text = "Перевір Application ID: він має містити лише цифри.";
+            ApiStatusText.Text = "Спершу потрібно визначити активного персонажа.";
             return;
         }
 
+        ApiStatusText.Text = "Оновлюю профіль NCSOFT…";
         try
         {
-            var classId = ClassComboBox.SelectedValue as string ?? string.Empty;
-            await PresenceSettingsStore.SaveSettingsAsync(applicationId, classId);
-
-            _applicationId = applicationId;
-            _classId = classId;
-
-            DiscordStateText.Text = "Налаштування збережено. Оновлюю Discord…";
-            await RefreshStatusAsync();
+            await _runtime.RefreshApiAsync(_lifetime.Token);
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The window is closing.
         }
         catch (Exception exception)
         {
-            DiscordStateText.Text = $"Не вдалося зберегти налаштування: {exception.Message}";
+            ApiStatusText.Text = $"Не вдалося оновити профіль: {exception.Message}";
         }
+    }
+
+    private async void LoadDaevanion_Click(object sender, RoutedEventArgs e)
+    {
+        if (_snapshot.ApiData is null)
+        {
+            ApiStatusText.Text = "Спершу потрібно завантажити профіль персонажа.";
+            return;
+        }
+
+        LoadDaevanionButton.IsEnabled = false;
+        try
+        {
+            await _runtime.LoadAllDaevanionBoardsAsync(_lifetime.Token);
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The window is closing.
+        }
+        catch (Exception exception)
+        {
+            ApiStatusText.Text = $"Не вдалося завантажити Деавайоніон: {exception.Message}";
+            LoadDaevanionButton.IsEnabled = true;
+        }
+    }
+
+    private async void SaveSettings_Click(object sender, RoutedEventArgs e)
+    {
+        var applicationId = ApplicationIdTextBox.Text.Trim();
+        if (applicationId.Length > 0 &&
+            !PresenceSettingsStore.IsValidApplicationId(applicationId))
+        {
+            ApiStatusText.Text = "Application ID має складатися лише з 17–20 цифр.";
+            return;
+        }
+
+        var updated = new PresenceSettings(
+            DiscordApplicationId: applicationId,
+            Aion2ClassId: _settings.Aion2ClassId,
+            ShowCharacterName: ShowCharacterNameCheckBox.IsChecked == true,
+            ShowServer: ShowServerCheckBox.IsChecked == true,
+            ShowLocation: ShowLocationCheckBox.IsChecked == true,
+            ShowCombatPower: ShowCombatPowerCheckBox.IsChecked == true,
+            ShowItemLevel: ShowItemLevelCheckBox.IsChecked == true,
+            ShowFaction: ShowFactionCheckBox.IsChecked == true,
+            ShowPartySize: ShowPartySizeCheckBox.IsChecked == true,
+            ShowGathering: ShowGatheringCheckBox.IsChecked == true,
+            ShowCrafting: ShowCraftingCheckBox.IsChecked == true,
+            ShowGroupActivity: ShowGroupActivityCheckBox.IsChecked == true);
+
+        try
+        {
+            await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
+            _settings = updated;
+            ApiStatusText.Text = "Налаштування збережено локально.";
+            await RefreshDiscordAsync();
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The window is closing.
+        }
+        catch (Exception exception)
+        {
+            ApiStatusText.Text = $"Не вдалося зберегти налаштування: {exception.Message}";
+        }
+    }
+
+    private void ApplySettingsToControls()
+    {
+        ShowCharacterNameCheckBox.IsChecked = _settings.ShowCharacterName;
+        ShowServerCheckBox.IsChecked = _settings.ShowServer;
+        ShowLocationCheckBox.IsChecked = _settings.ShowLocation;
+        ShowCombatPowerCheckBox.IsChecked = _settings.ShowCombatPower;
+        ShowItemLevelCheckBox.IsChecked = _settings.ShowItemLevel;
+        ShowFactionCheckBox.IsChecked = _settings.ShowFaction;
+        ShowPartySizeCheckBox.IsChecked = _settings.ShowPartySize;
+        ShowGatheringCheckBox.IsChecked = _settings.ShowGathering;
+        ShowCraftingCheckBox.IsChecked = _settings.ShowCrafting;
+        ShowGroupActivityCheckBox.IsChecked = _settings.ShowGroupActivity;
     }
 
     private void OpenDeveloperPortal(object sender, RequestNavigateEventArgs e)
@@ -122,4 +286,28 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
         e.Handled = true;
     }
+
+    private static string FormatJson(JsonElement? value)
+    {
+        return value is { } element
+            ? JsonSerializer.Serialize(element, JsonOptions)
+            : "Дані ще не отримані.";
+    }
+
+    private static string RegionName(string region) => region switch
+    {
+        "eu" => "Європа",
+        "nae" => "Північна Америка · Схід",
+        "naw" => "Північна Америка · Захід",
+        "la" => "Латинська Америка",
+        "as" => "Азія",
+        _ => "Регіон не визначено"
+    };
+
+    private static string? LocalizeFaction(string? source) => source?.Trim() switch
+    {
+        "Elyos" => "Елійці",
+        "Asmodian" => "Асмодійці",
+        _ => null
+    };
 }
