@@ -1,3 +1,4 @@
+using Liserdi.Presence.Aion2.Models;
 using System.Buffers.Binary;
 using System.IO;
 using System.IO.Pipes;
