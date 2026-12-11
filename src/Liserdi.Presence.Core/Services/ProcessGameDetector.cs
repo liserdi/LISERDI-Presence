@@ -5,8 +5,8 @@ using Liserdi.Presence.Core.Models;
 namespace Liserdi.Presence.Core.Services;
 
 /// <summary>
-/// Detects a game by process name only. It does not inspect process memory,
-/// inject code, read files belonging to the game, or capture network traffic.
+/// Detects a game by process name and reads only ordinary Windows process metadata.
+/// It does not inspect process memory, inject code, read game files, or capture network traffic.
 /// </summary>
 public sealed class ProcessGameDetector : IGameProcessDetector
 {
@@ -38,10 +38,12 @@ public sealed class ProcessGameDetector : IGameProcessDetector
             IsRunning: true,
             ProcessName: running.Value.ProcessName,
             ProcessId: running.Value.ProcessId,
-            StartedAt: startedAt);
+            StartedAt: startedAt,
+            WindowTitle: running.Value.WindowTitle);
     }
 
-    private static (string ProcessName, int ProcessId)? FindFirstRunningProcess(IEnumerable<string> processNames)
+    private static (string ProcessName, int ProcessId, string? WindowTitle)? FindFirstRunningProcess(
+        IEnumerable<string> processNames)
     {
         foreach (var name in processNames)
         {
@@ -67,7 +69,10 @@ public sealed class ProcessGameDetector : IGameProcessDetector
                     {
                         if (!process.HasExited)
                         {
-                            return (process.ProcessName ?? name, process.Id);
+                            return (
+                                process.ProcessName ?? name,
+                                process.Id,
+                                process.MainWindowTitle);
                         }
                     }
                     catch (InvalidOperationException)

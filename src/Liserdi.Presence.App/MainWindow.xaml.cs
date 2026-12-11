@@ -65,6 +65,7 @@ public partial class MainWindow : Window
             {
                 GameStateText.Text = "Гру не запущено. Очікую AION2.exe…";
                 SessionTimeText.Text = string.Empty;
+                WindowTitleText.Text = string.Empty;
             }
             else
             {
@@ -72,6 +73,9 @@ public partial class MainWindow : Window
                 var elapsed = now - snapshot.StartedAt.Value;
                 var totalHours = (long)Math.Floor(elapsed.TotalHours);
                 SessionTimeText.Text = $"Сесія: {totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+                WindowTitleText.Text = string.IsNullOrWhiteSpace(snapshot.WindowTitle)
+                    ? "Назва вікна: недоступна"
+                    : $"Назва вікна: {snapshot.WindowTitle}";
             }
 
             await _discord.RefreshAsync(_applicationId, _classId, snapshot);

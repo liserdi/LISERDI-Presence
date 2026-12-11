@@ -32,6 +32,8 @@
                     <TextBlock Text="AION 2" FontSize="18" FontWeight="SemiBold" />
                     <TextBlock x:Name="GameStateText" Text="Пошук гри…" Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" />
                     <TextBlock x:Name="SessionTimeText" Text="" FontSize="23" FontWeight="SemiBold" Margin="0,10,0,0" />
+                    <TextBlock x:Name="WindowTitleText" Text="" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="Діагностика: читається лише звичайна назва вікна Windows. Це значення не надсилається в Discord." FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
                 </StackPanel>
             </Grid>
         </Border>
