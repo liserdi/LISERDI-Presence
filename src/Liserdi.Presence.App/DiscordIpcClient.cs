@@ -101,18 +101,32 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
 
     public async Task SetAion2PresenceAsync(
         DateTimeOffset sessionStartedAt,
+        string? classId,
         CancellationToken cancellationToken)
     {
-        var activity = new
+        var selectedClass = Aion2ClassCatalog.Find(classId);
+
+        var activity = new Dictionary<string, object?>
         {
-            type = 0,
-            details = "Грає в AION 2",
-            state = "Ігрова сесія",
-            timestamps = new
+            ["type"] = 0,
+            ["details"] = "Грає в AION 2",
+            ["state"] = selectedClass is null
+                ? "Ігрова сесія"
+                : $"Клас: {selectedClass.DisplayName}",
+            ["timestamps"] = new
             {
                 start = sessionStartedAt.ToUnixTimeSeconds()
             }
         };
+
+        if (selectedClass is not null)
+        {
+            activity["assets"] = new
+            {
+                small_image = selectedClass.AssetUrl,
+                small_text = selectedClass.DisplayName
+            };
+        }
 
         await SendCommandAsync(activity, cancellationToken).ConfigureAwait(false);
     }

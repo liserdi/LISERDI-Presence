@@ -1,8 +1,8 @@
 <Window x:Class="Liserdi.Presence.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LISERDI Presence" Height="560" Width="590"
-        MinHeight="520" MinWidth="540"
+        Title="LISERDI Presence" Height="620" Width="590"
+        MinHeight="580" MinWidth="540"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBrush}"
         Foreground="#F2F3F7">
@@ -42,14 +42,24 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <StackPanel Grid.Row="0">
                     <TextBlock Text="Discord Rich Presence" FontSize="18" FontWeight="SemiBold" />
                     <TextBlock Text="Покажемо друзям, що ти зараз в AION 2." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0" TextWrapping="Wrap" />
                 </StackPanel>
-                <TextBlock Grid.Row="1" Text="Application ID" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,18,0,7" />
-                <Grid Grid.Row="2">
+                <TextBlock Grid.Row="1" Text="Клас персонажа" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,18,0,7" />
+                <ComboBox x:Name="ClassComboBox"
+                          Grid.Row="2" Height="42" Padding="12,0"
+                          VerticalContentAlignment="Center"
+                          Background="#12151B" Foreground="#F2F3F7"
+                          BorderBrush="#343B49" BorderThickness="1"
+                          FontSize="14"
+                          ToolTip="Вибери свій клас AION 2 — його офіційна емблема буде малою іконкою Discord." />
+                <TextBlock Grid.Row="3" Text="Application ID" FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,16,0,7" />
+                <Grid Grid.Row="4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="12" />
@@ -69,22 +79,22 @@
                             FontWeight="SemiBold" Cursor="Hand"
                             Click="SaveApplicationId_Click" />
                 </Grid>
-                <TextBlock Grid.Row="3" Margin="0,11,0,0" TextWrapping="Wrap">
+                <TextBlock Grid.Row="5" Margin="0,11,0,0" TextWrapping="Wrap">
                     <Hyperlink NavigateUri="https://discord.com/developers/applications" RequestNavigate="OpenDeveloperPortal" Foreground="#A99FFF">Відкрити Discord Developer Portal</Hyperlink>
                     <Run Text=" · потрібен лише Application ID, не Client Secret і не токен." Foreground="{StaticResource MutedBrush}" />
                 </TextBlock>
-                <Border Grid.Row="4" Background="#141820" CornerRadius="9" Padding="13" Margin="0,18,0,0" VerticalAlignment="Top">
+                <Border Grid.Row="6" Background="#141820" CornerRadius="9" Padding="13" Margin="0,16,0,0" VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock x:Name="DiscordStateText" Text="Встав Application ID, щоб налаштувати Discord."
+                        <TextBlock x:Name="DiscordStateText" Text="Вибери клас і натисни «Зберегти», щоб додати його іконку до Discord."
                                    Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
-                        <TextBlock Text="З'єднання працює локально через Discord Desktop. Жодні дані акаунта не зчитуються."
+                        <TextBlock Text="Використовуються готові іконки класів із CDN офіційного сайту AION 2. Власні зображення не створюються."
                                    FontSize="11" Foreground="{StaticResource MutedBrush}"
                                    TextWrapping="Wrap" Margin="0,7,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
         </Border>
-        <TextBlock Grid.Row="5" Text="v0.2.0 · локальна обробка"
+        <TextBlock Grid.Row="5" Text="v0.3.0 · локальна обробка"
                    Foreground="{StaticResource MutedBrush}" FontSize="11"
                    HorizontalAlignment="Right" VerticalAlignment="Bottom"
                    Margin="0,16,0,0" />

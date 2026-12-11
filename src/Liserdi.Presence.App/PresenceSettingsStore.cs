@@ -3,6 +3,10 @@ using System.Text.Json;
 
 namespace Liserdi.Presence.App;
 
+internal sealed record PresenceSettings(
+    string DiscordApplicationId,
+    string? Aion2ClassId = null);
+
 internal static class PresenceSettingsStore
 {
     private static readonly string SettingsDirectory = Path.Combine(
@@ -12,43 +16,47 @@ internal static class PresenceSettingsStore
 
     private static readonly string SettingsPath = Path.Combine(SettingsDirectory, "settings.json");
 
-    public static string LoadApplicationId()
+    public static PresenceSettings LoadSettings()
     {
         try
         {
             if (!File.Exists(SettingsPath))
             {
-                return string.Empty;
+                return new PresenceSettings(string.Empty);
             }
 
             var json = File.ReadAllText(SettingsPath);
-            var settings = JsonSerializer.Deserialize<PresenceSettings>(json);
-            return settings?.DiscordApplicationId ?? string.Empty;
+            return JsonSerializer.Deserialize<PresenceSettings>(json)
+                ?? new PresenceSettings(string.Empty);
         }
         catch (IOException)
         {
-            return string.Empty;
+            return new PresenceSettings(string.Empty);
         }
         catch (JsonException)
         {
-            return string.Empty;
+            return new PresenceSettings(string.Empty);
         }
         catch (UnauthorizedAccessException)
         {
-            return string.Empty;
+            return new PresenceSettings(string.Empty);
         }
     }
 
-    public static async Task SaveApplicationIdAsync(
+    public static async Task SaveSettingsAsync(
         string applicationId,
+        string? aion2ClassId,
         CancellationToken cancellationToken = default)
     {
         Directory.CreateDirectory(SettingsDirectory);
 
         var temporaryPath = SettingsPath + ".tmp";
-        var json = JsonSerializer.Serialize(new PresenceSettings(applicationId));
+        var json = JsonSerializer.Serialize(
+            new PresenceSettings(applicationId, aion2ClassId));
 
-        await File.WriteAllTextAsync(temporaryPath, json, cancellationToken).ConfigureAwait(false);
+        await File.WriteAllTextAsync(temporaryPath, json, cancellationToken)
+            .ConfigureAwait(false);
+
         File.Move(temporaryPath, SettingsPath, overwrite: true);
     }
 
@@ -56,6 +64,4 @@ internal static class PresenceSettingsStore
     {
         return value.Length is >= 17 and <= 20 && value.All(char.IsAsciiDigit);
     }
-
-    private sealed record PresenceSettings(string DiscordApplicationId);
 }

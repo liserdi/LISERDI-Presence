@@ -8,6 +8,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 {
     private DiscordIpcClient? _client;
     private string? _applicationId;
+    private string? _publishedClassId;
     private DateTimeOffset? _publishedSessionStart;
     private DateTimeOffset _lastPublishedAt = DateTimeOffset.MinValue;
     private DateTimeOffset _retryAfter = DateTimeOffset.MinValue;
@@ -16,6 +17,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
     public async Task RefreshAsync(
         string applicationId,
+        string? classId,
         GameSessionSnapshot snapshot,
         CancellationToken cancellationToken = default)
     {
@@ -75,23 +77,26 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
         var now = DateTimeOffset.UtcNow;
         var sessionStartedAt = snapshot.StartedAt.Value;
+        var normalizedClassId = Aion2ClassCatalog.Find(classId)?.Id ?? string.Empty;
         var shouldPublish = _publishedSessionStart != sessionStartedAt ||
+                            !string.Equals(_publishedClassId, normalizedClassId, StringComparison.Ordinal) ||
                             now - _lastPublishedAt >= TimeSpan.FromSeconds(30);
 
         if (!shouldPublish)
         {
-            Status = "Підключено · AION 2 відображається у профілі Discord.";
+            Status = GetConnectedStatus(normalizedClassId);
             return;
         }
 
         try
         {
-            await _client!.SetAion2PresenceAsync(sessionStartedAt, cancellationToken)
+            await _client!.SetAion2PresenceAsync(sessionStartedAt, normalizedClassId, cancellationToken)
                 .ConfigureAwait(false);
 
             _publishedSessionStart = sessionStartedAt;
+            _publishedClassId = normalizedClassId;
             _lastPublishedAt = now;
-            Status = "Підключено · AION 2 відображається у профілі Discord.";
+            Status = GetConnectedStatus(normalizedClassId);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -104,6 +109,13 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             _retryAfter = DateTimeOffset.UtcNow.AddSeconds(5);
             Status = $"Втрачено зв'язок із Discord. Перепідключаюся… ({exception.Message})";
         }
+    }
+
+    private static string GetConnectedStatus(string classId)
+    {
+        return string.IsNullOrEmpty(classId)
+            ? "Підключено · AION 2 відображається у профілі Discord."
+            : $"Підключено · іконка класу {Aion2ClassCatalog.Find(classId)!.DisplayName} передається в Discord.";
     }
 
     private async Task ClearAndDisconnectAsync(CancellationToken cancellationToken)
@@ -125,6 +137,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
         await DisconnectAsync().ConfigureAwait(false);
         _applicationId = null;
+        _publishedClassId = null;
         _publishedSessionStart = null;
         _lastPublishedAt = DateTimeOffset.MinValue;
         _retryAfter = DateTimeOffset.MinValue;
@@ -139,6 +152,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         }
 
         _publishedSessionStart = null;
+        _publishedClassId = null;
         _lastPublishedAt = DateTimeOffset.MinValue;
     }
 

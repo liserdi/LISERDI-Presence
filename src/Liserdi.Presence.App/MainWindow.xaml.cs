@@ -13,14 +13,23 @@ public partial class MainWindow : Window
     private readonly DiscordPresenceService _discord = new();
     private readonly DispatcherTimer _timer;
     private string _applicationId = string.Empty;
+    private string _classId = string.Empty;
     private bool _refreshInProgress;
 
     public MainWindow()
     {
         InitializeComponent();
 
-        _applicationId = PresenceSettingsStore.LoadApplicationId();
+        ClassComboBox.ItemsSource = Aion2ClassCatalog.All;
+        ClassComboBox.DisplayMemberPath = nameof(Aion2Class.DisplayName);
+        ClassComboBox.SelectedValuePath = nameof(Aion2Class.Id);
+
+        var settings = PresenceSettingsStore.LoadSettings();
+        _applicationId = settings.DiscordApplicationId;
+        _classId = settings.Aion2ClassId ?? string.Empty;
+
         ApplicationIdTextBox.Text = _applicationId;
+        ClassComboBox.SelectedValue = _classId;
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _timer.Tick += async (_, _) => await RefreshStatusAsync();
@@ -65,7 +74,7 @@ public partial class MainWindow : Window
                 SessionTimeText.Text = $"Сесія: {totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
             }
 
-            await _discord.RefreshAsync(_applicationId, snapshot);
+            await _discord.RefreshAsync(_applicationId, _classId, snapshot);
             DiscordStateText.Text = _discord.Status;
         }
         catch (Exception exception)
@@ -89,9 +98,13 @@ public partial class MainWindow : Window
 
         try
         {
-            await PresenceSettingsStore.SaveApplicationIdAsync(applicationId);
+            var classId = ClassComboBox.SelectedValue as string ?? string.Empty;
+            await PresenceSettingsStore.SaveSettingsAsync(applicationId, classId);
+
             _applicationId = applicationId;
-            DiscordStateText.Text = "ID збережено. Перевіряю підключення…";
+            _classId = classId;
+
+            DiscordStateText.Text = "Налаштування збережено. Оновлюю Discord…";
             await RefreshStatusAsync();
         }
         catch (Exception exception)

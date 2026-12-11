@@ -2,11 +2,11 @@
 
 ## Current state
 
-- Version: 0.2.0.
+- Version: 0.3.0.
 - Repository: liserdi/LISERDI-Voice (existing private repository repurposed for this app).
 - Platform: Windows 10/11 x64, .NET 10, WPF.
-- Implemented: AION 2 process detection, local session timer, basic Discord Rich Presence over local IPC, and local Application ID settings.
-- Validation: v0.1.0 Windows build, tests, and publish passed in GitHub Actions. v0.2.0 must pass the new Actions run; Rich Presence still requires a manual test with the user's Discord client and Application ID.
+- Implemented: AION 2 process detection, local session timer, Discord Rich Presence over local IPC, local Application ID and class selection settings, and official AION 2 class emblems as Discord small images.
+- Validation: v0.2.0 build, tests, and Windows publish passed in GitHub Actions. v0.3.0 must pass the new Actions run. Actual class icon rendering still requires manual verification in Discord Desktop.
 
 ## Product rules
 
@@ -16,24 +16,27 @@
 - No game-memory reading, injection, hooks, game-file modification, automation, packet sending, or anti-cheat bypass.
 - Do not assume passive packet inspection is permitted by NCSOFT. Review the rules before considering it.
 - Use this single shared log. Do not create separate assistant changelogs.
+- Do not create substitute game artwork. Prefer verified, existing game assets.
 
 ## Implemented
 
 - .NET 10 / WPF solution and core library.
 - Process-name detection for AION2 (Windows process queries omit .exe).
 - Local game session timer and status window.
-- Discord IPC client: Windows named-pipe discovery, RPC handshake, basic SET_ACTIVITY, and clear activity.
-- Discord Application ID saved locally in %LOCALAPPDATA%/LISERDI/Presence/settings.json.
-- Discord reconnect attempts when the desktop client is unavailable.
+- Discord IPC client: Windows named-pipe discovery, RPC handshake, SET_ACTIVITY, and clear activity.
+- Discord Application ID and selected AION 2 class saved locally in %LOCALAPPDATA%/LISERDI/Presence/settings.json.
+- Eight class choices with their existing transparent PNG emblems from the official AION 2 static CDN (Spiritmaster uses the official CDN asset slug elementalist).
+- Selected class emblem is sent as assets.small_image with a small_text tooltip; no custom/generated art and no large image are added.
+- Class changes trigger an immediate Rich Presence update.
 - GitHub Actions workflow: restore, build, test, self-contained Windows x64 publish, artifact upload, and prerelease on pushes to main.
 
 ## Not implemented / not yet verified
 
-1. Rich Presence behavior has not yet been manually verified against the user's Discord desktop client.
-2. Uploaded Discord artwork / custom assets.
+1. Actual small-image rendering has not yet been manually verified against the user's Discord desktop client.
+2. The app's large application icon/artwork remains unchanged; no new art is included.
 3. System-tray behavior and additional user settings.
 4. Detailed game location/activity data. Data sources require a separate compliance and privacy review.
-5. Confirmed runtime behavior on the user's PC for the current 0.2.0 build.
+5. Confirmed runtime behavior on the user's PC for the current 0.3.0 build.
 
 ## Delivery
 

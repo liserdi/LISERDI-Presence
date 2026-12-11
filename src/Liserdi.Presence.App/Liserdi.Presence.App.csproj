@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>LISERDI.Presence</AssemblyName>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Product>LISERDI Presence</Product>
     <Company>LISERDI</Company>
     <TargetFramework>net10.0-windows</TargetFramework>
