@@ -3,11 +3,11 @@
 ## Current baseline
 
 - Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
-- Current main HEAD: `dd4c1a246528041acec8577e4b3ff83b0d4e2184` (`Record successful build 42 release and test fix status`).
+- `main` is the single active integration branch; use the live branch ref and workflow history as the source of truth.
 - Product version: **0.4.0 development build**.
-- Latest fully verified CI: Windows build run **#47**, success for restore, build, all tests, self-contained x64 publish, artifact upload and release publication.
-- Latest verified prerelease: [build-47](https://github.com/liserdi/LISERDI-Voice/releases/tag/build-47).
-- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Voice/releases/download/build-47/LISERDI-Presence.exe).
+- Latest fully verified CI before the current UI refresh: Windows build run **#52**, successful.
+- Latest verified prerelease before the current UI refresh: [build-52](https://github.com/liserdi/LISERDI-Voice/releases/tag/build-52).
+- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Voice/releases/download/build-52/LISERDI-Presence.exe).
 - SHA-256: `2bb574cc77257e55404244e26be3a5df8b26ca2c596bd1e2f5bf4d66b88e3fde`.
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
 - CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC, real Gear Score roster matching, and actual Discord class-image rendering remain manual validation items.
@@ -119,3 +119,17 @@ Project: src/Liserdi.Presence.Aion2.
 - Commit 76bd5fb adds live counters to the existing capture status: total packets, TCP packets, TCP payload bytes and packet parse errors. Counters refresh every two seconds and do not store packet contents.
 - Next diagnostic step: user launches AION 2 and reports the exact capture status line. Interpretation: zero packets = adapter/driver selection or capture permissions; packets but zero TCP = wrong adapter or traffic type; TCP payload > 0 but no character = TCP stream/protocol decoding path needs investigation.
 - This change is diagnostic only; do not claim character detection is fixed until tested against a live Global EU session.
+
+
+## User-confirmed live capture — 2026-12-11
+
+- User confirmed that the application now detects the active AION 2 character in a live session. This validates at least one working real-world capture session; character switching and sustained stability still need continued use.
+
+## UI redesign — 2026-12-11
+
+- Replaced the original dark palette, which had insufficient contrast in several native WPF controls, with a high-contrast light interface.
+- Added a consistent typography and control system, accessible text/input colors, rounded surfaces, restrained violet accent, and clearer hover/disabled states.
+- Replaced the crowded horizontal tab strip with a persistent vertical sidebar so all six sections remain visible.
+- Reworked the overview into active-character, data-source and privacy cards; grouped settings into clear sections.
+- JSON viewers now use a separate high-contrast code surface. Existing control names and event handlers are preserved; the refresh changes presentation rather than capture, API or Discord behavior.
+- Build validation for this UI revision is pending in GitHub Actions. No visual claim is made until it has been built and manually reviewed on Windows.
