@@ -168,6 +168,97 @@ public sealed class Aion2IdentityParserTests
     }
 
     [Fact]
+    public void PartyRosterExtractsGearScoreOnlyForTheActiveCharacter()
+    {
+        var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, "LISERDI", 1301, 1450);
+
+        var update = Assert.Single(updates);
+        Assert.Equal(1, update.PartySize);
+        Assert.Equal(1450, update.ItemLevel);
+    }
+
+    [Theory]
+    [InlineData("ALTNAME", 1301)]
+    [InlineData("LISERDI", 1302)]
+    public void PartyRosterDoesNotPublishAnotherMembersGearScore(string rosterName, ushort rosterServerId)
+    {
+        var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, rosterName, rosterServerId, 4321);
+
+        var update = Assert.Single(updates);
+        Assert.Equal(1, update.PartySize);
+        Assert.Null(update.ItemLevel);
+    }
+
+    private static List<Aion2SessionDataUpdate> DecodeWithIdentityAndRoster(
+        string activeName,
+        ushort activeServerId,
+        string rosterName,
+        ushort rosterServerId,
+        uint gearScore)
+    {
+        var updates = new List<Aion2SessionDataUpdate>();
+        var decoder = new Aion2FrameDecoder();
+        decoder.SessionDataDetected += updates.Add;
+
+        var stream = new List<byte>();
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(IdentityFrame(BuildSelfInfo(activeName, activeServerId, 5)));
+        stream.AddRange(Frame(0x02, 0x97, BuildPartyRosterWithMember(rosterName, rosterServerId, gearScore)));
+
+        decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
+        return updates;
+    }
+
+    private static byte[] BuildPartyRosterWithMember(string name, ushort serverId, uint gearScore)
+    {
+        var body = new List<byte>();
+        body.AddRange(new byte[4]);
+        body.Add(0);
+        body.Add(1);
+        body.AddRange(new byte[4 + 2 + 8 + 3]);
+        WriteVarUInt(body, 1);
+
+        body.Add(0);
+        body.Add(0);
+        WriteUInt64(body, ((ulong)serverId << 48) | 12345);
+        var encodedName = Encoding.UTF8.GetBytes(name);
+        body.Add((byte)encodedName.Length);
+        body.AddRange(encodedName);
+        WriteUInt32(body, 5);
+        WriteUInt32(body, 55);
+        WriteUInt32(body, gearScore);
+        body.AddRange([0xA1, 0xB2, 0xC3]);
+        WriteUInt16(body, serverId);
+        WriteUInt16(body, 0);
+        body.Add(0);
+        WriteUInt64(body, 12345);
+        return body.ToArray();
+    }
+
+    private static void WriteUInt16(List<byte> bytes, ushort value)
+    {
+        Span<byte> buffer = stackalloc byte[2];
+        BinaryPrimitives.WriteUInt16LittleEndian(buffer, value);
+        bytes.AddRange(buffer.ToArray());
+    }
+
+    private static void WriteUInt32(List<byte> bytes, uint value)
+    {
+        Span<byte> buffer = stackalloc byte[4];
+        BinaryPrimitives.WriteUInt32LittleEndian(buffer, value);
+        bytes.AddRange(buffer.ToArray());
+    }
+
+    private static void WriteUInt64(List<byte> bytes, ulong value)
+    {
+        Span<byte> buffer = stackalloc byte[8];
+        BinaryPrimitives.WriteUInt64LittleEndian(buffer, value);
+        bytes.AddRange(buffer.ToArray());
+    }
+
+    [Fact]
     public void RejectsUnknownServerIdsAndClasses()
     {
         Assert.False(Aion2IdentityParser.TryParseSelfInfo(
