@@ -5,6 +5,8 @@ using System.Windows.Navigation;
 using System.Windows.Threading;
 using Liserdi.Presence.Aion2.Models;
 using Liserdi.Presence.Aion2.Services;
+using Liserdi.Presence.Core.Models;
+using Liserdi.Presence.Core.Services;
 
 namespace Liserdi.Presence.App;
 
@@ -16,6 +18,7 @@ public partial class MainWindow : Window
     };
 
     private readonly Aion2RuntimeService _runtime = new();
+    private readonly IGameProcessDetector _gameDetector = new ProcessGameDetector();
     private readonly DiscordPresenceService _discord = new();
     private readonly DispatcherTimer _discordTimer;
     private readonly CancellationTokenSource _lifetime = new();
@@ -159,6 +162,15 @@ public partial class MainWindow : Window
         _discordRefreshInProgress = true;
         try
         {
+            var processSnapshot = _gameDetector.GetSnapshot(
+                GameDefinition.Aion2,
+                DateTimeOffset.UtcNow);
+            if (!processSnapshot.IsRunning && _snapshot.Identity is not null)
+            {
+                _runtime.ClearActiveCharacter("AION 2 закрито. Очікую наступний запуск.");
+                _snapshot = _runtime.CurrentSnapshot;
+            }
+
             await _discord.RefreshAsync(
                 _settings.DiscordApplicationId,
                 _snapshot,

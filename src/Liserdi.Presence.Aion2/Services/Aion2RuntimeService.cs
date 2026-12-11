@@ -63,6 +63,38 @@ public sealed class Aion2RuntimeService : IDisposable
         _capture.Start();
     }
 
+    public void ClearActiveCharacter(string message = "Очікую на активного персонажа AION 2.")
+    {
+        CancellationTokenSource? pending;
+        Aion2RuntimeSnapshot updated;
+
+        lock (_gate)
+        {
+            if (_current.Identity is null)
+            {
+                return;
+            }
+
+            pending = _profileCancellation;
+            _profileCancellation = null;
+            _lastIdentityKey = null;
+            _current = _current with
+            {
+                Identity = null,
+                ApiData = null,
+                DaevanionBoards = [],
+                CurrentMapId = null,
+                PartySize = null,
+                SessionDataUpdatedAtUtc = null,
+                ApiMessage = message
+            };
+            updated = _current;
+        }
+
+        pending?.Cancel();
+        SnapshotChanged?.Invoke(updated);
+    }
+
     public async Task LoadAllDaevanionBoardsAsync(CancellationToken cancellationToken = default)
     {
         Aion2CharacterIdentity? identity;
