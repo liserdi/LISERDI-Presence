@@ -3,7 +3,7 @@
 ## Current baseline
 
 - Repository: liserdi/LISERDI-Voice (existing private repository repurposed for this app).
-- Current baseline: v0.3.0; GitHub Actions Windows build run #10 for commit 67386b4 completed successfully (restore, build, tests, self-contained publish, artifact and prerelease steps all succeeded). A safe window-title diagnostic was then added in commit aa224bd; its CI run is pending verification.
+- Current baseline: v0.3.0 development build. Latest `main` commit `244aeec` includes the safe Windows main-window-title diagnostic. GitHub Actions Windows build run #13 completed successfully for this commit (restore, build, tests, self-contained Windows x64 publish, artifact upload, and prerelease publication all succeeded). Release: `build-13`.
 - Platform: Windows 10/11 x64, .NET 10, WPF.
 - Existing verified implementation: AION 2 process detection, local session timer, Discord Rich Presence over local IPC, local Application ID and manually selected class, official AION 2 class emblems as Discord small images.
 - Manual verification still required: confirm the class emblem actually renders in Discord Desktop on the user's PC.
@@ -45,7 +45,7 @@ See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review.
 - The public NCSOFT character search/profile endpoints expose public character information but do not identify which character is currently logged into the local game session. The endpoints are observed/reverse-engineered, not a guaranteed stable developer API.
 - A third-party Rich Presence project reports Global EU automatic character detection but requires Npcap/network capture. This is not an approved implementation path for LISERDI Presence.
 - NCSOFT's reviewed Code of Conduct broadly prohibits third-party tools that interfere with the service or provide unfair advantage. It does not explicitly authorize passive packet capture. Do not infer permission.
-- Next safe experiment: the app now reads and displays only the ordinary Windows main-window title locally; this title is not sent to Discord. Check it on a live Global EU client. If it does not provide reliable active identity, do not fabricate detection or silently fall back to manual selection.
+- Next safe experiment: the published `build-13` app reads and displays only the ordinary Windows main-window title locally; this title is not sent to Discord. Check it on a live Global EU client. If it does not provide reliable active identity, do not fabricate detection or silently fall back to manual selection.
 
 ## Data-source and safety gate
 
@@ -63,7 +63,7 @@ See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review.
 - Discord IPC client: Windows named-pipe discovery, RPC handshake, SET_ACTIVITY, and clear activity.
 - Discord Application ID and selected AION 2 class saved locally in %LOCALAPPDATA%/LISERDI/Presence/settings.json.
 - Eight official class emblems sourced from the AION 2 static CDN.
-- GitHub Actions restore, build, test, self-contained Windows x64 publish, artifact upload, and prerelease.
+- GitHub Actions restore, build, test, self-contained Windows x64 publish, artifact upload, and prerelease. Latest verified run: #13 for commit `244aeec`, published as `build-13`.
 - Current CI run #10 completed successfully for the localization-requirement commit.
 
 ## Not implemented / not yet verified
