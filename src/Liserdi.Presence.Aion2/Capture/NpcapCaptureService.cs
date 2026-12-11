@@ -42,10 +42,12 @@ public sealed class NpcapCaptureService : IDisposable
     {
         _tracker.GameFlowDetected += OnGameFlowDetected;
         _tracker.IdentityDetected += identity => IdentityDetected?.Invoke(identity);
+        _tracker.SessionDataDetected += update => SessionDataDetected?.Invoke(update);
     }
 
     public event Action<NpcapCaptureStatus>? StatusChanged;
     public event Action<Models.Aion2CharacterIdentity>? IdentityDetected;
+    public event Action<Models.Aion2SessionDataUpdate>? SessionDataDetected;
 
     public NpcapCaptureStatus Status { get; private set; } =
         new(NpcapCaptureState.Stopped, "Захоплення не запущено.", 0);

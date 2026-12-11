@@ -31,6 +31,7 @@ public sealed class Aion2RuntimeService : IDisposable
 
         _capture.StatusChanged += OnCaptureStatusChanged;
         _capture.IdentityDetected += OnIdentityDetected;
+        _capture.SessionDataDetected += OnSessionDataDetected;
     }
 
     public event Action<Aion2RuntimeSnapshot>? SnapshotChanged;
@@ -135,6 +136,23 @@ public sealed class Aion2RuntimeService : IDisposable
         SnapshotChanged?.Invoke(updated);
     }
 
+    private void OnSessionDataDetected(Aion2SessionDataUpdate update)
+    {
+        Aion2RuntimeSnapshot updated;
+        lock (_gate)
+        {
+            updated = _current with
+            {
+                CurrentMapId = update.MapId ?? _current.CurrentMapId,
+                PartySize = update.PartySize ?? _current.PartySize,
+                SessionDataUpdatedAtUtc = update.ObservedAtUtc
+            };
+            _current = updated;
+        }
+
+        SnapshotChanged?.Invoke(updated);
+    }
+
     private void OnIdentityDetected(Aion2CharacterIdentity identity)
     {
         var identityKey = $"{identity.CharacterName}|{identity.ServerId}|{identity.ClassId}";
@@ -164,6 +182,9 @@ public sealed class Aion2RuntimeService : IDisposable
                 Identity = identity,
                 ApiData = null,
                 DaevanionBoards = [],
+                CurrentMapId = null,
+                PartySize = null,
+                SessionDataUpdatedAtUtc = null,
                 ApiMessage = "Персонажа визначено. Завантажую публічний профіль NCSOFT…"
             };
             _current = updated;
@@ -290,6 +311,7 @@ public sealed class Aion2RuntimeService : IDisposable
         Stop();
         _capture.StatusChanged -= OnCaptureStatusChanged;
         _capture.IdentityDetected -= OnIdentityDetected;
+        _capture.SessionDataDetected -= OnSessionDataDetected;
         _capture.Dispose();
         _api.Dispose();
     }

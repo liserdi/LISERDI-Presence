@@ -16,6 +16,7 @@ public sealed class TcpFlowTracker
 
     public event Action<Aion2FlowKey>? GameFlowDetected;
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
+    public event Action<Aion2SessionDataUpdate>? SessionDataDetected;
 
     public Aion2FlowKey? ActiveFlow { get; private set; }
     public DateTimeOffset? LastGameDataAtUtc { get; private set; }
@@ -44,7 +45,7 @@ public sealed class TcpFlowTracker
                     RemoveOldestFlow();
                 }
 
-                flow = new FlowState(OnIdentityDetected);
+                flow = new FlowState(OnIdentityDetected, OnSessionDataDetected);
                 _flows.Add(key, flow);
             }
 
@@ -97,6 +98,11 @@ public sealed class TcpFlowTracker
         IdentityDetected?.Invoke(identity);
     }
 
+    private void OnSessionDataDetected(Aion2SessionDataUpdate update)
+    {
+        SessionDataDetected?.Invoke(update);
+    }
+
     private void Prune(DateTimeOffset now)
     {
         var expired = _flows
@@ -134,9 +140,12 @@ public sealed class TcpFlowTracker
         private int _heartbeatCount;
         private uint? _nextSequence;
 
-        public FlowState(Action<Aion2CharacterIdentity> identitySink)
+        public FlowState(
+            Action<Aion2CharacterIdentity> identitySink,
+            Action<Aion2SessionDataUpdate> sessionDataSink)
         {
             Decoder.IdentityDetected += identitySink;
+            Decoder.SessionDataDetected += sessionDataSink;
         }
 
         public Aion2FrameDecoder Decoder { get; } = new();
