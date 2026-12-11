@@ -1,53 +1,83 @@
 # LISERDI Presence — project log
 
-## Current state
+## Current baseline
 
-- Version: 0.3.0.
 - Repository: liserdi/LISERDI-Voice (existing private repository repurposed for this app).
+- Current baseline: v0.3.0; Windows x64 self-contained build and GitHub Actions run #8 succeeded.
 - Platform: Windows 10/11 x64, .NET 10, WPF.
-- Implemented: AION 2 process detection, local session timer, Discord Rich Presence over local IPC, local Application ID and class selection settings, and official AION 2 class emblems as Discord small images.
-- Validation: v0.2.0 build, tests, and Windows publish passed in GitHub Actions. v0.3.0 must pass the new Actions run. Actual class icon rendering still requires manual verification in Discord Desktop.
+- Existing verified implementation: AION 2 process detection, local session timer, Discord Rich Presence over local IPC, local Application ID and manually selected class, official AION 2 class emblems as Discord small images.
+- Manual verification still required: confirm the class emblem actually renders in Discord Desktop on the user's PC.
+- The current v0.3.0 is a development baseline, not the agreed final product.
 
-## Product rules
+## Agreed product direction (2026-12-11)
 
-- This repository is dedicated to LISERDI Presence. The previous voice-processing application is removed from the current main tree.
-- Keep the core game-agnostic; add games through adapters.
-- Local-first. No telemetry, accounts, or gameplay uploads.
-- No game-memory reading, injection, hooks, game-file modification, automation, packet sending, or anti-cheat bypass.
-- Do not assume passive packet inspection is permitted by NCSOFT. Review the rules before considering it.
-- Use this single shared log. Do not create separate assistant changelogs.
-- Do not create substitute game artwork. Prefer verified, existing game assets.
+The user approved moving forward with a configurable, automatic AION 2 Rich Presence. Treat `docs/PRODUCT_SCOPE.md` as the accepted scope.
 
-## Implemented
+Core Discord presence:
+- Activity/application title: AION 2.
+- Automatically identify the character currently active in the running game session.
+- Show that character's actual class name and matching existing official class emblem.
+- Do not show session duration/timestamps, process state, PID, or character level.
+- Do not ask the user to choose a class manually. Character switching between mains/alts must update the class automatically.
 
-- .NET 10 / WPF solution and core library.
-- Process-name detection for AION2 (Windows process queries omit .exe).
-- Local game session timer and status window.
+Optional fields controlled by independent user checkboxes:
+- Character name.
+- Server and region.
+- Current location / dungeon.
+- Combat Power.
+- Item Level.
+- Faction.
+- Party size.
+- Gathering activity.
+- Crafting activity.
+- Group activity.
+
+Settings must be local, persistent, and default to a minimal presence. A field is shown only when enabled and its value is actually available. Never invent or infer a value from weak signals.
+
+## Data-source and safety gate
+
+- Preferred sources: official/documented APIs or supported local interfaces; public character profiles only for fields they actually expose and with user consent.
+- The public profile alone cannot identify which of several characters is currently logged in. Do not silently assume the selected character.
+- Do not implement memory reading, injection, hooks, game-file modification, gameplay automation, packet sending, packet decryption, or anti-cheat bypass.
+- Passive packet capture is not assumed permitted by NCSOFT. Do not add Npcap or packet parsing unless an explicit compliance review establishes an acceptable basis.
+- If automatic active-character identification cannot be achieved through an acceptable source, report the limitation honestly; do not fall back to manual class selection without asking the user.
+
+## Implemented (baseline)
+
+- .NET 10 / WPF solution and game-agnostic core library.
+- Process-name detection for AION2.
+- Local session timer (must be removed from Discord presence; UI simplification is part of next implementation).
 - Discord IPC client: Windows named-pipe discovery, RPC handshake, SET_ACTIVITY, and clear activity.
 - Discord Application ID and selected AION 2 class saved locally in %LOCALAPPDATA%/LISERDI/Presence/settings.json.
-- Eight class choices with their existing transparent PNG emblems from the official AION 2 static CDN (Spiritmaster uses the official CDN asset slug elementalist).
-- Selected class emblem is sent as assets.small_image with a small_text tooltip; no custom/generated art and no large image are added.
-- Class changes trigger an immediate Rich Presence update.
-- GitHub Actions workflow: restore, build, test, self-contained Windows x64 publish, artifact upload, and prerelease on pushes to main.
+- Eight official class emblems sourced from the AION 2 static CDN.
+- GitHub Actions restore, build, test, self-contained Windows x64 publish, artifact upload, and prerelease.
+- Current CI run #8 completed successfully.
 
 ## Not implemented / not yet verified
 
-1. Actual small-image rendering has not yet been manually verified against the user's Discord desktop client.
-2. The app's large application icon/artwork remains unchanged; no new art is included.
-3. System-tray behavior and additional user settings.
-4. Detailed game location/activity data. Data sources require a separate compliance and privacy review.
-5. Confirmed runtime behavior on the user's PC for the current 0.3.0 build.
+1. Automatic active-character identification from a compliant, reliable source.
+2. Automatic class name and class emblem updates when switching characters.
+3. User-configurable checkboxes for optional Rich Presence fields.
+4. Removal of manual class selection and session timer from the user-facing experience and Discord activity.
+5. Optional data-source implementations and their privacy/compliance review.
+6. Manual verification of the class emblem in Discord Desktop on the user's PC.
+7. Full runtime validation on the user's PC for the current baseline.
+
+## Engineering rules
+
+- Keep core game-agnostic; add games through adapters.
+- Local-first. No telemetry, accounts, or gameplay uploads.
+- Keep the existing Discord local IPC approach; never read Discord tokens, browser storage, or credentials.
+- Keep official game assets only; do not generate replacement artwork.
+- Use this single shared log. Do not create separate assistant changelogs.
+- Commit to main unless the user explicitly requests otherwise.
+- Mark tasks complete only after tests/build or a documented manual check.
 
 ## Delivery
 
 - Output: artifacts/publish/LISERDI-Presence.exe.
 - Self-contained; no separate .NET runtime is needed.
 - Not code-signed; SmartScreen may show an unknown-publisher warning.
-- A successful push to main should create a downloadable prerelease with the EXE and SHA-256 checksum.
-
-## Handoff
-
-Read this file before work. Update the same file after meaningful changes. Mark tasks complete only after tests/build or a documented manual check. Always distinguish implemented, tested, and unverified work.
 
 ## Repository transition
 
