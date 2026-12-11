@@ -13,8 +13,6 @@ internal sealed record PresenceSettings(
     bool ShowItemLevel = false,
     bool ShowFaction = false,
     bool ShowPartySize = false,
-    bool ShowGathering = false,
-    bool ShowCrafting = false,
     bool ShowGroupActivity = false)
 {
     public static PresenceSettings Empty { get; } = new(string.Empty);

@@ -17,9 +17,9 @@
 - Automatically detect the character currently active in AION 2, including switching between mains/alts.
 - Show AION 2 and the actual class in Ukrainian, with a verified official class emblem as the primary Rich Presence image.
 - No manual class selector; no session timer/timestamp, PID, process state or level in Discord.
-- Optional independent Discord fields: character name, server/region, location/dungeon, Combat Power, Item Level, faction, party size, gathering, crafting and group activity.
+- Optional independent Discord fields: character name, server/region, location/dungeon, Combat Power, Item Level, faction, party size and group activity.
 - Defaults remain minimal. Missing or unverified values are omitted, never guessed or English-passed-through.
-- Full profile/API data remains available in the app, not automatically exposed through Discord.
+- Only the character overview and Discord settings are exposed in the app. Public API enrichment remains internal and is used only for Discord-supported values.
 - Settings remain local and persistent.
 
 ## Implemented architecture
@@ -46,13 +46,13 @@ Project: src/Liserdi.Presence.Aion2.
 - Read-only public website endpoints: character search, character info, equipment and Daevanion board detail.
 - Exact character-name + server ID matching after Npcap establishes the active identity.
 - In-memory cache, per-host request pacing, bounded response sizes, retry only on 429/503, and cancellation when the character changes.
-- Full raw info/equipment JSON is retained for current character and available in UI tabs. Typed accessors expose current profile values such as character name, class, server, faction, Combat Power and level.
-- Equipment includes equipment/skin lists, pet/wings and skills. Daevanion summaries are in profile response; full boards load sequentially on demand.
+- Public API enrichment stays internal. Typed accessors expose only values needed by the Presence overview and selected Discord fields, such as server, faction and Combat Power.
+- Equipment, skills and Daevanion data are not exposed as app features because they do not serve the Presence purpose.
 - API is reverse-engineered from public website endpoints, not a documented/stable developer API.
 
 ### WPF / Discord
 
-- UI tabs: Overview, Profile & stats, Equipment & skills, Daevanion, Full API JSON and Settings.
+- UI sections: Presence overview and Settings. No profile, equipment, Daevanion or raw API browser.
 - Manual class selection removed. No session timer in UI.
 - Settings include Application ID and independent optional-field checkboxes.
 - Discord IPC remains local. Activity sends Ukrainian class/details plus selected values currently supported (character name, server, Combat Power, Item Level, faction, map ID, party size/group activity).
@@ -129,7 +129,17 @@ Project: src/Liserdi.Presence.Aion2.
 
 - Replaced the original dark palette, which had insufficient contrast in several native WPF controls, with a high-contrast light interface.
 - Added a consistent typography and control system, accessible text/input colors, rounded surfaces, restrained violet accent, and clearer hover/disabled states.
-- Replaced the crowded horizontal tab strip with a persistent vertical sidebar so all six sections remain visible.
+- Replaced the crowded horizontal tab strip with a persistent vertical sidebar.
 - Reworked the overview into active-character, data-source and privacy cards; grouped settings into clear sections.
-- JSON viewers now use a separate high-contrast code surface. Existing control names and event handlers are preserved; the refresh changes presentation rather than capture, API or Discord behavior.
+- JSON viewers were removed from the UI; only the presence overview and settings remain. Existing capture/API enrichment and Discord publishing behavior remains unchanged.
 - Build validation for this UI revision is pending in GitHub Actions. No visual claim is made until it has been built and manually reviewed on Windows.
+
+
+## Presence-focused UI cleanup — 2026-12-11
+
+- Removed the Profile & stats, Equipment & skills, Daevanion and Full API JSON sections. These were general character-data browsers and distracted from the app's core task: automatic AION 2 character detection and Discord Rich Presence.
+- Kept public API enrichment internal because Discord fields such as server, faction and Combat Power depend on it; no full profile or equipment browser is exposed.
+- Removed character level from the overview because it is not a Discord Presence option.
+- Removed the unused Gathering and Crafting options from the UI and settings model. They were placeholders for detecting active resource gathering/crafting activities, not professions or skill levels; no such activity parser exists yet.
+- Old local settings may still contain ShowGathering/ShowCrafting JSON keys; the settings loader ignores unknown keys and the next save writes only supported options.
+- The remaining UI navigation contains only Presence and Settings.

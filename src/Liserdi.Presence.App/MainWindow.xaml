@@ -132,15 +132,15 @@
                     BorderThickness="1"
                     TabStripPlacement="Left">
 
-            <TabItem Header="Огляд">
+            <TabItem Header="Присутність">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="26">
                         <StackPanel Margin="0,0,0,18">
-                            <TextBlock Text="Твій персонаж"
+                            <TextBlock Text="Поточна присутність"
                                        FontSize="22"
                                        FontWeight="SemiBold" />
-                            <TextBlock Text="Поточний стан AION 2 та дані, які застосунок зміг підтвердити."
+                            <TextBlock Text="Поточний персонаж і дані, доступні для Discord Rich Presence."
                                        FontSize="12"
                                        Foreground="{StaticResource SecondaryTextBrush}"
                                        Margin="0,5,0,0" />
@@ -234,17 +234,7 @@
                                                        Margin="0,4,0,0"
                                                        TextWrapping="Wrap" />
                                         </StackPanel>
-                                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,12,15">
-                                            <TextBlock Text="РІВЕНЬ ПЕРСОНАЖА"
-                                                       FontSize="9" FontWeight="Bold"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock x:Name="CharacterLevelText"
-                                                       Text="Рівень персонажа: —"
-                                                       FontSize="13"
-                                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                                       Margin="0,4,0,0" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,0,15">
+                                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,12,0">
                                             <TextBlock Text="ГРУПА"
                                                        FontSize="9" FontWeight="Bold"
                                                        Foreground="{StaticResource MutedBrush}" />
@@ -254,7 +244,7 @@
                                                        Foreground="{StaticResource SecondaryTextBrush}"
                                                        Margin="0,4,0,0" />
                                         </StackPanel>
-                                        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2">
+                                        <StackPanel Grid.Row="2" Grid.Column="1">
                                             <TextBlock Text="ПОТОЧНА ЛОКАЦІЯ"
                                                        FontSize="9" FontWeight="Bold"
                                                        Foreground="{StaticResource MutedBrush}" />
@@ -305,14 +295,14 @@
                                                 <TextBlock Text="API NCSOFT"
                                                            FontSize="15"
                                                            FontWeight="SemiBold" />
-                                                <TextBlock Text="Профіль, характеристики, спорядження, навички та дошки Деавайоніону."
+                                                <TextBlock Text="Додаткові підтверджені дані персонажа для Discord: сервер, фракція, бойова сила та інші доступні поля."
                                                            FontSize="12"
                                                            Foreground="{StaticResource SecondaryTextBrush}"
                                                            Margin="0,4,0,0"
                                                            TextWrapping="Wrap" />
                                             </StackPanel>
                                         </Border>
-                                        <Button Content="Оновити профіль NCSOFT"
+                                        <Button Content="Оновити дані персонажа"
                                                 Click="RefreshApi_Click"
                                                 Margin="0,14,0,0"
                                                 HorizontalAlignment="Stretch" />
@@ -348,156 +338,13 @@
                 </ScrollViewer>
             </TabItem>
 
-            <TabItem Header="Профіль і характеристики">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="26">
-                        <TextBlock Text="Профіль персонажа"
-                                   FontSize="21" FontWeight="SemiBold" />
-                        <TextBlock Text="Повна відповідь endpoint info з публічного сайту NCSOFT."
-                                   FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                   Margin="0,5,0,14" />
-                        <TextBox x:Name="ProfileJsonText"
-                                 Style="{StaticResource JsonTextBoxStyle}"
-                                 IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 MinHeight="210" />
-                        <TextBlock Text="Характеристики"
-                                   FontSize="17" FontWeight="SemiBold"
-                                   Margin="0,20,0,9" />
-                        <TextBox x:Name="StatsJsonText"
-                                 Style="{StaticResource JsonTextBoxStyle}"
-                                 IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 MinHeight="210" />
-                        <TextBlock Text="Рейтинг і титули"
-                                   FontSize="17" FontWeight="SemiBold"
-                                   Margin="0,20,0,9" />
-                        <TextBox x:Name="TitlesJsonText"
-                                 Style="{StaticResource JsonTextBoxStyle}"
-                                 IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 MinHeight="170" />
-                        <TextBox x:Name="RankingJsonText"
-                                 Style="{StaticResource JsonTextBoxStyle}"
-                                 IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 MinHeight="170" Margin="0,10,0,0" />
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
+            
 
-            <TabItem Header="Спорядження і навички">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="26">
-                        <TextBlock Text="Спорядження та косметика"
-                                   FontSize="21" FontWeight="SemiBold" />
-                        <TextBlock Text="Дані екіпірування, зовнішнього вигляду та предметів персонажа."
-                                   FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                   Margin="0,5,0,14" />
-                        <TextBox x:Name="EquipmentJsonText"
-                                 Style="{StaticResource JsonTextBoxStyle}"
-                                 IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 MinHeight="300" />
-                        <TextBlock Text="Навички"
-                                   FontSize="17" FontWeight="SemiBold"
-                                   Margin="0,20,0,9" />
-                        <TextBox x:Name="SkillsJsonText"
-                                 Style="{StaticResource JsonTextBoxStyle}"
-                                 IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 MinHeight="220" />
-                        <TextBlock Text="Пет і крила"
-                                   FontSize="17" FontWeight="SemiBold"
-                                   Margin="0,20,0,9" />
-                        <TextBox x:Name="PetWingJsonText"
-                                 Style="{StaticResource JsonTextBoxStyle}"
-                                 IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 MinHeight="150" />
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
+            
 
-            <TabItem Header="Деавайоніон">
-                <Grid Margin="26">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="Дошки Деавайоніону"
-                               FontSize="21" FontWeight="SemiBold" />
-                    <TextBlock Grid.Row="1"
-                               Text="Завантаження виконується окремими послідовними запитами з паузами до API NCSOFT."
-                               FontSize="12"
-                               Foreground="{StaticResource SecondaryTextBrush}"
-                               TextWrapping="Wrap"
-                               Margin="0,5,0,14" />
-                    <Grid Grid.Row="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <Button x:Name="LoadDaevanionButton"
-                                Content="Завантажити всі дошки"
-                                Click="LoadDaevanion_Click"
-                                HorizontalAlignment="Left"
-                                Style="{StaticResource PrimaryButtonStyle}" />
-                        <TextBox x:Name="DaevanionJsonText"
-                                 Grid.Row="1"
-                                 Style="{StaticResource JsonTextBoxStyle}"
-                                 IsReadOnly="True" AcceptsReturn="True"
-                                 TextWrapping="NoWrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"
-                                 Margin="0,14,0,0" />
-                    </Grid>
-                </Grid>
-            </TabItem>
+            
 
-            <TabItem Header="Повні дані API">
-                <Grid Margin="26">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="Оригінальна структура JSON"
-                                   FontSize="21" FontWeight="SemiBold" />
-                        <TextBlock Text="Повний набір отриманих даних для поточного персонажа."
-                                   FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                   Margin="0,5,0,0" />
-                    </StackPanel>
-                    <TextBox x:Name="FullApiJsonText"
-                             Grid.Row="1"
-                             Style="{StaticResource JsonTextBoxStyle}"
-                             IsReadOnly="True" AcceptsReturn="True"
-                             TextWrapping="NoWrap"
-                             VerticalScrollBarVisibility="Auto"
-                             HorizontalScrollBarVisibility="Auto"
-                             Margin="0,16,0,0" />
-                </Grid>
-            </TabItem>
+            
 
             <TabItem Header="Налаштування">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
@@ -620,14 +467,6 @@
                                                   ToolTip="Основне джерело — статистика NCSOFT ItemLevel. Резервне — Gear Score із групового списку, якщо він збігається з активним персонажем." />
                                         <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" />
                                         <CheckBox x:Name="ShowPartySizeCheckBox" Content="Розмір групи" />
-                                        <CheckBox x:Name="ShowGatheringCheckBox"
-                                                  Content="Збирання ресурсів — ще не доступно"
-                                                  IsEnabled="False"
-                                                  ToolTip="Очікує перевіреного повідомлення про активність збирання." />
-                                        <CheckBox x:Name="ShowCraftingCheckBox"
-                                                  Content="Ремесло — ще не доступно"
-                                                  IsEnabled="False"
-                                                  ToolTip="Очікує перевіреного повідомлення про активність ремесла." />
                                         <CheckBox x:Name="ShowGroupActivityCheckBox" Content="Групова активність" />
                                     </UniformGrid>
                                     <Button Content="Зберегти налаштування"

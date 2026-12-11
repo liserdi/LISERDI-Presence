@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Navigation;
 using System.Windows.Threading;
@@ -12,11 +11,6 @@ namespace Liserdi.Presence.App;
 
 public partial class MainWindow : Window
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        WriteIndented = true
-    };
-
     private readonly Aion2RuntimeService _runtime = new();
     private readonly IGameProcessDetector _gameDetector = new ProcessGameDetector();
     private readonly DiscordPresenceService _discord = new();
@@ -102,9 +96,6 @@ public partial class MainWindow : Window
         ItemLevelText.Text = snapshot.EffectiveItemLevel is int itemLevel
             ? $"Рівень спорядження: {itemLevel:N0}"
             : "Рівень спорядження: —";
-        CharacterLevelText.Text = apiData?.CharacterLevel is int level
-            ? $"Рівень персонажа: {level}"
-            : "Рівень персонажа: —";
         LocationText.Text = snapshot.LocationLabelUk is { } location
             ? location
             : "Локація: —";
@@ -112,47 +103,6 @@ public partial class MainWindow : Window
             ? $"Учасників групи: {partySize}"
             : "Учасників групи: —";
 
-        ProfileJsonText.Text = FormatJson(apiData?.CharacterInfo);
-        StatsJsonText.Text = FormatJson(apiData?.Stats);
-        TitlesJsonText.Text = FormatJson(apiData?.Titles);
-        RankingJsonText.Text = FormatJson(apiData?.Ranking);
-        EquipmentJsonText.Text = FormatJson(apiData?.Equipment);
-        SkillsJsonText.Text = FormatJson(apiData?.Skills);
-        PetWingJsonText.Text = FormatJson(apiData?.PetWing);
-        DaevanionJsonText.Text = snapshot.DaevanionBoards.Count == 0
-            ? FormatJson(apiData?.Daevanion)
-            : JsonSerializer.Serialize(
-                snapshot.DaevanionBoards.Select(board => new
-                {
-                    board.Id,
-                    board.Name,
-                    board.Data
-                }),
-                JsonOptions);
-
-        FullApiJsonText.Text = apiData is null
-            ? "Дані API ще не отримані."
-            : JsonSerializer.Serialize(new
-            {
-                character = new
-                {
-                    apiData.CharacterId,
-                    apiData.ServerId,
-                    apiData.Region,
-                    apiData.RetrievedAtUtc
-                },
-                info = apiData.CharacterInfo,
-                equipment = apiData.Equipment,
-                daevanionBoards = snapshot.DaevanionBoards.Select(board => new
-                {
-                    board.Id,
-                    board.Name,
-                    board.Data
-                })
-            }, JsonOptions);
-
-        LoadDaevanionButton.IsEnabled = apiData is not null &&
-                                        snapshot.DaevanionBoards.Count == 0;
     }
 
     private async Task RefreshDiscordAsync()
@@ -208,7 +158,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        ApiStatusText.Text = "Оновлюю профіль NCSOFT…";
+        ApiStatusText.Text = "Оновлюю додаткові дані персонажа…";
         try
         {
             await _runtime.RefreshApiAsync(_lifetime.Token);
@@ -219,31 +169,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            ApiStatusText.Text = $"Не вдалося оновити профіль: {exception.Message}";
-        }
-    }
-
-    private async void LoadDaevanion_Click(object sender, RoutedEventArgs e)
-    {
-        if (_snapshot.ApiData is null)
-        {
-            ApiStatusText.Text = "Спершу потрібно завантажити профіль персонажа.";
-            return;
-        }
-
-        LoadDaevanionButton.IsEnabled = false;
-        try
-        {
-            await _runtime.LoadAllDaevanionBoardsAsync(_lifetime.Token);
-        }
-        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
-        {
-            // The window is closing.
-        }
-        catch (Exception exception)
-        {
-            ApiStatusText.Text = $"Не вдалося завантажити Деавайоніон: {exception.Message}";
-            LoadDaevanionButton.IsEnabled = true;
+            ApiStatusText.Text = $"Не вдалося оновити дані персонажа: {exception.Message}";
         }
     }
 
@@ -267,8 +193,6 @@ public partial class MainWindow : Window
             ShowItemLevel: ShowItemLevelCheckBox.IsChecked == true,
             ShowFaction: ShowFactionCheckBox.IsChecked == true,
             ShowPartySize: ShowPartySizeCheckBox.IsChecked == true,
-            ShowGathering: ShowGatheringCheckBox.IsChecked == true,
-            ShowCrafting: ShowCraftingCheckBox.IsChecked == true,
             ShowGroupActivity: ShowGroupActivityCheckBox.IsChecked == true);
 
         try
@@ -297,8 +221,6 @@ public partial class MainWindow : Window
         ShowItemLevelCheckBox.IsChecked = _settings.ShowItemLevel;
         ShowFactionCheckBox.IsChecked = _settings.ShowFaction;
         ShowPartySizeCheckBox.IsChecked = _settings.ShowPartySize;
-        ShowGatheringCheckBox.IsChecked = _settings.ShowGathering;
-        ShowCraftingCheckBox.IsChecked = _settings.ShowCrafting;
         ShowGroupActivityCheckBox.IsChecked = _settings.ShowGroupActivity;
     }
 
@@ -306,13 +228,6 @@ public partial class MainWindow : Window
     {
         Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
         e.Handled = true;
-    }
-
-    private static string FormatJson(JsonElement? value)
-    {
-        return value is { } element
-            ? JsonSerializer.Serialize(element, JsonOptions)
-            : "Дані ще не отримані.";
     }
 
     private static string RegionName(string region) => region switch

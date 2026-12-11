@@ -235,7 +235,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
                 ItemLevel = null,
-                ApiMessage = "Персонажа визначено. Завантажую публічний профіль NCSOFT…"
+                ApiMessage = "Персонажа визначено. Отримую додаткові дані для Discord…"
             };
             _current = updated;
         }
@@ -269,7 +269,7 @@ public sealed class Aion2RuntimeService : IDisposable
             PublishForIdentity(identity, snapshot => snapshot with
             {
                 ApiData = data,
-                ApiMessage = "Профіль, характеристики та спорядження оновлено."
+                ApiMessage = "Додаткові дані персонажа оновлено."
             });
         }
         catch (OperationCanceledException) when (linked.IsCancellationRequested)
