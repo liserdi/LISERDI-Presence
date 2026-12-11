@@ -41,7 +41,7 @@ This establishes that a technically working community approach exists, but it re
 
 Reference: https://github.com/KaiiZzeR971/AION-2-Discord-Rich-Presence
 
-### 6. Passive Npcap capture used by existing AION 2 tools
+### 5. Passive Npcap capture used by existing AION 2 tools
 
 Multiple current Global AION 2 community tools publicly require or use Npcap:
 - A2Tools states that it requires Npcap and describes its method as passive parsing of unencrypted packets sent by the game server, without memory scanning or game-file modification.
@@ -55,7 +55,7 @@ References:
 - AION2 DPS Meter: https://github.com/cyberbadger6969/aion2-dps-meter
 - AION 2 Discord Rich Presence: https://github.com/KaiiZzeR971/AION-2-Discord-Rich-Presence
 
-### 7. Character identity event and implementation constraints
+### 6. Character identity event and implementation constraints
 
 The public AION2 DPS Meter source identifies a server-to-client self-character record (opcode `33 36` / `0x3336`) and emits a normalized event containing the local character's name, server ID, and class. Its protocol parser is part of a GPL-3.0 project. LISERDI Presence may use published protocol observations to guide independent implementation, but must not copy or port GPL implementation code unless a separate licensing decision is made.
 
@@ -68,13 +68,13 @@ The user selected the Npcap route for a passive-capture prototype on 2026-12-11,
 - Keep Npcap as a separately installed prerequisite; do not bundle the driver with the app.
 - Surface missing-driver and capture errors clearly in Ukrainian.
 
-### 5. NCSOFT policy
+### 7. NCSOFT policy
 
 NCSOFT's AION 2 Code of Conduct prohibits third-party programs/devices used to interfere with its games/services or gain an unfair advantage, with examples including macros/botting and modifying client/server programs. The reviewed wording does not explicitly classify passive packet capture either as permitted or prohibited.
 
 Because there is no explicit permission for this particular use, the risk remains unresolved. The user has nevertheless selected a carefully limited passive Npcap prototype after reviewing current community tools. This must not be described as officially permitted or guaranteed safe. NCSOFT's policy lists use of unauthorized programs that circumvent technical protections or interfere with normal operations as a sanctionable category; the policy does not name passive Npcap capture specifically.
 
-Reference: https://help.plaync.com/faq/aion2global?faqNo=7164
+Reference: https://www.plaync.com/policy/operation/aion2global/en
 
 ## Selected implementation boundary
 

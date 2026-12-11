@@ -3,7 +3,7 @@
 ## Current baseline
 
 - Repository: liserdi/LISERDI-Voice (existing private repository repurposed for this app).
-- Current baseline: v0.3.0 development build. The safe Windows main-window-title diagnostic is implemented in application commit `aa224bd` and included in release target `244aeec`. GitHub Actions Windows build run #13 completed successfully for that target. Documentation decision commit `3ce517b` passed CI run #15. Release `build-13` remains the current EXE; no Npcap integration has shipped yet.
+- Current baseline: v0.3.0 development build. The safe Windows main-window-title diagnostic is implemented in application commit `aa224bd` and included in release target `244aeec`. GitHub Actions Windows build run #13 completed successfully for that target. Documentation decision commit `3ce517b` passed CI run #15. The Npcap decision commit `b7dad3c` is being validated by CI run #16. Release `build-13` remains the current EXE; no Npcap integration has shipped yet.
 - Platform: Windows 10/11 x64, .NET 10, WPF.
 - Existing verified implementation: AION 2 process detection, local session timer, Discord Rich Presence over local IPC, local Application ID and manually selected class, official AION 2 class emblems as Discord small images.
 - Manual verification still required: confirm the class emblem actually renders in Discord Desktop on the user's PC.
@@ -75,7 +75,7 @@ The user chose a passive Npcap prototype after reviewing current AION 2 tools th
 
 ## Not implemented / not yet verified
 
-1. Automatic active-character identification from a compliant, reliable source.
+1. Automatic active-character identification via the selected Npcap prototype, including validation against a live Global EU session.
 2. Implement passive Npcap capture with a narrow AION 2 server-to-client filter and a clear missing-driver/error state.
 3. Independently implement and test the self-character packet framing/parser (name, server ID, class) using synthetic fixtures and then live Global EU validation.
 4. Automatic class name and class emblem updates when switching characters.
