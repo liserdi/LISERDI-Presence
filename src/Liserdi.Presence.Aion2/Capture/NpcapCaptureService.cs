@@ -55,8 +55,8 @@ public sealed class NpcapCaptureService : IDisposable
     public static bool IsNpcapInstalled()
     {
         var systemDirectory = Environment.SystemDirectory;
-        return File.Exists(Path.Combine(systemDirectory, "Npcap", "wpcap.dll")) ||
-               File.Exists(Path.Combine(systemDirectory, "wpcap.dll"));
+        // The Npcap-specific directory distinguishes Npcap from a legacy WinPcap-only install.
+        return File.Exists(Path.Combine(systemDirectory, "Npcap", "wpcap.dll"));
     }
 
     public void Start()
@@ -166,9 +166,12 @@ public sealed class NpcapCaptureService : IDisposable
             var detail = errors.Count == 0
                 ? "Перевір, чи працює служба Npcap."
                 : string.Join(" | ", errors.Take(2));
+            const string guidance =
+                "Перевір, чи ввімкнений Install Npcap in WinPcap API-compatible Mode. " +
+                "Якщо доступ до Npcap обмежено адміністраторами, підтвердь запит UAC. ";
             SetStatus(new NpcapCaptureStatus(
                 NpcapCaptureState.Error,
-                $"Не вдалося відкрити жоден інтерфейс Npcap. {detail}",
+                $"Не вдалося відкрити жоден інтерфейс Npcap. {guidance}{detail}",
                 0));
             return;
         }

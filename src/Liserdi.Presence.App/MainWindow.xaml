@@ -284,6 +284,18 @@
                                        RequestNavigate="OpenDeveloperPortal" Foreground="#A99FFF">Відкрити Discord Developer Portal</Hyperlink>
                         </TextBlock>
 
+                        <TextBlock Text="Npcap — потрібен для автоматичного визначення персонажа"
+                                   FontSize="18" FontWeight="SemiBold" Margin="0,22,0,8" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}">
+                            Драйвер встановлюється окремо. У майстрі Npcap залиш увімкненим режим сумісності WinPcap API — Install Npcap in WinPcap API-compatible Mode. Якщо обрано обмеження доступу лише для адміністраторів, підтверджуй запит UAC під час відкриття інтерфейсів.
+                        </TextBlock>
+                        <TextBlock Margin="0,8,0,0" TextWrapping="Wrap">
+                            <Hyperlink NavigateUri="https://npcap.com/#download"
+                                       RequestNavigate="OpenDeveloperPortal" Foreground="#A99FFF">Завантажити Npcap з офіційного сайту</Hyperlink>
+                        </TextBlock>
+                        <TextBlock Text="LISERDI Presence не містить драйвер Npcap, не зберігає сирі захоплення та не надсилає ігровий трафік назовні."
+                                   Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" />
+
                         <TextBlock Text="Поля Rich Presence" FontSize="18" FontWeight="SemiBold"
                                    Margin="0,22,0,10" />
                         <TextBlock Text="Увімкни лише те, що хочеш показувати друзям. Недоступні або непідтверджені значення не надсилаються."

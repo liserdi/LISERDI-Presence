@@ -64,6 +64,8 @@ jobs:
           body: |
             Automated Windows x64 build from main.
 
-            Version 0.3.0 adds selection of an AION 2 class and uses its existing official NCSOFT class emblem as the small Rich Presence image. No generated or custom artwork is included. Add your Discord Application ID and choose your class in the app settings.
+            Version 0.4.0 adds automatic AION 2 session identity through passive Npcap capture, a read-only client for public NCSOFT character/profile/equipment endpoints, a Ukrainian character dashboard, and configurable Discord Rich Presence. Npcap must be installed separately with WinPcap API-compatible Mode enabled. No raw packet captures are saved or uploaded; the app does not send or modify game traffic.
+
+            Live Global EU validation is still required. NCSOFT has not explicitly endorsed passive capture, so this release does not claim zero account risk.
 
             The executable is self-contained and does not require a separately installed .NET runtime. It is not code-signed.

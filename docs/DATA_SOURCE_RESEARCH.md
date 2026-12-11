@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-11  
 **Target client:** AION 2 Global / Steam EU (the user's current environment)  
-**Decision status:** User selected a passive Npcap prototype on 2026-12-11. It is technically used by existing community tools, but NCSOFT has not been found to explicitly approve it; this is not a guarantee of no-ban risk.
+**Decision status:** A passive Npcap implementation and read-only NCSOFT public API client are now present in the 0.4.0 development build. NCSOFT has not been found to explicitly approve passive capture; this is not a guarantee of no-ban risk. Live Global EU validation is still pending.
 
 ## Findings
 
@@ -76,6 +76,22 @@ Because there is no explicit permission for this particular use, the risk remain
 
 Reference: https://www.plaync.com/policy/operation/aion2global/en
 
+## Current implementation status (2026-12-11)
+
+The current code is in src/Liserdi.Presence.Aion2 and is isolated from the game-agnostic Core layer.
+
+- Npcap capture uses SharpPcap with non-promiscuous interfaces. It initially filters TCP while searching for the AION 2 heartbeat, examines candidate payloads only in bounded memory and narrows the filter to the identified game endpoint after detection. It widens the filter again after the stream goes quiet to detect reconnects.
+- Raw packet recording is not implemented. No packet data or decoded identity is uploaded.
+- The independent decoder currently emits the active character name, class and server ID from the self-character record; map ID from map-load; and party size from party roster.
+- The API client reads the exact active character's public profile and equipment, and exposes the complete JSON structures locally. Daevanion board details are requested sequentially on demand.
+- CI run #34 passed build, tests, self-contained Windows x64 publish, artifact upload and prerelease creation. This does not replace live Global EU validation.
+
+### Npcap installation compatibility
+
+The current SharpPcap/libpcap integration uses the WinPcap-compatible wpcap.dll loading path. Keep "Install Npcap in WinPcap API-compatible Mode" checked during Npcap installation. Npcap's official guide states this option is enabled by default in versions 0.9985 and later. If "Restrict Npcap driver's access to Administrators only" is selected, opening capture devices requires elevation through the Npcap helper.
+
+Official reference: https://npcap.com/guide/npcap-users-guide.html
+
 ## Selected implementation boundary
 
 Selected prototype path:
@@ -93,4 +109,4 @@ Not approved:
 
 ## Current conclusion
 
-At this point, the application still only detects the AION2 process and reads its window title for local diagnosis. The next implementation step is the user-selected passive Npcap prototype. It is a community-established technique, but NCSOFT approval and zero-ban safety are not established. The parser must be independently implemented and limited to the self-character identity record.
+The 0.4.0 development build includes a passive Npcap adapter, self-character identity parsing, map/party decoding, the public NCSOFT API client and a reworked WPF/Discord flow. CI run #34 passes. The remaining critical proof is a live Global EU test on the user's PC; NCSOFT approval and zero-ban safety are not established.

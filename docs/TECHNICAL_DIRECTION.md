@@ -2,53 +2,56 @@
 
 ## Product target
 
-See `docs/PRODUCT_SCOPE.md` for the accepted product scope. The current v0.3.0 is a development baseline, not the final behavior.
+The current development target is LISERDI Presence 0.4.0: a local-first Windows x64 companion that automatically detects the active AION 2 character and publishes a configurable Ukrainian Discord Rich Presence. The accepted product goals are in docs/PRODUCT_SCOPE.md.
 
 ## Layers
 
-`Liserdi.Presence.Core` must not depend on WPF, Discord, Npcap, or any specific game protocol. It contains game-agnostic models, normalized presence fields, and interfaces.
+- Liserdi.Presence.Core must remain game-agnostic. It must not depend on WPF, Discord, Npcap or a specific game protocol.
+- Liserdi.Presence.Aion2 owns AION 2-specific passive capture, TCP flow tracking, frame/protocol decoding and NCSOFT public website API access.
+- Liserdi.Presence.App owns Windows/WPF lifecycle, local settings, presentation and Discord IPC.
+- Discord consumes normalized snapshots only; it does not parse game packets or call NCSOFT endpoints directly.
 
-`Liserdi.Presence.App` owns Windows-specific behavior, settings, UI, Discord IPC, and lifecycle.
+## Npcap capture
 
-Each supported game should be added as an adapter implementing common game-state contracts. AION 2-specific data acquisition must not leak into the generic UI or Discord publisher.
+The user selected a passive Npcap prototype on 2026-12-11 after reviewing current AION 2 community tools that use it. This is user approval to pursue the engineering approach, not authorization from NCSOFT and not a guarantee of zero ban risk. NCSOFT's reviewed policy does not name passive Npcap explicitly but contains broader prohibitions for unauthorized tools that interfere with or circumvent protections.
 
-## AION 2 data-source gate
+Implementation:
+- Npcap is installed separately; its driver is not bundled with the app.
+- The current SharpPcap/libpcap integration uses the WinPcap-compatible wpcap.dll loading path. During installation, keep "Install Npcap in WinPcap API-compatible Mode" enabled. Current Npcap releases default this option to enabled.
+- Capture opens adapters in non-promiscuous mode and initially filters TCP. Until the game flow is identified, payload inspection is transient and bounded in memory. After heartbeat-based detection, the BPF filter is narrowed to the identified server endpoint; it widens again after a quiet period to catch reconnects.
+- Raw pcap recording is not implemented or enabled. Nothing is written to disk or uploaded.
+- AION 2 self-character, map-load and party-roster records are parsed in the AION 2 adapter only. The decoded snapshot contains active character name/class/server, map ID and party size.
+- Do not send, inject, replay or modify packets. Do not inspect process memory, inject code, use hooks, read/modify game files, automate gameplay or bypass anti-cheat.
 
-Candidate sources, in preferred order:
+Official installation reference: https://npcap.com/guide/npcap-users-guide.html
 
-1. Official/documented game API or supported local interface.
-2. Public character/profile lookup, only for fields actually exposed and only with user consent. A public profile alone does not identify which of several characters is currently active.
-3. Other local observation only after explicit review of current game rules, anti-cheat implications, privacy impact, and reliability.
+## NCSOFT public API
 
-Research findings and references are recorded in `docs/DATA_SOURCE_RESEARCH.md`. The public NCSOFT character endpoints observed by the community provide public profile data, but do not establish which character is active in the local game session and are not documented as a stable public developer API.
+Use only public website endpoints with no login/token:
+- Character search by name/region.
+- Character info and equipment endpoints for exact character ID + server ID + region.
+- Daevanion detail endpoint for a board ID, loaded sequentially on demand.
 
-The user selected passive Npcap capture on 2026-12-11 after reviewing several existing AION 2 tools that publicly require or use it. This is permission from the user to pursue the technical approach, not authorization from NCSOFT and not a guarantee of zero ban risk. NCSOFT's current policy does not specifically mention passive packet capture, but it does list unauthorized programs that circumvent technical protections or interfere with normal operations as sanctionable.
+These are reverse-engineered website endpoints, not a guaranteed stable public developer API. The active character must first be identified locally by the game session. Only then may profile lookup enrich that exact identity. The API client uses exact character-name/server matching, bounded response size, in-memory cache, per-host pacing, cancellation on character switch and limited retry handling for 429/503.
 
-Implementation boundary:
-- Use a read-only Npcap capture adapter for the AION 2 server-to-client session. Keep the capture filter as narrow as technically reliable and lock it to the game flow as soon as identified.
-- Do not send packets, inject/replay traffic, modify packets, inspect process memory, inject code, use hooks, read/modify game files, automate gameplay, or bypass anti-cheat.
-- Raw packet recording is off and not part of normal operation. No packet data or decoded player identity is uploaded.
-- Keep the capture mechanism and AION 2 protocol parser isolated from Core's game-agnostic contracts and from the Discord publisher.
-- Check Npcap availability at runtime. Npcap is installed separately and is not bundled with the app.
-- Build an independently implemented, minimal parser for the self-character identity event only. Do not transplant implementation code from GPL-3.0 DPS Meter projects into this repository without an explicit license decision.
-
-The ordinary Windows main-window-title read remains a harmless diagnostic fallback, but it is no longer the primary Global EU identity strategy.
-
-No process-memory inspection, injection, hooks, game-file modification, gameplay automation, packet sending/replay/decryption, or anti-cheat bypass.
-
-If a reliable, acceptable active-character source is unavailable, report that limitation. Do not substitute a manually selected class or present guessed values as detected facts.
+Preserve full raw info/equipment JSON in memory so this version does not discard unmodelled API fields. Keep those raw responses in the app's local data views. Do not send entire API responses to Discord.
 
 ## Presence model
 
-- The game adapter produces a normalized snapshot of only known values.
-- User settings determine which optional fields are published.
-- Missing or stale values are omitted, not guessed.
-- All descriptive values must pass through a centralized Ukrainian localization layer before Discord publication; never use English source text as a fallback.
-- The default presence contains AION 2, detected class, and class emblem only.
-- Do not publish session timestamps, duration, PID, process state, or character level.
+- Npcap adapter emits validated normalized values; missing/stale values are omitted.
+- NCSOFT API enriches profile, stats, titles, rankings, equipment, skills, pet/wings and Daevanion information.
+- Current live fields: identity name/class/server, map ID, party size. Public profile fields include faction and Combat Power when provided.
+- Item Level/Gear Score normalization, gathering/crafting activities and verified Ukrainian map-name resolution are not implemented yet. Do not infer them from incomplete values.
+- All descriptive values must pass through explicit Ukrainian localization before Discord publication; never pass English source strings through as fallback.
+- Default Discord presence contains AION 2, detected class and verified class emblem. Optional supported fields are controlled by independent checkboxes.
+- Do not publish session timestamps, duration, PID, process state or character level.
 
-## Discord
+## Stability
 
-Use Discord's local IPC / Rich Presence mechanism. Never read browser storage, Discord authentication tokens, or credentials. Application ID is public configuration, not a secret. Presence must be cleared when the game closes or the application exits.
+- Bound candidate-flow buffers, number of tracked TCP flows, TCP reassembly queues, frame/bundle sizes and decompression depth.
+- Catch malformed packets at the capture callback boundary so an invalid frame cannot take the capture thread down.
+- Clear stale character presence when the AION2 process closes; clear Discord IPC activity on app exit.
+- Preserve API cancellation and identity matching so a delayed profile from a previous alt cannot overwrite the currently active character.
+- Automated tests should use synthetic frames and mocked HTTP responses; never require live Npcap or NCSOFT credentials in CI.
+- A successful CI build verifies compilation/tests/publishing only. Live Global EU behavior and Discord Desktop image rendering still require manual validation.
 
-The per-activity large image is distinct from the Discord application's global icon. Prefer the official class emblem as the per-activity primary image and verify rendering in Discord Desktop.
