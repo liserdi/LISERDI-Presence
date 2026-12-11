@@ -4,8 +4,8 @@
 
 - Repository: liserdi/LISERDI-Voice, private, primary branch main.
 - Product version: 0.4.0 development build.
-- Latest verified main commit: dc9692bc89306ea615a5e9df4e3ad0ce6a806164.
-- Latest verified CI: Windows build run #34, success for every step (restore, build, tests, self-contained x64 publish, artifact upload and release publication).
+- Latest main commit at 2026-12-11 20:21 Kyiv time: 9256e483ca64b63771b9557537e15c4fd35727cc.
+- Latest fully verified release: Windows build run #34, success for every step (restore, build, tests, self-contained x64 publish, artifact upload and release publication). Run #42 (commit 9495c2c) has passed build and tests; self-contained publish is still running. Run #43 (current HEAD) failed during build; tests and publish were skipped. Its build error still needs diagnosis.
 - Release: https://github.com/liserdi/LISERDI-Voice/releases/tag/build-34
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
 - CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC and actual Discord image rendering remain manual validation items.
@@ -98,3 +98,12 @@ Project: src/Liserdi.Presence.Aion2.
 - Commit to main unless the user asks otherwise.
 - Mark tasks complete only after CI or a manual check supports the claim.
 - Release artifact: LISERDI-Presence.exe, self-contained Windows x64.
+
+
+## Latest work in progress — 2026-12-11
+
+- Added active-character Gear Score propagation from the AION 2 party roster into the runtime snapshot, dashboard and optional Discord Item Level field.
+- Gear Score is accepted only when roster character name, server ID and class match the locally detected active character. Other party members' values must never be exposed as the user's Item Level.
+- Added synthetic decoder tests for exact active-character match and rejection of a different name/server. The latest test commit is 9256e483ca64b63771b9557537e15c4fd35727cc.
+- CI run #42 passed build and tests; publish was still running at the time of this log update. CI run #43 failed at Build before tests. Do not distribute an artifact from #43. Diagnose the build failure before proceeding.
+- The last verified downloadable release remains build-34 until a later run completes every publish/release step.
