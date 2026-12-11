@@ -22,8 +22,8 @@ public sealed class Aion2PublicApiClientTests
         Assert.Equal("c2FtcGxl=", result.CharacterId);
         Assert.Equal("LISERDI", result.CharacterName);
         Assert.Equal("Gladiator", result.ApiClassName);
-        Assert.Equal(12345, result.CombatPower);
-        Assert.Equal(55, result.CharacterLevel);
+        Assert.Equal(12345L, result.CombatPower);
+        Assert.Equal(55, result.CharacterLevel.GetValueOrDefault());
         Assert.Equal("Daminu", result.ServerName);
         Assert.Equal("Elyos", result.FactionName);
         Assert.Equal("1701", result.EquipmentData?.GetProperty("equipmentList")[0].GetProperty("itemId").GetString());

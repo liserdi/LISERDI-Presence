@@ -8,6 +8,10 @@ Project("{60DC8134-EBA5-43B8-BCC9-BB4BC16C2548}") = "Liserdi.Presence.App", "src
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Liserdi.Presence.Core.Tests", "tests\Liserdi.Presence.Core.Tests\Liserdi.Presence.Core.Tests.csproj", "{A88D2B4D-1A6E-42CB-8E7B-6C9B67E7D18C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Liserdi.Presence.Aion2", "src\Liserdi.Presence.Aion2\Liserdi.Presence.Aion2.csproj", "{B0D4EE94-6E64-4DC0-8C0D-5ECA6E8E7A11}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Liserdi.Presence.Aion2.Tests", "tests\Liserdi.Presence.Aion2.Tests\Liserdi.Presence.Aion2.Tests.csproj", "{DF81E1A5-18C9-43B9-8A7A-B3C9E7E7CB22}"
+EndProject
 Global
  GlobalSection(SolutionConfigurationPlatforms) = preSolution
   Debug|Any CPU = Debug|Any CPU
@@ -22,5 +26,13 @@ Global
   {E8BEF3CA-7B7F-4E43-9B73-72A03D5EA9F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
   {E8BEF3CA-7B7F-4E43-9B73-72A03D5EA9F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
   {E8BEF3CA-7B7F-4E43-9B73-72A03D5EA9F7}.Release|Any CPU.Build.0 = Release|Any CPU
+  {B0D4EE94-6E64-4DC0-8C0D-5ECA6E8E7A11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {B0D4EE94-6E64-4DC0-8C0D-5ECA6E8E7A11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {B0D4EE94-6E64-4DC0-8C0D-5ECA6E8E7A11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {B0D4EE94-6E64-4DC0-8C0D-5ECA6E8E7A11}.Release|Any CPU.Build.0 = Release|Any CPU
+  {DF81E1A5-18C9-43B9-8A7A-B3C9E7E7CB22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+  {DF81E1A5-18C9-43B9-8A7A-B3C9E7E7CB22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+  {DF81E1A5-18C9-43B9-8A7A-B3C9E7E7CB22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+  {DF81E1A5-18C9-43B9-8A7A-B3C9E7E7CB22}.Release|Any CPU.Build.0 = Release|Any CPU
  EndGlobalSection
 EndGlobal

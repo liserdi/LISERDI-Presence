@@ -15,6 +15,6 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\\..\\src\\Liserdi.Presence.Aion2\\Liserdi.Presence.Aion2.csproj" />
+    <ProjectReference Include="../../src/Liserdi.Presence.Aion2/Liserdi.Presence.Aion2.csproj" />
   </ItemGroup>
 </Project>
