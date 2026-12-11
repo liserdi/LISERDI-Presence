@@ -100,35 +100,72 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
     }
 
     public async Task SetAion2PresenceAsync(
-        DateTimeOffset sessionStartedAt,
-        string? classId,
+        Aion2CharacterIdentity identity,
+        Aion2ApiCharacterData? apiData,
+        PresenceSettings settings,
         CancellationToken cancellationToken)
     {
-        var selectedClass = Aion2ClassCatalog.Find(classId);
+        ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        var selectedClass = Aion2ClassCatalog.Find(identity.ClassId);
+        var stateParts = new List<string>
+        {
+            $"Клас: {identity.ClassNameUk}"
+        };
+
+        if (settings.ShowCharacterName && !string.IsNullOrWhiteSpace(identity.CharacterName))
+        {
+            stateParts.Add($"Персонаж: {identity.CharacterName}");
+        }
+
+        if (settings.ShowServer && !string.IsNullOrWhiteSpace(apiData?.ServerName))
+        {
+            stateParts.Add($"Сервер: {apiData.ServerName}");
+        }
+
+        if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
+        {
+            stateParts.Add($"Бойова сила: {combatPower:N0}");
+        }
+
+        if (settings.ShowFaction && LocalizeFaction(apiData?.FactionName) is { } faction)
+        {
+            stateParts.Add($"Фракція: {faction}");
+        }
 
         var activity = new Dictionary<string, object?>
         {
             ["type"] = 0,
             ["details"] = "Грає в AION 2",
-            ["state"] = selectedClass is null
-                ? "Ігрова сесія"
-                : $"Клас: {selectedClass.DisplayName}",
-            ["timestamps"] = new
-            {
-                start = sessionStartedAt.ToUnixTimeSeconds()
-            }
+            ["state"] = LimitDiscordText(string.Join(" · ", stateParts))
         };
 
-        if (selectedClass is not null)
+        if (selectedClass is { AssetUrl.Length: > 0 })
         {
             activity["assets"] = new
             {
-                small_image = selectedClass.AssetUrl,
-                small_text = selectedClass.DisplayName
+                large_image = selectedClass.AssetUrl,
+                large_text = identity.ClassNameUk
             };
         }
 
         await SendCommandAsync(activity, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static string? LocalizeFaction(string? source) => source?.Trim() switch
+    {
+        "Elyos" => "Елійці",
+        "Asmodian" => "Асмодійці",
+        _ => null
+    };
+
+    private static string LimitDiscordText(string value)
+    {
+        const int maximumLength = 128;
+        return value.Length <= maximumLength
+            ? value
+            : value[..(maximumLength - 1)] + "…";
     }
 
     public async Task ClearPresenceAsync(CancellationToken cancellationToken)

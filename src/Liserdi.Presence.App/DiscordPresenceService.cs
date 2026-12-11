@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text.Json;
-using Liserdi.Presence.Core.Models;
+using Liserdi.Presence.Aion2.Models;
 
 namespace Liserdi.Presence.App;
 
@@ -8,8 +8,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 {
     private DiscordIpcClient? _client;
     private string? _applicationId;
-    private string? _publishedClassId;
-    private DateTimeOffset? _publishedSessionStart;
+    private string? _publishedStateKey;
     private DateTimeOffset _lastPublishedAt = DateTimeOffset.MinValue;
     private DateTimeOffset _retryAfter = DateTimeOffset.MinValue;
 
@@ -17,14 +16,17 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
     public async Task RefreshAsync(
         string applicationId,
-        string? classId,
-        GameSessionSnapshot snapshot,
+        Aion2RuntimeSnapshot snapshot,
+        PresenceSettings settings,
         CancellationToken cancellationToken = default)
     {
-        if (!snapshot.IsRunning || snapshot.StartedAt is null)
+        var identity = snapshot.Identity;
+        if (identity is null)
         {
             await ClearAndDisconnectAsync(cancellationToken).ConfigureAwait(false);
-            Status = "Очікую запуску AION 2.";
+            Status = snapshot.CaptureStatus.State == Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Error
+                ? snapshot.CaptureStatus.Message
+                : "Очікую на активного персонажа AION 2.";
             return;
         }
 
@@ -58,7 +60,6 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             {
                 _client = await DiscordIpcClient.ConnectAsync(applicationId, cancellationToken)
                     .ConfigureAwait(false);
-                _publishedSessionStart = null;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -75,28 +76,23 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             }
         }
 
+        var stateKey = BuildStateKey(identity, snapshot.ApiData, settings);
         var now = DateTimeOffset.UtcNow;
-        var sessionStartedAt = snapshot.StartedAt.Value;
-        var normalizedClassId = Aion2ClassCatalog.Find(classId)?.Id ?? string.Empty;
-        var shouldPublish = _publishedSessionStart != sessionStartedAt ||
-                            !string.Equals(_publishedClassId, normalizedClassId, StringComparison.Ordinal) ||
-                            now - _lastPublishedAt >= TimeSpan.FromSeconds(30);
-
-        if (!shouldPublish)
+        if (string.Equals(_publishedStateKey, stateKey, StringComparison.Ordinal) &&
+            now - _lastPublishedAt < TimeSpan.FromSeconds(30))
         {
-            Status = GetConnectedStatus(normalizedClassId);
+            Status = $"Discord підключено · {identity.ClassNameUk}";
             return;
         }
 
         try
         {
-            await _client!.SetAion2PresenceAsync(sessionStartedAt, normalizedClassId, cancellationToken)
+            await _client!.SetAion2PresenceAsync(identity, snapshot.ApiData, settings, cancellationToken)
                 .ConfigureAwait(false);
 
-            _publishedSessionStart = sessionStartedAt;
-            _publishedClassId = normalizedClassId;
+            _publishedStateKey = stateKey;
             _lastPublishedAt = now;
-            Status = GetConnectedStatus(normalizedClassId);
+            Status = $"Discord підключено · {identity.ClassNameUk}";
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -111,11 +107,20 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         }
     }
 
-    private static string GetConnectedStatus(string classId)
+    private static string BuildStateKey(
+        Aion2CharacterIdentity identity,
+        Aion2ApiCharacterData? apiData,
+        PresenceSettings settings)
     {
-        return string.IsNullOrEmpty(classId)
-            ? "Підключено · AION 2 відображається у профілі Discord."
-            : $"Підключено · іконка класу {Aion2ClassCatalog.Find(classId)!.DisplayName} передається в Discord.";
+        return string.Join(
+            "|",
+            identity.CharacterName,
+            identity.ServerId,
+            identity.ClassId,
+            settings.ShowCharacterName ? identity.CharacterName : string.Empty,
+            settings.ShowServer ? apiData?.ServerName : string.Empty,
+            settings.ShowCombatPower ? apiData?.CombatPower?.ToString() : string.Empty,
+            settings.ShowFaction ? apiData?.FactionName : string.Empty);
     }
 
     private async Task ClearAndDisconnectAsync(CancellationToken cancellationToken)
@@ -137,8 +142,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
         await DisconnectAsync().ConfigureAwait(false);
         _applicationId = null;
-        _publishedClassId = null;
-        _publishedSessionStart = null;
+        _publishedStateKey = null;
         _lastPublishedAt = DateTimeOffset.MinValue;
         _retryAfter = DateTimeOffset.MinValue;
     }
@@ -151,8 +155,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             _client = null;
         }
 
-        _publishedSessionStart = null;
-        _publishedClassId = null;
+        _publishedStateKey = null;
         _lastPublishedAt = DateTimeOffset.MinValue;
     }
 
