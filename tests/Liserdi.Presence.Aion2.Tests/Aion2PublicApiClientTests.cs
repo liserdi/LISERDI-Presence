@@ -49,6 +49,26 @@ public sealed class Aion2PublicApiClientTests
         Assert.Equal(3, handler.Requests.Count);
     }
 
+    [Fact]
+    public async Task LoadsEveryDaevanionBoardWithoutLosingRawNodes()
+    {
+        var handler = new FakeHandler();
+        using var httpClient = new HttpClient(handler);
+        using var api = new Aion2PublicApiClient(httpClient, TimeSpan.Zero);
+        var identity = new Aion2CharacterIdentity(
+            "LISERDI", "1301", "eu", Aion2Class.Gladiator, DateTimeOffset.UtcNow);
+
+        var character = await api.GetCharacterAsync(identity);
+        var boards = await api.GetAllDaevanionBoardsAsync(character);
+
+        var board = Assert.Single(boards);
+        Assert.Equal(1, board.Id);
+        Assert.Equal("Nezekan", board.Name);
+        Assert.Equal("Start", board.Data.GetProperty("nodeList")[0].GetProperty("type").GetString());
+        Assert.Equal(4, handler.Requests.Count);
+        Assert.Contains("boardId=1", handler.Requests[3].Query);
+    }
+
     private sealed class FakeHandler : HttpMessageHandler
     {
         public List<Uri> Requests { get; } = [];
@@ -68,6 +88,8 @@ public sealed class Aion2PublicApiClientTests
                     """{"profile":{"characterName":"LISERDI","characterLevel":55,"className":"Gladiator","serverName":"Daminu","raceName":"Elyos","combatPower":12345},"stat":{"statList":[{"name":"Attack","value":400}]},"title":{"list":[]},"ranking":{"list":[]},"daevanion":{"boardList":[{"id":1,"name":"Nezekan"}]}}""",
                 "/api/character/equipment" =>
                     """{"equipment":{"equipmentList":[{"itemId":"1701","name":"Sample weapon"}]},"petwing":{"wing":{"name":"Sample wings"}},"skill":{"skillList":[{"skillLevel":10}]}}""",
+                "/api/character/daevanion/detail" =>
+                    """{"nodeList":[{"row":1,"col":1,"type":"Start","open":true}],"openStatEffectList":[],"openSkillEffectList":[]}""",
                 _ => throw new InvalidOperationException($"Unexpected API path: {uri.AbsolutePath}")
             };
 
