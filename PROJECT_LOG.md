@@ -107,3 +107,9 @@ Project: src/Liserdi.Presence.Aion2.
 - Added synthetic decoder tests for exact active-character match and rejection of a different name/server. The latest test commit is 9256e483ca64b63771b9557537e15c4fd35727cc.
 - CI run #42 passed build and tests; publish was still running at the time of this log update. CI run #43 failed at Build before tests. Do not distribute an artifact from #43. Diagnose the build failure before proceeding.
 - The last verified downloadable release remains build-34 until a later run completes every publish/release step.
+
+### CI failure diagnosis and correction
+
+- Run #43 failed because the active-character Gear Score test block had been inserted twice in `Aion2IdentityParserTests.cs`, causing seven CS0111 duplicate-member compile errors. The application projects themselves compiled successfully.
+- Removed the second duplicate block in commit f92431abcf7e21750ab52b5223da41175bb357cb. A new CI run is expected; verify its build, tests and publish before calling this fixed or distributing a new EXE.
+- Run #42 has passed build, tests, self-contained publish and artifact upload; its release-publication step was still running at the latest check.
