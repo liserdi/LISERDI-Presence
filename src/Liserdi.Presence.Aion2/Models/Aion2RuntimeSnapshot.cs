@@ -6,7 +6,8 @@ public sealed record Aion2RuntimeSnapshot(
     NpcapCaptureStatus CaptureStatus,
     Aion2CharacterIdentity? Identity,
     Aion2ApiCharacterData? ApiData,
-    string ApiMessage)
+    string ApiMessage,
+    IReadOnlyList<Aion2DaevanionBoard> DaevanionBoards)
 {
     public static Aion2RuntimeSnapshot Initial { get; } = new(
         new NpcapCaptureStatus(
@@ -15,5 +16,6 @@ public sealed record Aion2RuntimeSnapshot(
             0),
         null,
         null,
-        "Очікую на визначення персонажа.");
+        "Очікую на визначення персонажа.",
+        []);
 }

@@ -62,6 +62,50 @@ public sealed class Aion2RuntimeService : IDisposable
         _capture.Start();
     }
 
+    public async Task LoadAllDaevanionBoardsAsync(CancellationToken cancellationToken = default)
+    {
+        Aion2CharacterIdentity? identity;
+        Aion2ApiCharacterData? apiData;
+        lock (_gate)
+        {
+            identity = _current.Identity;
+            apiData = _current.ApiData;
+        }
+
+        if (identity is null || apiData is null)
+        {
+            return;
+        }
+
+        PublishForIdentity(identity, snapshot => snapshot with
+        {
+            ApiMessage = "Завантажую всі дошки Деавайоніону. Це може потребувати кількох запитів…"
+        });
+
+        try
+        {
+            var boards = await _api.GetAllDaevanionBoardsAsync(apiData, cancellationToken)
+                .ConfigureAwait(false);
+            PublishForIdentity(identity, snapshot => snapshot with
+            {
+                DaevanionBoards = boards,
+                ApiMessage = $"Завантажено дошки Деавайоніону: {boards.Count}."
+            });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Aion2ApiException exception)
+        {
+            PublishForIdentity(identity, snapshot => snapshot with
+            {
+                ApiMessage = $"Не вдалося завантажити дошки Деавайоніону: {exception.Message}"
+            });
+            throw;
+        }
+    }
+
     public Task RefreshApiAsync(CancellationToken cancellationToken = default)
     {
         Aion2CharacterIdentity? identity;
@@ -76,7 +120,7 @@ public sealed class Aion2RuntimeService : IDisposable
         }
 
         _api.InvalidateCharacterCache();
-        return LoadProfileAsync(identity, force: true, cancellationToken);
+        return LoadProfileAsync(identity, cancellationToken);
     }
 
     private void OnCaptureStatusChanged(NpcapCaptureStatus status)
@@ -109,10 +153,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 if (_current.ApiData is null &&
                     DateTimeOffset.UtcNow - _lastProfileAttemptUtc < FailedRetryInterval)
                 {
-                    // Avoid sending duplicate API requests when the server repeats identity frames.
-                    _current = _current with { Identity = identity };
-                    updated = _current;
-                    SnapshotChanged?.Invoke(updated);
+                    // Repeated self-info records are common. Do not emit duplicate UI updates or API requests.
                     return;
                 }
             }
@@ -122,18 +163,18 @@ public sealed class Aion2RuntimeService : IDisposable
             {
                 Identity = identity,
                 ApiData = null,
+                DaevanionBoards = [],
                 ApiMessage = "Персонажа визначено. Завантажую публічний профіль NCSOFT…"
             };
             _current = updated;
         }
 
         SnapshotChanged?.Invoke(updated);
-        _ = LoadProfileAsync(identity, force: false, CancellationToken.None);
+        _ = LoadProfileAsync(identity, CancellationToken.None);
     }
 
     private async Task LoadProfileAsync(
         Aion2CharacterIdentity identity,
-        bool force,
         CancellationToken cancellationToken)
     {
         CancellationTokenSource linked;
@@ -145,7 +186,7 @@ public sealed class Aion2RuntimeService : IDisposable
             }
 
             _profileCancellation?.Cancel();
-            _profileCancellation?.Dispose();
+            // The previous request owns and disposes its token source in its own finally block.
             linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             _profileCancellation = linked;
             _lastProfileAttemptUtc = DateTimeOffset.UtcNow;
@@ -202,7 +243,8 @@ public sealed class Aion2RuntimeService : IDisposable
         {
             if (_disposed || _current.Identity is null ||
                 !string.Equals(_current.Identity.CharacterName, identity.CharacterName, StringComparison.Ordinal) ||
-                !string.Equals(_current.Identity.ServerId, identity.ServerId, StringComparison.Ordinal))
+                !string.Equals(_current.Identity.ServerId, identity.ServerId, StringComparison.Ordinal) ||
+                !string.Equals(_current.Identity.ClassId, identity.ClassId, StringComparison.Ordinal))
             {
                 return;
             }

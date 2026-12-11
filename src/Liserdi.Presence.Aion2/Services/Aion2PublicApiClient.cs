@@ -107,6 +107,48 @@ public sealed class Aion2PublicApiClient : IDisposable
         return GetJsonAsync(uri, cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Aion2DaevanionBoard>> GetAllDaevanionBoardsAsync(
+        Aion2ApiCharacterData character,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(character);
+
+        var boards = Aion2ApiCharacterData.TryGet(character.Daevanion, "boardList");
+        if (boards is not { ValueKind: JsonValueKind.Array } boardArray)
+        {
+            return [];
+        }
+
+        var results = new List<Aion2DaevanionBoard>();
+        foreach (var board in boardArray.EnumerateArray())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (!board.TryGetProperty("id", out var idElement) ||
+                !idElement.TryGetInt32(out var boardId) ||
+                boardId <= 0)
+            {
+                continue;
+            }
+
+            var name = board.TryGetProperty("name", out var nameElement) &&
+                       nameElement.ValueKind == JsonValueKind.String
+                ? nameElement.GetString()
+                : null;
+
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                name = $"Дошка {boardId}";
+            }
+
+            var detail = await GetDaevanionBoardAsync(character, boardId, cancellationToken)
+                .ConfigureAwait(false);
+            results.Add(new Aion2DaevanionBoard(boardId, name, detail));
+        }
+
+        return results;
+    }
+
     public void InvalidateCharacterCache()
     {
         _characterCache.Clear();
