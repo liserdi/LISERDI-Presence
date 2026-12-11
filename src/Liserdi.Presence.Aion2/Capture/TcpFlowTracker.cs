@@ -3,11 +3,6 @@ using Liserdi.Presence.Aion2.Protocol;
 
 namespace Liserdi.Presence.Aion2.Capture;
 
-/// <summary>
-/// Finds the AION 2 server stream from TCP payloads without persisting packet captures.
-/// Candidate flows are kept only in bounded memory until repeated game heartbeat frames
-/// identify the stream. After that, payloads are fed directly to the frame decoder.
-/// </summary>
 public sealed class TcpFlowTracker
 {
     private const int MaximumFlows = 128;
@@ -49,7 +44,7 @@ public sealed class TcpFlowTracker
                     RemoveOldestFlow();
                 }
 
-                flow = new FlowState(key, OnIdentityDetected);
+                flow = new FlowState(OnIdentityDetected);
                 _flows.Add(key, flow);
             }
 
@@ -60,23 +55,24 @@ public sealed class TcpFlowTracker
             }
 
             var newlyOrdered = flow.Reassemble(sequenceNumber, isSyn, payload);
-            if (newlyOrdered.Count > 0)
+            foreach (var segment in newlyOrdered)
             {
-                foreach (var segment in newlyOrdered)
+                if (flow.IsGameFlow)
                 {
-                    if (flow.IsGameFlow)
-                    {
-                        LastGameDataAtUtc = receivedAtUtc;
-                        flow.Decoder.Feed(segment, receivedAtUtc);
-                        continue;
-                    }
-
-                    if (flow.AppendCandidate(segment, receivedAtUtc))
+                    if (ActiveFlow is null || ActiveFlow.Value != key)
                     {
                         ActiveFlow = key;
-                        LastGameDataAtUtc = receivedAtUtc;
                         GameFlowDetected?.Invoke(key);
                     }
+
+                    LastGameDataAtUtc = receivedAtUtc;
+                    flow.Decoder.Feed(segment, receivedAtUtc);
+                }
+                else if (flow.AppendCandidate(segment, receivedAtUtc))
+                {
+                    ActiveFlow = key;
+                    LastGameDataAtUtc = receivedAtUtc;
+                    GameFlowDetected?.Invoke(key);
                 }
             }
 
@@ -122,37 +118,27 @@ public sealed class TcpFlowTracker
     private void RemoveOldestFlow()
     {
         var oldest = _flows.MinBy(pair => pair.Value.LastSeenAtUtc);
-        if (oldest.Equals(default(KeyValuePair<Aion2FlowKey, FlowState>)))
+        if (!oldest.Equals(default(KeyValuePair<Aion2FlowKey, FlowState>)))
         {
-            return;
+            _flows.Remove(oldest.Key);
         }
-
-        _flows.Remove(oldest.Key);
     }
 
     private sealed class FlowState
     {
         private const int HeartbeatThreshold = 3;
 
-        private readonly Action<Aion2CharacterIdentity> _identitySink;
         private readonly List<byte> _candidateBuffer = [];
         private readonly Dictionary<uint, byte[]> _outOfOrder = [];
         private int _scannedLength;
         private int _heartbeatCount;
-        private byte _tail1;
-        private byte _tail2;
-        private bool _hasTail1;
-        private bool _hasTail2;
         private uint? _nextSequence;
 
-        public FlowState(Aion2FlowKey key, Action<Aion2CharacterIdentity> identitySink)
+        public FlowState(Action<Aion2CharacterIdentity> identitySink)
         {
-            Key = key;
-            _identitySink = identitySink;
-            Decoder.IdentityDetected += _identitySink;
+            Decoder.IdentityDetected += identitySink;
         }
 
-        public Aion2FlowKey Key { get; }
         public Aion2FrameDecoder Decoder { get; } = new();
         public DateTimeOffset LastSeenAtUtc { get; set; }
         public bool IsGameFlow { get; private set; }
@@ -213,8 +199,7 @@ public sealed class TcpFlowTracker
         private void AppendContiguous(uint sequenceNumber, ReadOnlySpan<byte> payload, List<byte[]> ready)
         {
             _nextSequence = sequenceNumber + (uint)payload.Length;
-            var copy = payload.ToArray();
-            ready.Add(copy);
+            ready.Add(payload.ToArray());
         }
 
         public bool AppendCandidate(ReadOnlySpan<byte> data, DateTimeOffset receivedAtUtc)
@@ -248,8 +233,6 @@ public sealed class TcpFlowTracker
                 _candidateBuffer.AddRange(keep);
                 _scannedLength = 0;
                 _heartbeatCount = 0;
-                _hasTail1 = false;
-                _hasTail2 = false;
             }
 
             return false;

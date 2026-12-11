@@ -27,7 +27,6 @@ public static class Aion2IdentityParser
             return false;
         }
 
-        // Four-byte flags followed by a one-byte name-presence mask and name length.
         if (offset + 6 > body.Length)
         {
             return false;
@@ -65,20 +64,14 @@ public static class Aion2IdentityParser
         offset += 2;
         var classCode = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(offset, 4));
 
-        if (!Aion2CharacterIdentity.RegionFromServerId(serverId).Equals("eu", StringComparison.Ordinal) &&
-            Aion2CharacterIdentity.RegionFromServerId(serverId) is null)
+        var region = Aion2CharacterIdentity.RegionFromServerId(serverId);
+        if (region is null)
         {
             return false;
         }
 
         var gameClass = ClassFromWire(classCode);
         if (gameClass == Aion2Class.Unknown)
-        {
-            return false;
-        }
-
-        var region = Aion2CharacterIdentity.RegionFromServerId(serverId);
-        if (region is null)
         {
             return false;
         }
