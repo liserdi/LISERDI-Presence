@@ -1,126 +1,41 @@
-# LISERDI Voice
+# LISERDI Presence
 
-**Локальне очищення голосу для Discord та інших застосунків.**
+A lightweight, local-first Windows companion. The first supported game is AION 2.
 
-LISERDI Voice — окрема Windows-програма для обробки мікрофона в реальному часі. Основний сценарій — відкрити програму й натиснути одну кнопку.
+## Version 0.1.0
 
-## Принципи
+- Detects the `AION2` process.
+- Shows whether the game is running and the current local session duration.
+- Does not read game memory, capture packets, inject code, modify game files, or collect personal/gameplay data.
+- Discord Rich Presence and detailed in-game activity are not implemented yet.
 
-- Уся основна обробка голосу виконується локально на CPU.
-- Без хмарної обробки та телеметрії.
-- Звичайна робота не записує голос на диск.
-- Тестовий запис запускається лише вручну, триває 5 або 10 секунд і зберігається тільки в оперативній пам'яті.
-- Без вимоги до RTX або дискретної відеокарти.
-- VB-CABLE встановлюється окремо; застосунок не змінює системні пристрої.
-- Якщо основна модель не запускається, інтерфейс явно показує активний резервний режим.
+## Download
 
-## Поточний стан
+A successful push to `main` runs the Windows GitHub Actions workflow. It builds a self-contained Windows x64 executable and publishes it as a prerelease. Open **Releases** and download `LISERDI-Presence.exe` from the newest `build-*` release. Verify it with `SHA256SUMS.txt`.
 
-У гілці main реалізовано **DPDFNet Voice HD** як основну модель шумозаглушення:
+The EXE includes the .NET runtime. It is not code-signed, so Windows SmartScreen may show an unknown-publisher warning.
 
-- фізичний мікрофон → WASAPI/DSP → DPDFNet → VB-CABLE;
-- DPDFNet працює через Microsoft ONNX Runtime у CPU-режимі;
-- використовується спектральний детектор мовлення, щоб не запускати додаткову модель лише для VAD;
-- RNNoise залишається автоматичним резервним варіантом, якщо DPDFNet або її runtime недоступні;
-- головне вікно показує, яка модель реально запущена, і навантаження аудіообробки як частку одного CPU-ядра;
-- модель та ONNX Runtime завантажуються під час підготовки збірки, перевіряються за SHA-256 і пакуються поруч із EXE;
-- застосунок не завантажує модель чи DLL під час роботи.
+## Build locally
 
-## Інтерфейс
+Requirements: Windows 10/11 x64 and .NET 10 SDK.
 
-Інтерфейс має постійну бічну навігацію та три окремі робочі простори: «Огляд», «Голос і мікрофон» та «Тест мікрофона». Основні дії винесені на перший екран, налаштування згруповані за змістом, а тестування має окремий простір для запису й A/B-порівняння. Вікно відкривається у ширшому форматі, щоб не стискати елементи керування.
+```powershell
+dotnet restore LISERDI.Presence.sln
+dotnet build LISERDI.Presence.sln --configuration Release
+dotnet test LISERDI.Presence.sln --configuration Release
+./scripts/publish-win.ps1
+```
 
-## Профілі голосу
+## Safety and privacy
 
-Є п'ять легких профілів на основі семисмугового еквалайзера Vidar:
+The initial version only checks the process name and tracks a local timer. No Discord tokens, passwords, game memory, or game network traffic are read. No gameplay data is sent to a server.
 
-- **Природний** — рівна АЧХ, без додаткової корекції.
-- **Чіткий** — більше присутності та розбірливості.
-- **Теплий** — більше низької середини, м'якші верхні частоти.
-- **М'який** — менше різкості та сибілянтів.
-- **Радіо** — характерний радійний баланс.
+NCSOFT rules prohibit third-party tools that interfere with the game or provide unfair advantage. Do not add packet inspection or other gameplay-data integrations unless their compliance has been reviewed.
 
-Профіль змінює тон після шумозаглушення. Він не підміняє DPDFNet і не створює окремої нейромережі.
+## Project structure
 
-## Голосові ефекти
-
-Після шумозаглушення можна додатково змінити тембр:
-
-- **Звичайний** — без зміни голосу.
-- **Жіночий** — підвищення висоти на 8 півтонів і формант на 5.
-- **Демонічний** — нижчий тон на 6 півтонів, темніший еквалайзер, м'яка сатурація та коротке відлуння.
-- **Бурундук** — значно вищий тон і яскравіший еквалайзер для комічного звучання.
-
-Це експериментальні ефекти, а не система реалістичної зміни голосу. Вони працюють локально; фактичне звучання, навантаження та додаткова затримка залежать від пристрою й мають перевірятися на реальному мікрофоні. Невдалі варіанти «Робот», «Прибулець» і «Привид» вилучено після прослуховування.
-
-## Тест мікрофона та A/B
-
-У блоці «Тест мікрофона» можна вручну записати 5 або 10 секунд із того самого фізичного мікрофона, який використовує основний потік.
-
-- Запис працює в режимі WASAPI shared і не повинен зупиняти живу обробку.
-- Оригінал обробляється офлайн тим самим DSP-ланцюгом та DPDFNet.
-- Кнопки «Оригінал» і «Очищений» перемикають дві версії під час циклічного відтворення; між ними є короткий плавний перехід.
-- Відтворення йде на фізичний пристрій Windows за замовчуванням, а не у VB-CABLE.
-- Показуються орієнтовні зміни рівня шуму в паузах, рівня голосу, навантаження одного ядра та затримки моделі.
-- Буфери існують лише в оперативній пам'яті. Новий тест замінює попередній, а закриття програми звільняє запис.
-- WAV/MP3 та інші файли не створюються.
-
-Показники шуму й голосу є приблизною оцінкою за коротким тестовим фрагментом, а не об'єктивним вимірюванням якості мовлення.
-
-**Це тестова версія, не реліз.** Windows CI перевіряє форматування, компіляцію, звичайні тести, реальне завантаження DPDFNet через ONNX Runtime та Release build. Якість на конкретному мікрофоні, затримку, стабільність і CPU на HP ZBook потрібно перевіряти окремо.
-
-## Що очікувати від DPDFNet
-
-За опублікованими тестами upstream Vidar, Voice HD помітно краще прибирає фоновий шум і зберігає початки слів, ніж легкий RNNoise. Наприклад, у VoiceBank+DEMAND авторські виміри показують PESQ 2.71 проти 2.12 та ESTOI 0.836 проти 0.771. Це результати тестового набору розробника Vidar, не гарантія для кожного мікрофона чи кімнати.
-
-У тих самих upstream-бенчмарках спектральний варіант Voice HD обробляв 10-мс блок у середньому приблизно за 0.88 мс на Ryzen 7 9800X3D. Це не вимірювання на твоєму ноутбуці. Саме тому програма показує власне навантаження, яке ми перевіряємо на ZBook.
-
-DPDFNet має приблизно 50 мс алгоритмічної затримки на рівні моделі. Загальна затримка також залежить від WASAPI, VB-CABLE і Discord.
-
-Деталі: [upstream benchmarks](https://github.com/skraga/vidar/blob/615e5b97667a754d8409c70191c0d460f3a4457f/docs/benchmarks.md).
-
-## Запуск готової збірки
-
-Після розпакування portable-пакета не відділяй EXE від DLL і папки моделей. Поруч із liserdi-voice.exe мають залишатися:
-
-- onnxruntime.dll;
-- папка models з dpdfnet2_48khz_hr.onnx;
-- папка licenses та службові файли пакета.
-
-У Discord вибери recording-пристрій CABLE Output (VB-Audio Virtual Cable). Сам VB-CABLE не входить до пакета — його потрібно встановити окремо з [офіційного сайту VB-Audio](https://vb-audio.com/Cable/).
-
-## Збірка з вихідного коду
-
-Потрібні Windows 10/11 x64, Rust 1.95.0 MSVC, Visual Studio Build Tools із C++ workload та доступ до інтернету під час підготовки runtime-файлів. Граф Cargo зафіксовано за успішною CI-збіркою в стиснутому snapshot у `scripts/lockfile-snapshot/`: сценарій відновлює `Cargo.lock`, перевіряє SHA-256 і виконує `cargo fetch --locked`, щоб наступні збірки не підбирали нові версії залежностей автоматично.
-
-~~~powershell
-.\scripts\prepare-runtime.ps1
-cargo fmt --all -- --check
-cargo check --locked
-cargo test --all-targets --locked
-cargo build --release --locked
-~~~
-
-Сценарій підготовки завантажує RNNoise build weights, DPDFNet Voice HD і Microsoft ONNX Runtime 1.32.0. Усі зовнішні файли перевіряються за SHA-256. Завантаження відбувається тільки на етапі збірки; програма не звертається до цих сайтів під час роботи.
-
-## Налаштування
-
-Вибраний мікрофон, профіль голосу та розважальний ефект зберігаються локально в `%APPDATA%\\LISERDI Voice\\settings.ini`. Під час запуску програма перевіряє, чи доступний збережений пристрій; якщо його більше немає, повертається до мікрофона Windows за замовчуванням. Налаштування не синхронізуються з хмарою.
-
-## Технічна база
-
-- Vidar — WASAPI, аудіорушій, DSP, тест запису/відтворення та моделі. Зафіксований commit: 615e5b97667a754d8409c70191c0d460f3a4457f.
-- DPDFNet — основна модель Voice HD, Apache-2.0.
-- Microsoft ONNX Runtime — CPU runtime, версія 1.32.0.
-- audio-stretch 0.1.0 — локальна зміна висоти й формант, MIT.
-- Getsu — лише UX-референс простої головної кнопки.
-
-Документація: [технічний аудит](docs/TECHNICAL_AUDIT.md), [архітектура](docs/ARCHITECTURE.md), [нотатки реалізації](docs/IMPLEMENTATION_NOTES.md), [ліцензії](THIRD_PARTY_NOTICES.md), [план робіт](ROADMAP.md), [журнал змін](CHANGELOG.md).
-
-## Цільове обладнання
-
-Перший пристрій для перевірки — HP ZBook 17 G3, Intel Core i7 HQ, 16 GB RAM, NVIDIA Quadro M3000M. GPU не використовується. Точні CPU, затримку та якість потрібно виміряти на реальному ноутбуці.
-
-## Робоче правило
-
-Завдання позначається виконаним лише після відповідної перевірки, а не просто після написання коду.
+- `src/Liserdi.Presence.Core` — game-agnostic models and services.
+- `src/Liserdi.Presence.App` — Windows WPF application.
+- `tests/Liserdi.Presence.Core.Tests` — unit tests.
+- `scripts/publish-win.ps1` — self-contained Windows x64 publishing.
+- `PROJECT_LOG.md` — single shared project status and handoff log.

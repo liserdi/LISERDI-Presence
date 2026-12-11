@@ -1,32 +1,8 @@
-# Rust build output
-/target/
-/dist/
-
-# IDE / editor
-.idea/
-.vscode/
-*.swp
-*.swo
-
-# Local environment and secrets
-.env
-.env.*
-!.env.example
-*.pfx
-*.p12
-*.key
-
-# Local logs and diagnostics
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
 *.log
-/diagnostics/
-/local-diagnostics/
-
-# Private voice recordings: never commit personal microphone samples
-/private-audio/
-/recordings-private/
-/user-samples/
-
-# Local caches and downloaded model/runtime binaries
-/.cache/
-/models-local/
-/third_party-local/
+TestResults/
+artifacts/
