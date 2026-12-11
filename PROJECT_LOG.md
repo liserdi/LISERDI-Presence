@@ -178,3 +178,15 @@ Project: src/Liserdi.Presence.Aion2.
 - The updater never installs Npcap or touches settings.json. The EXE is unsigned; SHA-256 detects corruption/tampering relative to GitHub release metadata but is not a substitute for publisher code signing.
 - First public release will be created only after `PRESENCE_RELEASES_TOKEN` is configured in GitHub Actions. If the secret is absent, the publishing step is skipped while private CI artifacts remain available.
 - Windows CI validation and a real update/rollback test remain required before calling self-update production-ready.
+
+
+## System tray and Windows startup — 2026-12-11
+
+- Added a Windows notification-area icon with left-click restore and a context menu containing Open and Exit.
+- Minimizing the window or using its close button now hides the window into the tray instead of stopping the capture/runtime and Discord Presence. A one-time balloon notification explains that the app is still running.
+- Full shutdown is explicit through the tray icon's Exit command. Windows session shutdown and the self-update restart path are allowed to close the process normally.
+- Added a Settings checkbox for launching with Windows. The choice is stored with the existing local settings and mirrored to the current user's `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` key; no administrator rights are required.
+- Windows startup launches the app using `--background`, starts the capture/runtime and Discord IPC, and keeps the main window hidden in the tray.
+- Existing settings files remain compatible; the new `StartWithWindows` field defaults to false when absent.
+- System tray support uses the Windows Forms notification icon in the existing Windows Desktop runtime; no third-party tray package was added.
+- CI must confirm the combined WPF/Windows Forms target, and manual Windows testing is still required for minimize, close-to-tray, tray restore/exit, startup registration, and boot-time hidden launch.

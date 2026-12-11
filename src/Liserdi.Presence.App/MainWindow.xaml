@@ -523,6 +523,27 @@
                                 </StackPanel>
                             </StackPanel>
                         </Border>
+                        <Border Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="13"
+                                Padding="18"
+                                Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="ЗАПУСК WINDOWS"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <CheckBox x:Name="StartWithWindowsCheckBox"
+                                          Content="Запускати LISERDI Presence разом із Windows"
+                                          Margin="0,12,0,4" />
+                                <TextBlock Text="Після входу в систему програма запускатиметься непомітно в треї. Закриття вікна також ховає програму — для повного виходу обери «Вийти» в меню іконки біля годинника."
+                                           FontSize="12"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

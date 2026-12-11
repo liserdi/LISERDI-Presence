@@ -17,6 +17,8 @@ public partial class MainWindow : Window
     private readonly DiscordPresenceService _discord = new();
     private readonly DispatcherTimer _discordTimer;
     private readonly CancellationTokenSource _lifetime = new();
+    private readonly System.Windows.Forms.NotifyIcon _trayIcon;
+    private readonly bool _startInTray;
     private PresenceSettings _settings;
     private Aion2RuntimeSnapshot _snapshot = Aion2RuntimeSnapshot.Initial;
     private bool _discordRefreshInProgress;
@@ -25,14 +27,51 @@ public partial class MainWindow : Window
     private string? _downloadedUpdatePath;
     private bool _updateCheckInProgress;
     private bool _isClosing;
+    private bool _allowClose;
+    private bool _trayNoticeShown;
 
-    public MainWindow()
+    public MainWindow(bool startInTray = false)
     {
         InitializeComponent();
+
+        _startInTray = startInTray;
+        _trayIcon = CreateTrayIcon();
+
+        if (_startInTray)
+        {
+            ShowInTaskbar = false;
+            ShowActivated = false;
+            WindowState = WindowState.Minimized;
+        }
 
         _settings = PresenceSettingsStore.LoadSettings();
         ApplicationIdTextBox.Text = _settings.DiscordApplicationId;
         ApplySettingsToControls();
+
+        StateChanged += (_, _) =>
+        {
+            if (WindowState == WindowState.Minimized)
+            {
+                HideToTray(showNotification: false);
+            }
+        };
+
+        Closing += (_, eventArgs) =>
+        {
+            if (_allowClose)
+            {
+                return;
+            }
+
+            eventArgs.Cancel = true;
+            HideToTray(showNotification: true);
+        };
+
+        global::System.Windows.Application.Current.SessionEnding += (_, _) =>
+        {
+            _allowClose = true;
+            _trayIcon.Visible = false;
+        };
 
         _discordTimer = new DispatcherTimer
         {
@@ -45,15 +84,32 @@ public partial class MainWindow : Window
         Loaded += (_, _) =>
         {
             VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}  ·  локальна обробка  ·  Npcap встановлюється окремо";
+            try
+            {
+                WindowsStartupService.SetEnabled(_settings.StartWithWindows);
+            }
+            catch (Exception exception)
+            {
+                ApiStatusText.Text = $"Не вдалося синхронізувати автозапуск: {exception.Message}";
+            }
+
             ApplySnapshot(_runtime.CurrentSnapshot);
             _runtime.Start();
             _discordTimer.Start();
             _ = CheckForUpdatesAsync();
+
+            if (_startInTray)
+            {
+                HideToTray(showNotification: false);
+            }
         };
 
         Closed += async (_, _) =>
         {
             _isClosing = true;
+            _trayIcon.Visible = false;
+            _trayIcon.ContextMenuStrip?.Dispose();
+            _trayIcon.Dispose();
             _discordTimer.Stop();
             _lifetime.Cancel();
             _runtime.SnapshotChanged -= OnRuntimeSnapshotChanged;
@@ -61,6 +117,85 @@ public partial class MainWindow : Window
             await _discord.DisposeAsync();
             _lifetime.Dispose();
         };
+    }
+
+    private System.Windows.Forms.NotifyIcon CreateTrayIcon()
+    {
+        var contextMenu = new System.Windows.Forms.ContextMenuStrip();
+
+        var openItem = contextMenu.Items.Add("Відкрити LISERDI Presence");
+        openItem.Click += (_, _) => RestoreFromTray();
+
+        contextMenu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+
+        var exitItem = contextMenu.Items.Add("Вийти");
+        exitItem.Click += (_, _) => ExitApplication();
+
+        var icon = new System.Windows.Forms.NotifyIcon
+        {
+            Icon = System.Drawing.SystemIcons.Application,
+            Text = "LISERDI Presence",
+            ContextMenuStrip = contextMenu,
+            Visible = true
+        };
+
+        icon.MouseClick += (_, eventArgs) =>
+        {
+            if (eventArgs.Button == System.Windows.Forms.MouseButtons.Left)
+            {
+                RestoreFromTray();
+            }
+        };
+
+        return icon;
+    }
+
+    private void HideToTray(bool showNotification)
+    {
+        if (showNotification && !_trayNoticeShown)
+        {
+            _trayIcon.BalloonTipTitle = "LISERDI Presence";
+            _trayIcon.BalloonTipText = "Програма продовжує працювати у системному треї.";
+            _trayIcon.ShowBalloonTip(2500);
+            _trayNoticeShown = true;
+        }
+
+        ShowInTaskbar = false;
+
+        if (WindowState != WindowState.Normal)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Hide();
+    }
+
+    private void RestoreFromTray()
+    {
+        if (_allowClose || _isClosing)
+        {
+            return;
+        }
+
+        WindowState = WindowState.Normal;
+        ShowInTaskbar = true;
+
+        if (!IsVisible)
+        {
+            Show();
+        }
+
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        Focus();
+    }
+
+    private void ExitApplication()
+    {
+        _allowClose = true;
+        _trayIcon.Visible = false;
+        Close();
     }
 
     private void OnRuntimeSnapshotChanged(Aion2RuntimeSnapshot snapshot)
@@ -252,7 +387,9 @@ public partial class MainWindow : Window
         try
         {
             SelfUpdateInstaller.Launch(_downloadedUpdatePath);
-            Application.Current.Shutdown();
+            _allowClose = true;
+            _trayIcon.Visible = false;
+            global::System.Windows.Application.Current.Shutdown();
         }
         catch (Exception exception)
         {
@@ -306,12 +443,24 @@ public partial class MainWindow : Window
             ShowLocation: ShowLocationCheckBox.IsChecked == true,
             ShowCombatPower: ShowCombatPowerCheckBox.IsChecked == true,
             ShowItemLevel: ShowItemLevelCheckBox.IsChecked == true,
-            ShowFaction: ShowFactionCheckBox.IsChecked == true);
+            ShowFaction: ShowFactionCheckBox.IsChecked == true,
+            StartWithWindows: StartWithWindowsCheckBox.IsChecked == true);
 
         try
         {
             await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
             _settings = updated;
+
+            try
+            {
+                WindowsStartupService.SetEnabled(updated.StartWithWindows);
+            }
+            catch (Exception exception)
+            {
+                ApiStatusText.Text = $"Налаштування збережено, але автозапуск не оновлено: {exception.Message}";
+                return;
+            }
+
             ApiStatusText.Text = "Налаштування збережено локально.";
             await RefreshDiscordAsync();
         }
@@ -333,6 +482,7 @@ public partial class MainWindow : Window
         ShowCombatPowerCheckBox.IsChecked = _settings.ShowCombatPower;
         ShowItemLevelCheckBox.IsChecked = _settings.ShowItemLevel;
         ShowFactionCheckBox.IsChecked = _settings.ShowFaction;
+        StartWithWindowsCheckBox.IsChecked = _settings.StartWithWindows;
     }
 
     private void OpenDeveloperPortal(object sender, RequestNavigateEventArgs e)

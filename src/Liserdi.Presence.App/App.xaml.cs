@@ -1,4 +1,8 @@
 using System.Windows;
+using Application = System.Windows.Application;
+using MessageBox = System.Windows.MessageBox;
+using MessageBoxButton = System.Windows.MessageBoxButton;
+using MessageBoxImage = System.Windows.MessageBoxImage;
 
 namespace Liserdi.Presence.App;
 
@@ -27,7 +31,10 @@ public partial class App : Application
             return;
         }
 
-        var window = new MainWindow();
+        var startInTray = e.Args.Any(argument =>
+            string.Equals(argument, "--background", StringComparison.OrdinalIgnoreCase));
+
+        var window = new MainWindow(startInTray);
         MainWindow = window;
         window.Show();
     }
