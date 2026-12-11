@@ -33,7 +33,8 @@ Project: src/Liserdi.Presence.Aion2.
   - Own character name, class and server ID from the self-character identity record.
   - Region from the validated Global server-ID convention.
   - Map ID from the map-load message. The UI currently labels known dungeon-ID range versus other map ID; it does not guess an English or Ukrainian map name.
-  - Party size from the validated party-roster header. The decoder currently requires the reported size and roster count to agree.
+  - Party size from the validated party-roster header.
+  - Gear Score for the active character only when the party roster contains an exact match on character name, server ID and class. If the match or value is absent, Item Level is left empty.
 - Npcap starts with a broad TCP BPF filter while identifying the game flow, inspects packet payloads transiently in bounded memory, then narrows to the identified endpoint. When the stream is quiet it widens the filter again to find reconnects.
 - No raw pcap recording, no packet uploads, and no game-bound network writes.
 
@@ -51,7 +52,7 @@ Project: src/Liserdi.Presence.Aion2.
 - UI tabs: Overview, Profile & stats, Equipment & skills, Daevanion, Full API JSON and Settings.
 - Manual class selection removed. No session timer in UI.
 - Settings include Application ID and independent optional-field checkboxes.
-- Discord IPC remains local. Activity sends Ukrainian class/details plus selected values currently supported (character name, server, Combat Power, faction, map ID, party size/group activity).
+- Discord IPC remains local. Activity sends Ukrainian class/details plus selected values currently supported (character name, server, Combat Power, Gear Score when matched, faction, map ID, party size/group activity).
 - Discord presence clears when the AION2 process closes or LISERDI Presence exits.
 - Existing official class emblems are used where their asset URLs are verified. Brawler emblem URL remains unverified.
 
@@ -69,7 +70,7 @@ Project: src/Liserdi.Presence.Aion2.
 1. Live Global EU validation of character detection and switching between alts.
 2. Live validation of map/party-size decoding against current game packets.
 3. Verify actual current Discord large-image class emblem rendering in Discord Desktop. Brawler asset remains unverified.
-4. Normalized Item Level/Gear Score extraction is not implemented.
+4. Gear Score extraction is implemented from the active member's party-roster entry but requires live Global EU confirmation; outside a roster update the value is absent.
 5. Gathering/crafting activity parsing is not implemented.
 6. Verified Ukrainian map-name dictionary is not implemented; current output is map/dungeon ID only.
 7. Optional fields whose data is not available remain omitted even when their checkbox is enabled.

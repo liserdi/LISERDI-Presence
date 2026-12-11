@@ -45,6 +45,7 @@ Only the public Application ID and Rich Presence display preferences are stored 
 - Region inferred from the validated Global server-ID format.
 - Current map ID and whether it falls in the known instanced-dungeon ID range.
 - Current party size when a validated party-roster message is received.
+- The active character's Gear Score from the roster only when both character name and server ID match the current identity.
 
 **NCSOFT public character endpoints**
 - Character profile, class, faction, server, level, Combat Power and public stats.
@@ -54,11 +55,11 @@ Only the public Application ID and Rich Presence display preferences are stored 
 
 The public NCSOFT endpoints are reverse-engineered website endpoints, not a guaranteed stable public developer API. The profile is a public snapshot and can be delayed; it is not used to determine which character is active. The active identity comes from the local game session.
 
-**Not yet decoded or published:** a verified Ukrainian location name (only the numeric map ID is currently shown), normalized Item Level/Gear Score, gathering and crafting state. Their checkboxes are reserved in settings; unavailable values are omitted rather than guessed. Brawler's class emblem URL is also not yet verified.
+**Not yet decoded or published:** a verified Ukrainian location name (only the numeric map ID is currently shown), gathering and crafting state. Gear Score is available only when the roster contains an exact name + server + class match for the active character; otherwise it is omitted. Their checkboxes are reserved in settings; unavailable values are omitted rather than guessed. Brawler's class emblem URL is also not yet verified.
 
 ## Discord presence
 
-The default presence includes AION 2, the detected Ukrainian class name and the matching verified class emblem. Each optional field is controlled by an independent checkbox. Currently supported optional values include character name, server, Combat Power, faction, map ID and party size. Descriptive values without a verified Ukrainian label are not sent.
+The default presence includes AION 2, the detected Ukrainian class name and the matching verified class emblem. Each optional field is controlled by an independent checkbox. Currently supported optional values include character name, server, Combat Power, Gear Score (when the active member appears in the roster), faction, map ID and party size. Descriptive values without a verified Ukrainian label are not sent.
 
 Discord communication uses its local IPC interface. No OAuth permissions, Discord tokens, messages, friends, servers or account details are requested. No session duration, timestamp, PID or character level is sent to Discord.
 
