@@ -26,6 +26,7 @@ public sealed class Aion2PublicApiClientTests
         Assert.Equal(55, result.CharacterLevel.GetValueOrDefault());
         Assert.Equal("Daminu", result.ServerName);
         Assert.Equal("Elyos", result.FactionName);
+        Assert.Equal(1450, result.ItemLevel);
         Assert.Equal("1701", result.EquipmentData?.GetProperty("equipmentList")[0].GetProperty("itemId").GetString());
         Assert.Equal(3, handler.Requests.Count);
         Assert.Contains("region=eu", handler.Requests[0].Query);
@@ -85,7 +86,7 @@ public sealed class Aion2PublicApiClientTests
                 "/aion2global/search/v2/character" =>
                     """{"list":[{"characterId":"c2FtcGxl%3D","name":"<strong>LISERDI</strong>","serverId":"1301"}]}""",
                 "/api/character/info" =>
-                    """{"profile":{"characterName":"LISERDI","characterLevel":55,"className":"Gladiator","serverName":"Daminu","raceName":"Elyos","combatPower":12345},"stat":{"statList":[{"name":"Attack","value":400}]},"title":{"list":[]},"ranking":{"list":[]},"daevanion":{"boardList":[{"id":1,"name":"Nezekan"}]}}""",
+                    """{"profile":{"characterName":"LISERDI","characterLevel":55,"className":"Gladiator","serverName":"Daminu","raceName":"Elyos","combatPower":12345},"stat":{"statList":[{"name":"Attack","value":400,"type":"Attack"},{"name":"Item Level","value":1450,"type":"ItemLevel"}]},"title":{"list":[]},"ranking":{"list":[]},"daevanion":{"boardList":[{"id":1,"name":"Nezekan"}]}}""",
                 "/api/character/equipment" =>
                     """{"equipment":{"equipmentList":[{"itemId":"1701","name":"Sample weapon"}]},"petwing":{"wing":{"name":"Sample wings"}},"skill":{"skillList":[{"skillLevel":10}]}}""",
                 "/api/character/daevanion/detail" =>

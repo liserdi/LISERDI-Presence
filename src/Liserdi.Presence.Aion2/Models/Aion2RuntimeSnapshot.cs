@@ -13,6 +13,8 @@ public sealed record Aion2RuntimeSnapshot(
     DateTimeOffset? SessionDataUpdatedAtUtc = null,
     int? ItemLevel = null)
 {
+    public int? EffectiveItemLevel => ApiData?.ItemLevel ?? ItemLevel;
+
     public string? LocationLabelUk => CurrentMapId is not { } mapId
         ? null
         : mapId is >= 600_000 and < 700_000

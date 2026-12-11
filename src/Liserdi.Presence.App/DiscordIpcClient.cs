@@ -137,7 +137,7 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
             stateParts.Add($"Фракція: {faction}");
         }
 
-        if (settings.ShowItemLevel && snapshot.ItemLevel is int itemLevel && itemLevel > 0)
+        if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
         {
             stateParts.Add($"Рівень спорядження: {itemLevel:N0}");
         }

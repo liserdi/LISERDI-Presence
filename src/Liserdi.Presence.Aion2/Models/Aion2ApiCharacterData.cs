@@ -30,6 +30,47 @@ public sealed record Aion2ApiCharacterData(
     public string? FactionName => GetString(Profile, "raceName");
     public long? CombatPower => GetInt64(Profile, "combatPower");
     public int? CharacterLevel => GetInt32(Profile, "characterLevel");
+    public int? ItemLevel => GetStatInt32("ItemLevel");
+
+    private int? GetStatInt32(string type)
+    {
+        var statList = TryGet(Stats, "statList");
+        if (statList is not { ValueKind: JsonValueKind.Array } array)
+        {
+            return null;
+        }
+
+        foreach (var stat in array.EnumerateArray())
+        {
+            if (!stat.TryGetProperty("type", out var typeElement) ||
+                typeElement.ValueKind != JsonValueKind.String ||
+                !string.Equals(typeElement.GetString(), type, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (!stat.TryGetProperty("value", out var valueElement))
+            {
+                return null;
+            }
+
+            if (valueElement.ValueKind == JsonValueKind.Number &&
+                valueElement.TryGetInt32(out var number))
+            {
+                return number;
+            }
+
+            if (valueElement.ValueKind == JsonValueKind.String &&
+                int.TryParse(valueElement.GetString(), out number))
+            {
+                return number;
+            }
+
+            return null;
+        }
+
+        return null;
+    }
 
     public static JsonElement? TryGet(JsonElement? parent, string propertyName)
     {
