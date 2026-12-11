@@ -97,7 +97,6 @@ public sealed class Aion2RuntimeService : IDisposable
             {
                 Identity = null,
                 ApiData = null,
-                DaevanionBoards = [],
                 CurrentMapId = null,
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
@@ -109,50 +108,6 @@ public sealed class Aion2RuntimeService : IDisposable
 
         pending?.Cancel();
         SnapshotChanged?.Invoke(updated);
-    }
-
-    public async Task LoadAllDaevanionBoardsAsync(CancellationToken cancellationToken = default)
-    {
-        Aion2CharacterIdentity? identity;
-        Aion2ApiCharacterData? apiData;
-        lock (_gate)
-        {
-            identity = _current.Identity;
-            apiData = _current.ApiData;
-        }
-
-        if (identity is null || apiData is null)
-        {
-            return;
-        }
-
-        PublishForIdentity(identity, snapshot => snapshot with
-        {
-            ApiMessage = "Завантажую всі дошки Деавайоніону. Це може потребувати кількох запитів…"
-        });
-
-        try
-        {
-            var boards = await _api.GetAllDaevanionBoardsAsync(apiData, cancellationToken)
-                .ConfigureAwait(false);
-            PublishForIdentity(identity, snapshot => snapshot with
-            {
-                DaevanionBoards = boards,
-                ApiMessage = $"Завантажено дошки Деавайоніону: {boards.Count}."
-            });
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Aion2ApiException exception)
-        {
-            PublishForIdentity(identity, snapshot => snapshot with
-            {
-                ApiMessage = $"Не вдалося завантажити дошки Деавайоніону: {exception.Message}"
-            });
-            throw;
-        }
     }
 
     public Task RefreshApiAsync(CancellationToken cancellationToken = default)
@@ -230,7 +185,6 @@ public sealed class Aion2RuntimeService : IDisposable
             {
                 Identity = identity,
                 ApiData = null,
-                DaevanionBoards = [],
                 CurrentMapId = null,
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,

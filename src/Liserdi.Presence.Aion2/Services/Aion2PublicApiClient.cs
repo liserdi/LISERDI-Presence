@@ -11,8 +11,7 @@ namespace Liserdi.Presence.Aion2.Services;
 /// <summary>
 /// Read-only client for the public character endpoints used by the NCSOFT AION 2
 /// character website. These are unofficial/private web endpoints, not a supported
-/// developer API; response JSON is retained so fields can be added without throwing
-/// away data this version does not yet model.
+/// developer API. Only the typed fields required by Rich Presence are retained.
 /// </summary>
 public sealed class Aion2PublicApiClient : IDisposable
 {
@@ -71,82 +70,11 @@ public sealed class Aion2PublicApiClient : IDisposable
         var infoUri = BuildCharacterUri("info", characterId, identity.ServerId, region);
         var info = await GetJsonAsync(infoUri, cancellationToken).ConfigureAwait(false);
 
-        var equipmentUri = BuildCharacterUri("equipment", characterId, identity.ServerId, region);
-        var equipment = await GetJsonAsync(equipmentUri, cancellationToken).ConfigureAwait(false);
+        var data = Aion2ApiCharacterData.FromInfo(DateTimeOffset.UtcNow, info);
 
-        var data = new Aion2ApiCharacterData(
-            characterId,
-            identity.ServerId,
-            region,
-            DateTimeOffset.UtcNow,
-            info,
-            equipment);
-
-        // Only cache a fully validated pair. If one endpoint fails, a later attempt can retry.
+        // Cache only the minimal typed values needed by Rich Presence.
         _characterCache[cacheKey] = new CachedCharacter(data.RetrievedAtUtc, data);
         return data;
-    }
-
-    public Task<JsonElement> GetDaevanionBoardAsync(
-        Aion2ApiCharacterData character,
-        int boardId,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(character);
-        if (boardId <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(boardId));
-        }
-
-        var uri = BuildCharacterUri(
-            "daevanion/detail",
-            character.CharacterId,
-            character.ServerId,
-            character.Region,
-            ("boardId", boardId.ToString()));
-        return GetJsonAsync(uri, cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<Aion2DaevanionBoard>> GetAllDaevanionBoardsAsync(
-        Aion2ApiCharacterData character,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(character);
-
-        var boards = Aion2ApiCharacterData.TryGet(character.Daevanion, "boardList");
-        if (boards is not { ValueKind: JsonValueKind.Array } boardArray)
-        {
-            return [];
-        }
-
-        var results = new List<Aion2DaevanionBoard>();
-        foreach (var board in boardArray.EnumerateArray())
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (!board.TryGetProperty("id", out var idElement) ||
-                !idElement.TryGetInt32(out var boardId) ||
-                boardId <= 0)
-            {
-                continue;
-            }
-
-            var name = board.TryGetProperty("name", out var nameElement) &&
-                       nameElement.ValueKind == JsonValueKind.String
-                ? nameElement.GetString()
-                : null;
-
-            if (string.IsNullOrWhiteSpace(name))
-            {
-                name = $"Дошка {boardId}";
-            }
-
-            var detail = await GetDaevanionBoardAsync(character, boardId, cancellationToken)
-                .ConfigureAwait(false);
-            results.Add(new Aion2DaevanionBoard(boardId, name, detail));
-        }
-
-        return results;
     }
 
     public void InvalidateCharacterCache()

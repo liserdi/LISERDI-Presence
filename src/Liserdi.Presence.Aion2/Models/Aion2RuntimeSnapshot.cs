@@ -7,7 +7,6 @@ public sealed record Aion2RuntimeSnapshot(
     Aion2CharacterIdentity? Identity,
     Aion2ApiCharacterData? ApiData,
     string ApiMessage,
-    IReadOnlyList<Aion2DaevanionBoard> DaevanionBoards,
     int? CurrentMapId = null,
     int? PartySize = null,
     DateTimeOffset? SessionDataUpdatedAtUtc = null,
@@ -28,6 +27,5 @@ public sealed record Aion2RuntimeSnapshot(
             0),
         null,
         null,
-        "Очікую на визначення персонажа.",
-        []);
+        "Очікую на визначення персонажа.");
 }

@@ -43,7 +43,7 @@ Project: src/Liserdi.Presence.Aion2.
 
 ### NCSOFT public API
 
-- Read-only public website endpoints: character search, character info, equipment and Daevanion board detail.
+- Read-only public website endpoints: exact character search and character info only. Separate equipment and Daevanion detail requests are not used.
 - Exact character-name + server ID matching after Npcap establishes the active identity.
 - In-memory cache, per-host request pacing, bounded response sizes, retry only on 429/503, and cancellation when the character changes.
 - Public API enrichment stays internal. Typed accessors expose only values needed by the Presence overview and selected Discord fields, such as server, faction and Combat Power.
@@ -143,3 +143,11 @@ Project: src/Liserdi.Presence.Aion2.
 - Removed the unused Gathering and Crafting options from the UI and settings model. They were placeholders for detecting active resource gathering/crafting activities, not professions or skill levels; no such activity parser exists yet.
 - Old local settings may still contain ShowGathering/ShowCrafting JSON keys; the settings loader ignores unknown keys and the next save writes only supported options.
 - The remaining UI navigation contains only Presence and Settings.
+
+
+## Minimal NCSOFT enrichment — 2026-12-11
+
+- Removed the separate equipment endpoint request; it was not required for Discord Rich Presence.
+- Removed the Daevanion detail endpoint and its runtime/UI loading path.
+- NCSOFT info JSON is used transiently to extract only server name, faction, Combat Power and Item Level. Raw JSON, equipment, skills, titles, rankings and Daevanion data are not retained by the runtime model.
+- API client tests now verify the two required requests (exact character search + info) and the selected typed fields; equipment and Daevanion requests are no longer expected.
