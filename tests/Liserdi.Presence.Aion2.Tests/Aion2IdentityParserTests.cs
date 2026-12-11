@@ -89,7 +89,7 @@ public sealed class Aion2IdentityParserTests
     private static byte[] IdentityFrame(byte[] body)
     {
         var frame = new byte[body.Length + 3];
-        frame[0] = checked((byte)(body.Length + 5));
+        frame[0] = checked((byte)(body.Length + 6));
         frame[1] = 0x33;
         frame[2] = 0x36;
         body.CopyTo(frame, 3);
