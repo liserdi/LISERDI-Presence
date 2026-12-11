@@ -37,6 +37,10 @@ public sealed class NpcapCaptureService : IDisposable
     private Timer? _healthTimer;
     private bool _started;
     private bool _disposed;
+    private long _packetsSeen;
+    private long _tcpPacketsSeen;
+    private long _tcpPayloadBytes;
+    private long _packetParseErrors;
 
     public NpcapCaptureService()
     {
@@ -186,6 +190,7 @@ public sealed class NpcapCaptureService : IDisposable
     {
         try
         {
+            Interlocked.Increment(ref _packetsSeen);
             var raw = capture.GetPacket();
             var packet = Packet.ParsePacket(raw.LinkLayerType, raw.Data);
             var ip = packet.Extract<IPPacket>();
@@ -194,6 +199,10 @@ public sealed class NpcapCaptureService : IDisposable
             {
                 return;
             }
+
+            Interlocked.Increment(ref _tcpPacketsSeen);
+            var payload = tcp.PayloadData ?? [];
+            Interlocked.Add(ref _tcpPayloadBytes, payload.Length);
 
             var key = new Aion2FlowKey(
                 ip.SourceAddress,
@@ -206,13 +215,13 @@ public sealed class NpcapCaptureService : IDisposable
                 tcp.SequenceNumber,
                 tcp.Synchronize,
                 tcp.Finished || tcp.Reset,
-                tcp.PayloadData ?? [],
+                payload,
                 DateTimeOffset.UtcNow);
         }
-        catch (Exception exception) when (
-            exception is ArgumentException or IndexOutOfRangeException or NotImplementedException)
+        catch (Exception)
         {
-            // Malformed or unsupported frames are ignored; a capture callback must remain alive.
+            // Keep capture callbacks alive and expose the count in diagnostics.
+            Interlocked.Increment(ref _packetParseErrors);
         }
     }
 
@@ -250,32 +259,49 @@ public sealed class NpcapCaptureService : IDisposable
     {
         var lastData = _tracker.LastGameDataAtUtc;
         var activeFlow = _tracker.ActiveFlow;
-        if (activeFlow is null || lastData is null ||
-            DateTimeOffset.UtcNow - lastData.Value <= FlowQuietPeriod)
+        if (activeFlow is not null && lastData is not null &&
+            DateTimeOffset.UtcNow - lastData.Value > FlowQuietPeriod)
         {
-            return;
-        }
-
-        lock (_gate)
-        {
-            foreach (var device in _devices)
+            lock (_gate)
             {
-                try
+                foreach (var device in _devices)
                 {
-                    device.Filter = "tcp";
-                }
-                catch (PcapException)
-                {
-                    // Keep the prior filter and retry the next time the interface changes.
+                    try
+                    {
+                        device.Filter = "tcp";
+                    }
+                    catch (PcapException)
+                    {
+                        // Keep the prior filter and retry the next time the interface changes.
+                    }
                 }
             }
+
+            _tracker.ResetActiveFlow();
+            activeFlow = null;
         }
 
-        _tracker.ResetActiveFlow();
-        SetStatus(new NpcapCaptureStatus(
-            NpcapCaptureState.Listening,
-            "Ігровий потік призупинився. Повторно шукаю з'єднання AION 2…",
-            _devices.Count));
+        PublishDiagnostics(activeFlow);
+    }
+
+    private void PublishDiagnostics(Aion2FlowKey? activeFlow)
+    {
+        int opened;
+        lock (_gate)
+        {
+            opened = _devices.Count;
+        }
+
+        var packets = Interlocked.Read(ref _packetsSeen);
+        var tcpPackets = Interlocked.Read(ref _tcpPacketsSeen);
+        var payloadBytes = Interlocked.Read(ref _tcpPayloadBytes);
+        var parseErrors = Interlocked.Read(ref _packetParseErrors);
+        var state = activeFlow is null ? NpcapCaptureState.Listening : NpcapCaptureState.Capturing;
+        var message = activeFlow is null
+            ? $"Npcap слухає мережу. Інтерфейсів: {opened}; пакетів: {packets}; TCP: {tcpPackets}; даних TCP: {payloadBytes:N0} байт; помилок розбору: {parseErrors}."
+            : $"Знайдено TCP-потік AION 2. Інтерфейсів: {opened}; пакетів: {packets}; TCP: {tcpPackets}; даних TCP: {payloadBytes:N0} байт; помилок розбору: {parseErrors}. Перевіряю персонажа…";
+
+        SetStatus(new NpcapCaptureStatus(state, message, opened, activeFlow));
     }
 
     private void SetStatus(NpcapCaptureStatus status)
