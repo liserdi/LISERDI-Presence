@@ -52,7 +52,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
+          tag_name: ${{ github.run_number }}
           name: LISERDI Presence build #${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           prerelease: true
@@ -62,8 +62,8 @@ jobs:
             artifacts/publish/LISERDI-Presence.exe
             artifacts/publish/SHA256SUMS.txt
           body: |
-            Automated Windows x64 build from `main`.
+            Automated Windows x64 build from main.
 
-            This is the early 0.1.0 prototype. It currently detects the AION 2 process and shows a local session timer. Discord Rich Presence and detailed in-game activity are not implemented yet.
+            Version 0.2.0 adds basic AION 2 Discord Rich Presence using the local Discord desktop IPC connection. Add your Discord Application ID in the app settings. No Discord token or OAuth credentials are required by this client.
 
             The executable is self-contained and does not require a separately installed .NET runtime. It is not code-signed.
