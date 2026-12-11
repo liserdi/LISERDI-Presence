@@ -103,6 +103,7 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
     public async Task SetAion2PresenceAsync(
         Aion2RuntimeSnapshot snapshot,
         PresenceSettings settings,
+        DateTimeOffset sessionStartedAtUtc,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -119,7 +120,7 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
 
         if (settings.ShowCharacterName && !string.IsNullOrWhiteSpace(identity.CharacterName))
         {
-            stateParts.Add($"Персонаж: {identity.CharacterName}");
+            stateParts.Add(identity.CharacterName);
         }
 
         if (settings.ShowServer && !string.IsNullOrWhiteSpace(apiData?.ServerName))
@@ -147,21 +148,15 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
             stateParts.Add(location);
         }
 
-        if (settings.ShowPartySize && snapshot.PartySize is int partySize)
-        {
-            stateParts.Add($"Учасників групи: {partySize}");
-        }
-
-        if (settings.ShowGroupActivity && snapshot.PartySize is > 1)
-        {
-            stateParts.Add("Групова гра");
-        }
-
         var activity = new Dictionary<string, object?>
         {
             ["type"] = 0,
             ["details"] = "Грає в AION 2",
-            ["state"] = LimitDiscordText(string.Join(" · ", stateParts))
+            ["state"] = LimitDiscordText(string.Join(" · ", stateParts)),
+            ["timestamps"] = new
+            {
+                start = sessionStartedAtUtc.ToUnixTimeSeconds()
+            }
         };
 
         if (selectedClass is { AssetUrl.Length: > 0 })

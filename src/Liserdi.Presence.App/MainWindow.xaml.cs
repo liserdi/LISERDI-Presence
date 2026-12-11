@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private PresenceSettings _settings;
     private Aion2RuntimeSnapshot _snapshot = Aion2RuntimeSnapshot.Initial;
     private bool _discordRefreshInProgress;
+    private DateTimeOffset? _gameNotRunningSinceUtc;
     private bool _isClosing;
 
     public MainWindow()
@@ -118,10 +119,19 @@ public partial class MainWindow : Window
             var processSnapshot = _gameDetector.GetSnapshot(
                 GameDefinition.Aion2,
                 DateTimeOffset.UtcNow);
-            if (!processSnapshot.IsRunning && _snapshot.Identity is not null)
+            if (processSnapshot.IsRunning)
             {
-                _runtime.ClearActiveCharacter("AION 2 закрито. Очікую наступний запуск.");
-                _snapshot = _runtime.CurrentSnapshot;
+                _gameNotRunningSinceUtc = null;
+            }
+            else if (_snapshot.Identity is not null)
+            {
+                _gameNotRunningSinceUtc ??= DateTimeOffset.UtcNow;
+                if (DateTimeOffset.UtcNow - _gameNotRunningSinceUtc.Value >= TimeSpan.FromSeconds(15))
+                {
+                    _runtime.ClearActiveCharacter("AION 2 закрито. Очікую наступний запуск.");
+                    _snapshot = _runtime.CurrentSnapshot;
+                    _gameNotRunningSinceUtc = null;
+                }
             }
 
             await _discord.RefreshAsync(
@@ -191,9 +201,7 @@ public partial class MainWindow : Window
             ShowLocation: ShowLocationCheckBox.IsChecked == true,
             ShowCombatPower: ShowCombatPowerCheckBox.IsChecked == true,
             ShowItemLevel: ShowItemLevelCheckBox.IsChecked == true,
-            ShowFaction: ShowFactionCheckBox.IsChecked == true,
-            ShowPartySize: ShowPartySizeCheckBox.IsChecked == true,
-            ShowGroupActivity: ShowGroupActivityCheckBox.IsChecked == true);
+            ShowFaction: ShowFactionCheckBox.IsChecked == true);
 
         try
         {
@@ -220,8 +228,6 @@ public partial class MainWindow : Window
         ShowCombatPowerCheckBox.IsChecked = _settings.ShowCombatPower;
         ShowItemLevelCheckBox.IsChecked = _settings.ShowItemLevel;
         ShowFactionCheckBox.IsChecked = _settings.ShowFaction;
-        ShowPartySizeCheckBox.IsChecked = _settings.ShowPartySize;
-        ShowGroupActivityCheckBox.IsChecked = _settings.ShowGroupActivity;
     }
 
     private void OpenDeveloperPortal(object sender, RequestNavigateEventArgs e)

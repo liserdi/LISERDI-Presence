@@ -16,8 +16,8 @@
 
 - Automatically detect the character currently active in AION 2, including switching between mains/alts.
 - Show AION 2 and the actual class in Ukrainian, with a verified official class emblem as the primary Rich Presence image.
-- No manual class selector; no session timer/timestamp, PID, process state or level in Discord.
-- Optional independent Discord fields: character name, server/region, location/dungeon, Combat Power, Item Level, faction, party size and group activity.
+- No manual class selector; show one stable elapsed session timer in Discord, without exposing PID, process state or character level.
+- Optional independent Discord fields: character name, server/region, location/dungeon, Combat Power, Item Level and faction.
 - Defaults remain minimal. Missing or unverified values are omitted, never guessed or English-passed-through.
 - Only the character overview and Discord settings are exposed in the app. Public API enrichment remains internal and is used only for Discord-supported values.
 - Settings remain local and persistent.
@@ -55,7 +55,7 @@ Project: src/Liserdi.Presence.Aion2.
 - UI sections: Presence overview and Settings. No profile, equipment, Daevanion or raw API browser.
 - Manual class selection removed. No session timer in UI.
 - Settings include Application ID and independent optional-field checkboxes.
-- Discord IPC remains local. Activity sends Ukrainian class/details plus selected values currently supported (character name, server, Combat Power, Item Level, faction, map ID, party size/group activity).
+- Discord IPC remains local. Activity sends Ukrainian class/details plus selected values currently supported (character name, server, Combat Power, Item Level, faction and map ID).
 - Discord presence clears when the AION2 process closes or LISERDI Presence exits.
 - Existing official class emblems are used where their asset URLs are verified. Brawler emblem URL remains unverified.
 
@@ -151,3 +151,14 @@ Project: src/Liserdi.Presence.Aion2.
 - Removed the Daevanion detail endpoint and its runtime/UI loading path.
 - NCSOFT info JSON is used transiently to extract only server name, faction, Combat Power and Item Level. Raw JSON, equipment, skills, titles, rankings and Daevanion data are not retained by the runtime model.
 - API client tests now verify the two required requests (exact character search + info) and the selected typed fields; equipment and Daevanion requests are no longer expected.
+
+
+## Rich Presence timer and activity cleanup — 2026-12-11
+
+- Removed the forced 30-second Rich Presence resend. An unchanged activity is now sent only once and is resent only when displayed data changes or Discord IPC reconnects.
+- Added a fixed Discord activity start timestamp anchored to the first detection of the active character. Metadata updates and reconnects reuse that timestamp, so they do not restart the elapsed timer.
+- Added a 15-second grace period before clearing the active character when the game process is temporarily not found. A single missed process poll no longer ends the Discord session; a real process exit is cleared after the grace period.
+- Removed the confusing "Персонаж:" prefix; the character name appears directly after the class.
+- Removed "Учасників групи" and "Групова гра" from Discord Rich Presence and their settings toggles. The current protocol data can confirm party size but cannot reliably describe what activity the player is doing, so the app no longer presents that as an activity label.
+- Existing local settings may still contain ShowPartySize/ShowGroupActivity fields; the settings deserializer ignores unknown fields and preserves the supported settings.
+- CI validation is pending. The session timer behavior and process-loss grace period still require live testing during a longer dungeon run and Alt+Tab transitions.

@@ -466,8 +466,6 @@
                                                   Content="Рівень спорядження"
                                                   ToolTip="Основне джерело — статистика NCSOFT ItemLevel. Резервне — Gear Score із групового списку, якщо він збігається з активним персонажем." />
                                         <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" />
-                                        <CheckBox x:Name="ShowPartySizeCheckBox" Content="Розмір групи" />
-                                        <CheckBox x:Name="ShowGroupActivityCheckBox" Content="Групова активність" />
                                     </UniformGrid>
                                     <Button Content="Зберегти налаштування"
                                             Click="SaveSettings_Click"

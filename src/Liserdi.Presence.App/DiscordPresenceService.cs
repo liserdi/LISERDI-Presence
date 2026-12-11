@@ -9,7 +9,8 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
     private DiscordIpcClient? _client;
     private string? _applicationId;
     private string? _publishedStateKey;
-    private DateTimeOffset _lastPublishedAt = DateTimeOffset.MinValue;
+    private string? _sessionIdentityKey;
+    private DateTimeOffset? _sessionStartedAtUtc;
     private DateTimeOffset _retryAfter = DateTimeOffset.MinValue;
 
     public string Status { get; private set; } = "Потрібен Application ID.";
@@ -23,6 +24,8 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         var identity = snapshot.Identity;
         if (identity is null)
         {
+            _sessionIdentityKey = null;
+            _sessionStartedAtUtc = null;
             await ClearAndDisconnectAsync(cancellationToken).ConfigureAwait(false);
             Status = snapshot.CaptureStatus.State == Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Error
                 ? snapshot.CaptureStatus.Message
@@ -76,10 +79,16 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             }
         }
 
+        var identityKey = $"{identity.CharacterName}|{identity.ServerId}|{identity.ClassId}";
+        if (!string.Equals(_sessionIdentityKey, identityKey, StringComparison.Ordinal))
+        {
+            _sessionIdentityKey = identityKey;
+            _sessionStartedAtUtc = identity.DetectedAtUtc;
+        }
+
+        var sessionStartedAtUtc = _sessionStartedAtUtc ?? identity.DetectedAtUtc;
         var stateKey = BuildStateKey(snapshot, settings);
-        var now = DateTimeOffset.UtcNow;
-        if (string.Equals(_publishedStateKey, stateKey, StringComparison.Ordinal) &&
-            now - _lastPublishedAt < TimeSpan.FromSeconds(30))
+        if (string.Equals(_publishedStateKey, stateKey, StringComparison.Ordinal))
         {
             Status = $"Discord підключено · {identity.ClassNameUk}";
             return;
@@ -87,11 +96,14 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
         try
         {
-            await _client!.SetAion2PresenceAsync(snapshot, settings, cancellationToken)
+            await _client!.SetAion2PresenceAsync(
+                    snapshot,
+                    settings,
+                    sessionStartedAtUtc,
+                    cancellationToken)
                 .ConfigureAwait(false);
 
             _publishedStateKey = stateKey;
-            _lastPublishedAt = now;
             Status = $"Discord підключено · {identity.ClassNameUk}";
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -124,9 +136,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             settings.ShowCombatPower ? apiData?.CombatPower?.ToString() : string.Empty,
             settings.ShowItemLevel ? snapshot.EffectiveItemLevel?.ToString() : string.Empty,
             settings.ShowFaction ? apiData?.FactionName : string.Empty,
-            settings.ShowLocation ? snapshot.CurrentMapId?.ToString() : string.Empty,
-            settings.ShowPartySize ? snapshot.PartySize?.ToString() : string.Empty,
-            settings.ShowGroupActivity ? snapshot.PartySize?.ToString() : string.Empty);
+            settings.ShowLocation ? snapshot.CurrentMapId?.ToString() : string.Empty);
     }
 
     private async Task ClearAndDisconnectAsync(CancellationToken cancellationToken)
@@ -149,7 +159,6 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         await DisconnectAsync().ConfigureAwait(false);
         _applicationId = null;
         _publishedStateKey = null;
-        _lastPublishedAt = DateTimeOffset.MinValue;
         _retryAfter = DateTimeOffset.MinValue;
     }
 
@@ -162,7 +171,6 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         }
 
         _publishedStateKey = null;
-        _lastPublishedAt = DateTimeOffset.MinValue;
     }
 
     public async ValueTask DisposeAsync()
