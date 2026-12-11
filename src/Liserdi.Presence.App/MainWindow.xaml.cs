@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Navigation;
 using System.Windows.Threading;
@@ -20,6 +21,9 @@ public partial class MainWindow : Window
     private Aion2RuntimeSnapshot _snapshot = Aion2RuntimeSnapshot.Initial;
     private bool _discordRefreshInProgress;
     private DateTimeOffset? _gameNotRunningSinceUtc;
+    private AppUpdateRelease? _availableUpdate;
+    private string? _downloadedUpdatePath;
+    private bool _updateCheckInProgress;
     private bool _isClosing;
 
     public MainWindow()
@@ -40,9 +44,11 @@ public partial class MainWindow : Window
 
         Loaded += (_, _) =>
         {
+            VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}  ·  локальна обробка  ·  Npcap встановлюється окремо";
             ApplySnapshot(_runtime.CurrentSnapshot);
             _runtime.Start();
             _discordTimer.Start();
+            _ = CheckForUpdatesAsync();
         };
 
         Closed += async (_, _) =>
@@ -152,6 +158,105 @@ public partial class MainWindow : Window
         finally
         {
             _discordRefreshInProgress = false;
+        }
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        if (_updateCheckInProgress || _isClosing)
+        {
+            return;
+        }
+
+        _updateCheckInProgress = true;
+        CheckUpdatesButton.IsEnabled = false;
+        CheckUpdatesButton.Content = "Перевіряю…";
+        UpdateStatusText.Text = $"Встановлена версія: {AppUpdateService.CurrentVersionLabel}. Перевіряю оновлення…";
+        UpdateProgressBar.Visibility = Visibility.Collapsed;
+
+        try
+        {
+            var release = await AppUpdateService.CheckForUpdateAsync(_lifetime.Token);
+            if (release is null)
+            {
+                _availableUpdate = null;
+                _downloadedUpdatePath = null;
+                RestartUpdateButton.Visibility = Visibility.Collapsed;
+                RestartUpdateButton.IsEnabled = false;
+                UpdateStatusText.Text = $"У вас остання версія ({AppUpdateService.CurrentVersionLabel}).";
+                return;
+            }
+
+            _availableUpdate = release;
+            UpdateStatusText.Text = $"Знайдено версію {release.Version}. Завантажую оновлення у фоні…";
+            UpdateProgressBar.Maximum = release.AssetSize;
+            UpdateProgressBar.Value = 0;
+            UpdateProgressBar.Visibility = Visibility.Visible;
+
+            var progress = new Progress<long>(receivedBytes =>
+            {
+                if (!_isClosing)
+                {
+                    UpdateProgressBar.Value = Math.Min(receivedBytes, UpdateProgressBar.Maximum);
+                }
+            });
+
+            _downloadedUpdatePath = await AppUpdateService.DownloadUpdateAsync(
+                release,
+                progress,
+                _lifetime.Token);
+
+            UpdateProgressBar.Value = UpdateProgressBar.Maximum;
+            UpdateStatusText.Text = $"Версію {release.Version} завантажено та перевірено. Можна перезапустити програму.";
+            RestartUpdateButton.Visibility = Visibility.Visible;
+            RestartUpdateButton.IsEnabled = true;
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // Application is closing.
+        }
+        catch (Exception exception)
+        {
+            RestartUpdateButton.Visibility = Visibility.Collapsed;
+            RestartUpdateButton.IsEnabled = false;
+            UpdateStatusText.Text = _availableUpdate is null
+                ? $"Не вдалося перевірити оновлення: {exception.Message}"
+                : $"Не вдалося завантажити оновлення. Натисни «Перевірити оновлення», щоб повторити. Деталі: {exception.Message}";
+        }
+        finally
+        {
+            _updateCheckInProgress = false;
+            if (!_isClosing)
+            {
+                CheckUpdatesButton.IsEnabled = true;
+                CheckUpdatesButton.Content = "Перевірити оновлення";
+            }
+        }
+    }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        await CheckForUpdatesAsync();
+    }
+
+    private void RestartAndUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_downloadedUpdatePath) ||
+            !File.Exists(_downloadedUpdatePath))
+        {
+            UpdateStatusText.Text = "Файл оновлення не знайдено. Перевір оновлення ще раз.";
+            RestartUpdateButton.IsEnabled = false;
+            return;
+        }
+
+        try
+        {
+            SelfUpdateInstaller.Launch(_downloadedUpdatePath);
+            Application.Current.Shutdown();
+        }
+        catch (Exception exception)
+        {
+            UpdateStatusText.Text = $"Не вдалося запустити встановлення: {exception.Message}";
         }
     }
 

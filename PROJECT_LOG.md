@@ -4,7 +4,7 @@
 
 - Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
 - `main` is the single active integration branch; use the live branch ref and workflow history as the source of truth.
-- Product version: **0.4.0 development build**.
+- Product version is generated at publish time as **0.4.<GitHub Actions run number>**; the source project retains 0.4.0 as its local development default.
 - Latest fully verified CI before the current UI refresh: Windows build run **#52**, successful.
 - Latest verified prerelease before the current UI refresh: [build-52](https://github.com/liserdi/LISERDI-Voice/releases/tag/build-52).
 - Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Voice/releases/download/build-52/LISERDI-Presence.exe).
@@ -94,7 +94,9 @@ Project: src/Liserdi.Presence.Aion2.
 ## Engineering and delivery rules
 
 - Keep AION 2 protocol/capture isolated in its adapter; keep Core game-agnostic.
-- Keep the app local-first: no telemetry, accounts or gameplay uploads.
+- Keep the app local-first: no telemetry, accounts or gameplay uploads. The update checker makes a normal HTTPS request to the public GitHub Releases API and downloads only the published executable; it sends no game or identity data.
+- Source repository stays private: liserdi/LISERDI-Voice.
+- Public binary distribution repository: liserdi/LISERDI-Presence-Releases. It is limited to release notes, the self-contained executable and SHA-256 checksum assets; never copy source files into it.
 - Never read Discord tokens, browser storage, OAuth credentials or passwords.
 - Keep official game assets only; no generated replacement artwork.
 - Use this file as the single shared project log; do not create another changelog.
@@ -162,3 +164,17 @@ Project: src/Liserdi.Presence.Aion2.
 - Removed "Учасників групи" and "Групова гра" from Discord Rich Presence and their settings toggles. The current protocol data can confirm party size but cannot reliably describe what activity the player is doing, so the app no longer presents that as an activity label.
 - Existing local settings may still contain ShowPartySize/ShowGroupActivity fields; the settings deserializer ignores unknown fields and preserves the supported settings.
 - CI validation is pending. The session timer behavior and process-loss grace period still require live testing during a longer dungeon run and Alt+Tab transitions.
+
+
+## Public release channel and self-update — 2026-12-11
+
+- Created and verified the public binary-only repository: https://github.com/liserdi/LISERDI-Presence-Releases. The source repository remains private.
+- The public repository README documents the binary-only purpose and release file contract.
+- The private source workflow publishes versioned releases to the public repository as `v0.4.<run number>`, with `LISERDI-Presence.exe` and `SHA256SUMS.txt`.
+- Cross-repository publishing uses a fine-grained personal access token stored only as the private source repository Actions secret `PRESENCE_RELEASES_TOKEN`. Never put this token in source code or the executable. Required scope: Contents: read/write on only the public release repository.
+- Publish script sets the executable assembly version to 0.4.<run number>, allowing reliable version comparisons.
+- App checks the latest public release on startup and offers a manual check in Settings. If a newer release is found, it automatically downloads it to the local AppData update folder, verifies the GitHub asset SHA-256 digest and file size, and enables the restart button.
+- Installation is user-approved. A copy of the downloaded executable runs as a hidden updater helper, waits for the main process to exit, backs up the prior executable, replaces it, restarts the app and rolls back if the new process immediately exits.
+- The updater never installs Npcap or touches settings.json. The EXE is unsigned; SHA-256 detects corruption/tampering relative to GitHub release metadata but is not a substitute for publisher code signing.
+- First public release will be created only after `PRESENCE_RELEASES_TOKEN` is configured in GitHub Actions. If the secret is absent, the publishing step is skipped while private CI artifacts remain available.
+- Windows CI validation and a real update/rollback test remain required before calling self-update production-ready.

@@ -480,12 +480,56 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+                        <Border Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="13"
+                                Padding="18"
+                                Margin="0,16,0,0">
+                            <StackPanel>
+                                <TextBlock Text="ОНОВЛЕННЯ ЗАСТОСУНКУ"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="Автоматична перевірка нових версій"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Margin="0,7,0,0" />
+                                <TextBlock x:Name="UpdateStatusText"
+                                           Text="Перевіряю наявність оновлень…"
+                                           FontSize="12"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,5,0,12" />
+                                <ProgressBar x:Name="UpdateProgressBar"
+                                             Height="7"
+                                             Minimum="0"
+                                             Maximum="100"
+                                             Visibility="Collapsed"
+                                             Margin="0,0,0,12" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="CheckUpdatesButton"
+                                            Content="Перевірити оновлення"
+                                            Click="CheckUpdates_Click"
+                                            Padding="16,9" />
+                                    <Button x:Name="RestartUpdateButton"
+                                            Content="Перезапустити та оновити"
+                                            Click="RestartAndUpdate_Click"
+                                            Style="{StaticResource PrimaryButtonStyle}"
+                                            Padding="16,9"
+                                            Margin="10,0,0,0"
+                                            Visibility="Collapsed"
+                                            IsEnabled="False" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
         </TabControl>
 
-        <TextBlock Grid.Row="3"
+        <TextBlock x:Name="VersionText"
+                   Grid.Row="3"
                    Text="v0.4.0  ·  локальна обробка  ·  Npcap встановлюється окремо"
                    FontSize="11"
                    Foreground="{StaticResource MutedBrush}"

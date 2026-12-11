@@ -4,6 +4,11 @@ Set-StrictMode -Version Latest
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $project = Join-Path $repoRoot 'src/Liserdi.Presence.App/Liserdi.Presence.App.csproj'
 $publishDir = Join-Path $repoRoot 'artifacts/publish'
+$buildNumber = 0
+if ($env:GITHUB_RUN_NUMBER -match '^\d+$') {
+    $buildNumber = [int]$env:GITHUB_RUN_NUMBER
+}
+$applicationVersion = "0.4.$buildNumber"
 
 if (Test-Path $publishDir) {
     Remove-Item $publishDir -Recurse -Force
@@ -21,6 +26,7 @@ try {
         -p:EnableCompressionInSingleFile=true `
         -p:DebugType=None `
         -p:DebugSymbols=false `
+        "-p:Version=$applicationVersion" `
         --output $publishDir
 
     if ($LASTEXITCODE -ne 0) {
@@ -37,6 +43,7 @@ try {
         Set-Content -Path (Join-Path $publishDir 'SHA256SUMS.txt') -Encoding utf8
 
     Rename-Item -Path $builtExe -NewName 'LISERDI-Presence.exe'
+    Write-Host "Version: $applicationVersion"
     Write-Host "Published: $(Join-Path $publishDir 'LISERDI-Presence.exe')"
     Write-Host "SHA256: $($checksum.Hash.ToLowerInvariant())"
 }
