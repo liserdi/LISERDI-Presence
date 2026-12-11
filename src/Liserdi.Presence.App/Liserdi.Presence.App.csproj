@@ -14,5 +14,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Liserdi.Presence.Core\Liserdi.Presence.Core.csproj" />
+    <ProjectReference Include="..\Liserdi.Presence.Aion2\Liserdi.Presence.Aion2.csproj" />
   </ItemGroup>
 </Project>

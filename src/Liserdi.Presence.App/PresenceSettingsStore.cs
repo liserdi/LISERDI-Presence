@@ -5,7 +5,20 @@ namespace Liserdi.Presence.App;
 
 internal sealed record PresenceSettings(
     string DiscordApplicationId,
-    string? Aion2ClassId = null);
+    string? Aion2ClassId = null,
+    bool ShowCharacterName = false,
+    bool ShowServer = false,
+    bool ShowLocation = false,
+    bool ShowCombatPower = false,
+    bool ShowItemLevel = false,
+    bool ShowFaction = false,
+    bool ShowPartySize = false,
+    bool ShowGathering = false,
+    bool ShowCrafting = false,
+    bool ShowGroupActivity = false)
+{
+    public static PresenceSettings Empty { get; } = new(string.Empty);
+}
 
 internal static class PresenceSettingsStore
 {
@@ -22,37 +35,36 @@ internal static class PresenceSettingsStore
         {
             if (!File.Exists(SettingsPath))
             {
-                return new PresenceSettings(string.Empty);
+                return PresenceSettings.Empty;
             }
 
             var json = File.ReadAllText(SettingsPath);
             return JsonSerializer.Deserialize<PresenceSettings>(json)
-                ?? new PresenceSettings(string.Empty);
+                ?? PresenceSettings.Empty;
         }
         catch (IOException)
         {
-            return new PresenceSettings(string.Empty);
+            return PresenceSettings.Empty;
         }
         catch (JsonException)
         {
-            return new PresenceSettings(string.Empty);
+            return PresenceSettings.Empty;
         }
         catch (UnauthorizedAccessException)
         {
-            return new PresenceSettings(string.Empty);
+            return PresenceSettings.Empty;
         }
     }
 
     public static async Task SaveSettingsAsync(
-        string applicationId,
-        string? aion2ClassId,
+        PresenceSettings settings,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(settings);
         Directory.CreateDirectory(SettingsDirectory);
 
         var temporaryPath = SettingsPath + ".tmp";
-        var json = JsonSerializer.Serialize(
-            new PresenceSettings(applicationId, aion2ClassId));
+        var json = JsonSerializer.Serialize(settings);
 
         await File.WriteAllTextAsync(temporaryPath, json, cancellationToken)
             .ConfigureAwait(false);
