@@ -2,13 +2,15 @@
 
 ## Current baseline
 
-- Repository: liserdi/LISERDI-Voice, private, primary branch main.
-- Product version: 0.4.0 development build.
-- Latest documented main commit at 2026-12-11 20:21 Kyiv time: 43cfac445772ba0be36b16dc2c6a044a7894d44b.
-- Latest fully verified release: Windows build run #42 (commit 9495c2c), success for every step (restore, build, tests, self-contained x64 publish, artifact upload and release publication). Release: https://github.com/liserdi/LISERDI-Voice/releases/tag/build-42. Run #43 failed due to duplicated test members; the duplicate block was removed in commit f92431a. CI #45 is validating that correction; do not distribute a build from #43.
-- Release: https://github.com/liserdi/LISERDI-Voice/releases/tag/build-34
+- Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
+- Current main HEAD: `dd4c1a246528041acec8577e4b3ff83b0d4e2184` (`Record successful build 42 release and test fix status`).
+- Product version: **0.4.0 development build**.
+- Latest fully verified CI: Windows build run **#47**, success for restore, build, all tests, self-contained x64 publish, artifact upload and release publication.
+- Latest verified prerelease: [build-47](https://github.com/liserdi/LISERDI-Voice/releases/tag/build-47).
+- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Voice/releases/download/build-47/LISERDI-Presence.exe).
+- SHA-256: `2bb574cc77257e55404244e26be3a5df8b26ca2c596bd1e2f5bf4d66b88e3fde`.
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
-- CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC and actual Discord image rendering remain manual validation items.
+- CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC, real Gear Score roster matching, and actual Discord class-image rendering remain manual validation items.
 
 ## Product requirements
 
@@ -99,17 +101,11 @@ Project: src/Liserdi.Presence.Aion2.
 - Mark tasks complete only after CI or a manual check supports the claim.
 - Release artifact: LISERDI-Presence.exe, self-contained Windows x64.
 
+## Latest progress — 2026-12-11
 
-## Latest work in progress — 2026-12-11
-
-- Added active-character Gear Score propagation from the AION 2 party roster into the runtime snapshot, dashboard and optional Discord Item Level field.
-- Gear Score is accepted only when roster character name, server ID and class match the locally detected active character. Other party members' values must never be exposed as the user's Item Level.
-- Added synthetic decoder tests for exact active-character match and rejection of a different name/server. The latest test commit is 9256e483ca64b63771b9557537e15c4fd35727cc.
-- CI run #42 passed build and tests; publish was still running at the time of this log update. CI run #43 failed at Build before tests. Do not distribute an artifact from #43. Diagnose the build failure before proceeding.
-- The latest verified downloadable release is build-42. A newer release must complete every publish/release step before replacing it.
-
-### CI failure diagnosis and correction
-
-- Run #43 failed because the active-character Gear Score test block had been inserted twice in `Aion2IdentityParserTests.cs`, causing seven CS0111 duplicate-member compile errors. The application projects themselves compiled successfully.
-- Removed the second duplicate block in commit f92431abcf7e21750ab52b5223da41175bb357cb. A new CI run is expected; verify its build, tests and publish before calling this fixed or distributing a new EXE.
-- Run #42 completed successfully, including self-contained publish, artifact upload and release publication. Its verified EXE is available as build-42.
+- Passive Npcap adapter, AION 2 session decoder, NCSOFT public API client, full JSON dashboard and Discord Rich Presence integration are present in 0.4.0.
+- Current decoded session fields: active character name/class/server, map ID, party size, and Gear Score when a party-roster row matches the active character's exact name, server ID and class.
+- Gear Score is not inferred from another party member. It is omitted if the roster row is unavailable, incomplete, or does not match the locally detected active character.
+- Synthetic tests cover the active-character match and rejection of another character's name/server.
+- CI run #47 passed all steps and published build-47. Live Global EU validation remains outstanding.
+- Known unsupported fields remain disabled or omitted: gathering activity, crafting activity, and localized Ukrainian map names. Item Level is exposed as Gear Score only when the validated party-roster match is present.

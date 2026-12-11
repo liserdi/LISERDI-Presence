@@ -45,7 +45,7 @@ Only the public Application ID and Rich Presence display preferences are stored 
 - Region inferred from the validated Global server-ID format.
 - Current map ID and whether it falls in the known instanced-dungeon ID range.
 - Current party size when a validated party-roster message is received.
-- The active character's Gear Score from the roster only when both character name and server ID match the current identity.
+- The active character's Gear Score from the roster only when character name, server ID and class all match the current identity.
 
 **NCSOFT public character endpoints**
 - Character profile, class, faction, server, level, Combat Power and public stats.
