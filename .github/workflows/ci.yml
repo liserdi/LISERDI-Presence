@@ -52,7 +52,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
+          tag_name: ${{ github.run_number }}
           name: LISERDI Presence build #${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           prerelease: true
@@ -64,6 +64,6 @@ jobs:
           body: |
             Automated Windows x64 build from main.
 
-            Version 0.2.0 adds basic AION 2 Discord Rich Presence using the local Discord desktop IPC connection. Add your Discord Application ID in the app settings. No Discord token or OAuth credentials are required by this client.
+            Version 0.3.0 adds selection of an AION 2 class and uses its existing official NCSOFT class emblem as the small Rich Presence image. No generated or custom artwork is included. Add your Discord Application ID and choose your class in the app settings.
 
             The executable is self-contained and does not require a separately installed .NET runtime. It is not code-signed.
