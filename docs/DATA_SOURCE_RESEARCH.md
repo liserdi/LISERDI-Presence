@@ -51,4 +51,4 @@ Not approved:
 
 ## Current conclusion
 
-At this point, process-name detection is the only source implemented in LISERDI Presence. It detects that AION2 is running, not which character is active. The public profile API cannot fill that gap. The next safe experiment is limited to checking the ordinary game window title on a live Global EU session. If that does not expose a reliable identity, automatic character detection remains blocked pending an officially supported or otherwise explicitly acceptable source.
+At this point, process-name detection is the only source implemented in LISERDI Presence. It detects that AION2 is running, not which character is active. The public profile API cannot fill that gap. The app now reads the ordinary Windows main-window title through the standard process API and displays it locally for diagnosis only; it is not sent to Discord. Verify this on a live Global EU session. If the title does not expose a reliable character identity, automatic character detection remains blocked pending an officially supported or otherwise explicitly acceptable source.

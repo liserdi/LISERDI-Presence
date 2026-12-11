@@ -3,7 +3,7 @@
 ## Current baseline
 
 - Repository: liserdi/LISERDI-Voice (existing private repository repurposed for this app).
-- Current baseline: v0.3.0; GitHub Actions Windows build run #10 for commit 67386b4 completed successfully (restore, build, tests, self-contained publish, artifact and prerelease steps all succeeded).
+- Current baseline: v0.3.0; GitHub Actions Windows build run #10 for commit 67386b4 completed successfully (restore, build, tests, self-contained publish, artifact and prerelease steps all succeeded). A safe window-title diagnostic was then added in commit aa224bd; its CI run is pending verification.
 - Platform: Windows 10/11 x64, .NET 10, WPF.
 - Existing verified implementation: AION 2 process detection, local session timer, Discord Rich Presence over local IPC, local Application ID and manually selected class, official AION 2 class emblems as Discord small images.
 - Manual verification still required: confirm the class emblem actually renders in Discord Desktop on the user's PC.
@@ -45,7 +45,7 @@ See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review.
 - The public NCSOFT character search/profile endpoints expose public character information but do not identify which character is currently logged into the local game session. The endpoints are observed/reverse-engineered, not a guaranteed stable developer API.
 - A third-party Rich Presence project reports Global EU automatic character detection but requires Npcap/network capture. This is not an approved implementation path for LISERDI Presence.
 - NCSOFT's reviewed Code of Conduct broadly prohibits third-party tools that interfere with the service or provide unfair advantage. It does not explicitly authorize passive packet capture. Do not infer permission.
-- Next safe experiment: check only ordinary Windows process metadata/main window title on a live Global EU client. If it does not provide reliable active identity, do not fabricate detection or silently fall back to manual selection.
+- Next safe experiment: the app now reads and displays only the ordinary Windows main-window title locally; this title is not sent to Discord. Check it on a live Global EU client. If it does not provide reliable active identity, do not fabricate detection or silently fall back to manual selection.
 
 ## Data-source and safety gate
 
@@ -69,7 +69,7 @@ See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review.
 ## Not implemented / not yet verified
 
 1. Automatic active-character identification from a compliant, reliable source.
-2. Ordinary window-title identity feasibility check on the user's Global EU client.
+2. Verify the newly added local window-title diagnostic on the user's Global EU client.
 3. Automatic class name and class emblem updates when switching characters.
 4. Ukrainian localization dictionary and validation preventing English fallback values in Discord.
 5. User-configurable checkboxes for optional Rich Presence fields.
