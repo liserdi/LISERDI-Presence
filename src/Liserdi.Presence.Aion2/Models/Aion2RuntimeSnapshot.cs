@@ -7,8 +7,17 @@ public sealed record Aion2RuntimeSnapshot(
     Aion2CharacterIdentity? Identity,
     Aion2ApiCharacterData? ApiData,
     string ApiMessage,
-    IReadOnlyList<Aion2DaevanionBoard> DaevanionBoards)
+    IReadOnlyList<Aion2DaevanionBoard> DaevanionBoards,
+    int? CurrentMapId = null,
+    int? PartySize = null,
+    DateTimeOffset? SessionDataUpdatedAtUtc = null)
 {
+    public string? LocationLabelUk => CurrentMapId is not { } mapId
+        ? null
+        : mapId is >= 600_000 and < 700_000
+            ? $"Підземелля · ID {mapId}"
+            : $"Локація · ID {mapId}";
+
     public static Aion2RuntimeSnapshot Initial { get; } = new(
         new NpcapCaptureStatus(
             NpcapCaptureState.Stopped,

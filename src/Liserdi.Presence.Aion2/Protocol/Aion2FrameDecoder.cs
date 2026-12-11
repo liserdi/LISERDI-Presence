@@ -27,6 +27,7 @@ public sealed class Aion2FrameDecoder
     private bool _synchronized;
 
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
+    public event Action<Aion2SessionDataUpdate>? SessionDataDetected;
 
     public long FramesDecoded { get; private set; }
     public long InvalidFrames { get; private set; }
@@ -147,7 +148,19 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
-        // The self-info structure is also carried inside some aggregate server messages.
+        if (opcode == 0x2136 && TryParseMapLoad(body, out var mapId))
+        {
+            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(mapId, null, receivedAtUtc));
+            return;
+        }
+
+        if (opcode == 0x0297 && TryParsePartySize(body, out var partySize))
+        {
+            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(null, partySize, receivedAtUtc));
+            return;
+        }
+
+        // The self-info structure can also appear inside aggregate server messages.
         FindEmbeddedIdentity(body, receivedAtUtc);
     }
 
@@ -216,6 +229,61 @@ public sealed class Aion2FrameDecoder
             offset += frameSize;
             FramesDecoded++;
         }
+    }
+
+    private static bool TryParseMapLoad(ReadOnlySpan<byte> body, out int mapId)
+    {
+        mapId = 0;
+        if (body.Length < 8)
+        {
+            return false;
+        }
+
+        // First u32 is the map-load counter; the second is the map identifier.
+        var candidate = BinaryPrimitives.ReadUInt32LittleEndian(body[4..8]);
+        if (candidate is 0 or > 9_999_999)
+        {
+            return false;
+        }
+
+        mapId = (int)candidate;
+        return true;
+    }
+
+    private static bool TryParsePartySize(ReadOnlySpan<byte> body, out int partySize)
+    {
+        partySize = 0;
+        if (body.Length < 25)
+        {
+            return false;
+        }
+
+        // Party roster begins with a fixed key and a length-prefixed party name.
+        var offset = 4;
+        var partyNameLength = body[offset++];
+        if (partyNameLength > 64 || offset + partyNameLength + 18 > body.Length)
+        {
+            return false;
+        }
+
+        offset += partyNameLength;
+        var reportedSize = body[offset];
+        if (reportedSize is < 1 or > 12)
+        {
+            return false;
+        }
+
+        // Skip the party size and fixed dungeon/leader metadata to reach the roster count.
+        offset += 1 + 4 + 2 + 8 + 3;
+        if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var memberCount) ||
+            memberCount is < 1 or > 12 ||
+            memberCount != reportedSize)
+        {
+            return false;
+        }
+
+        partySize = (int)reportedSize;
+        return true;
     }
 
     private void FindEmbeddedIdentity(ReadOnlySpan<byte> body, DateTimeOffset receivedAtUtc)
