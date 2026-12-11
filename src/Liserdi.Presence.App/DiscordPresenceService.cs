@@ -76,7 +76,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             }
         }
 
-        var stateKey = BuildStateKey(identity, snapshot.ApiData, settings);
+        var stateKey = BuildStateKey(snapshot, settings);
         var now = DateTimeOffset.UtcNow;
         if (string.Equals(_publishedStateKey, stateKey, StringComparison.Ordinal) &&
             now - _lastPublishedAt < TimeSpan.FromSeconds(30))
@@ -87,7 +87,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
         try
         {
-            await _client!.SetAion2PresenceAsync(identity, snapshot.ApiData, settings, cancellationToken)
+            await _client!.SetAion2PresenceAsync(snapshot, settings, cancellationToken)
                 .ConfigureAwait(false);
 
             _publishedStateKey = stateKey;
@@ -108,10 +108,12 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
     }
 
     private static string BuildStateKey(
-        Aion2CharacterIdentity identity,
-        Aion2ApiCharacterData? apiData,
+        Aion2RuntimeSnapshot snapshot,
         PresenceSettings settings)
     {
+        var identity = snapshot.Identity!;
+        var apiData = snapshot.ApiData;
+
         return string.Join(
             "|",
             identity.CharacterName,
@@ -120,7 +122,10 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             settings.ShowCharacterName ? identity.CharacterName : string.Empty,
             settings.ShowServer ? apiData?.ServerName : string.Empty,
             settings.ShowCombatPower ? apiData?.CombatPower?.ToString() : string.Empty,
-            settings.ShowFaction ? apiData?.FactionName : string.Empty);
+            settings.ShowFaction ? apiData?.FactionName : string.Empty,
+            settings.ShowLocation ? snapshot.CurrentMapId?.ToString() : string.Empty,
+            settings.ShowPartySize ? snapshot.PartySize?.ToString() : string.Empty,
+            settings.ShowGroupActivity ? snapshot.PartySize?.ToString() : string.Empty);
     }
 
     private async Task ClearAndDisconnectAsync(CancellationToken cancellationToken)

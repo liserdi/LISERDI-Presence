@@ -84,6 +84,11 @@
                                     <TextBlock x:Name="CharacterLevelText" Text="Рівень: —"
                                                Foreground="{StaticResource MutedBrush}"
                                                Margin="0,5,0,0" />
+                                    <TextBlock x:Name="LocationText" Text="Локація: —"
+                                               Margin="0,8,0,0" />
+                                    <TextBlock x:Name="PartySizeText" Text="Учасників групи: —"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               Margin="0,5,0,0" />
                                 </StackPanel>
                             </Border>
                             <Border Grid.Column="2" Background="#141820"

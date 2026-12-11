@@ -99,6 +99,12 @@ public partial class MainWindow : Window
         CharacterLevelText.Text = apiData?.CharacterLevel is int level
             ? $"Рівень персонажа: {level}"
             : "Рівень персонажа: —";
+        LocationText.Text = snapshot.LocationLabelUk is { } location
+            ? location
+            : "Локація: —";
+        PartySizeText.Text = snapshot.PartySize is int partySize
+            ? $"Учасників групи: {partySize}"
+            : "Учасників групи: —";
 
         ProfileJsonText.Text = FormatJson(apiData?.CharacterInfo);
         StatsJsonText.Text = FormatJson(apiData?.Stats);

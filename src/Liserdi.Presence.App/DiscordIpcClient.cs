@@ -101,14 +101,16 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
     }
 
     public async Task SetAion2PresenceAsync(
-        Aion2CharacterIdentity identity,
-        Aion2ApiCharacterData? apiData,
+        Aion2RuntimeSnapshot snapshot,
         PresenceSettings settings,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(identity);
+        ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentNullException.ThrowIfNull(settings);
 
+        var identity = snapshot.Identity
+            ?? throw new InvalidOperationException("Немає підтвердженого персонажа AION 2.");
+        var apiData = snapshot.ApiData;
         var selectedClass = Aion2ClassCatalog.Find(identity.ClassId);
         var stateParts = new List<string>
         {
@@ -133,6 +135,21 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
         if (settings.ShowFaction && LocalizeFaction(apiData?.FactionName) is { } faction)
         {
             stateParts.Add($"Фракція: {faction}");
+        }
+
+        if (settings.ShowLocation && snapshot.LocationLabelUk is { } location)
+        {
+            stateParts.Add(location);
+        }
+
+        if (settings.ShowPartySize && snapshot.PartySize is int partySize)
+        {
+            stateParts.Add($"Учасників групи: {partySize}");
+        }
+
+        if (settings.ShowGroupActivity && snapshot.PartySize is > 1)
+        {
+            stateParts.Add("Групова гра");
         }
 
         var activity = new Dictionary<string, object?>
