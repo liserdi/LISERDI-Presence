@@ -1,0 +1,337 @@
+using System.IO;
+using PacketDotNet;
+using SharpPcap;
+using SharpPcap.LibPcap;
+
+namespace Liserdi.Presence.Aion2.Capture;
+
+public enum NpcapCaptureState
+{
+    Stopped,
+    Starting,
+    Listening,
+    Capturing,
+    Error
+}
+
+public sealed record NpcapCaptureStatus(
+    NpcapCaptureState State,
+    string Message,
+    int OpenInterfaces,
+    Aion2FlowKey? ActiveFlow = null);
+
+/// <summary>
+/// Passive Npcap reader. It never sends or injects packets and never writes raw
+/// captures to disk. Before a game flow is identified it examines TCP payloads
+/// transiently in bounded memory; once identified it narrows the BPF filter to
+/// the endpoint carrying the AION 2 stream.
+/// </summary>
+public sealed class NpcapCaptureService : IDisposable
+{
+    private const int KernelBufferBytes = 4 * 1024 * 1024;
+    private static readonly TimeSpan FlowQuietPeriod = TimeSpan.FromSeconds(5);
+
+    private readonly object _gate = new();
+    private readonly List<LibPcapLiveDevice> _devices = [];
+    private readonly TcpFlowTracker _tracker = new();
+    private Timer? _healthTimer;
+    private bool _started;
+    private bool _disposed;
+
+    public NpcapCaptureService()
+    {
+        _tracker.GameFlowDetected += OnGameFlowDetected;
+        _tracker.IdentityDetected += identity => IdentityDetected?.Invoke(identity);
+    }
+
+    public event Action<NpcapCaptureStatus>? StatusChanged;
+    public event Action<Models.Aion2CharacterIdentity>? IdentityDetected;
+
+    public NpcapCaptureStatus Status { get; private set; } =
+        new(NpcapCaptureState.Stopped, "Захоплення не запущено.", 0);
+
+    public static bool IsNpcapInstalled()
+    {
+        var systemDirectory = Environment.SystemDirectory;
+        return File.Exists(Path.Combine(systemDirectory, "Npcap", "wpcap.dll")) ||
+               File.Exists(Path.Combine(systemDirectory, "wpcap.dll"));
+    }
+
+    public void Start()
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_started)
+            {
+                return;
+            }
+
+            _started = true;
+            SetStatus(new NpcapCaptureStatus(
+                NpcapCaptureState.Starting,
+                "Перевіряю Npcap та мережеві інтерфейси…",
+                0));
+        }
+
+        if (!IsNpcapInstalled())
+        {
+            SetStatus(new NpcapCaptureStatus(
+                NpcapCaptureState.Error,
+                "Npcap не знайдено. Встанови Npcap окремо та перезапусти програму.",
+                0));
+            return;
+        }
+
+        List<LibPcapLiveDevice> available;
+        try
+        {
+            available = CaptureDeviceList.Instance
+                .OfType<LibPcapLiveDevice>()
+                .ToList();
+        }
+        catch (Exception exception) when (
+            exception is DllNotFoundException or TypeInitializationException or PcapException)
+        {
+            SetStatus(new NpcapCaptureStatus(
+                NpcapCaptureState.Error,
+                $"Не вдалося завантажити бібліотеку Npcap: {exception.Message}",
+                0));
+            return;
+        }
+
+        if (available.Count == 0)
+        {
+            SetStatus(new NpcapCaptureStatus(
+                NpcapCaptureState.Error,
+                "Npcap встановлено, але мережеві інтерфейси для захоплення не знайдено.",
+                0));
+            return;
+        }
+
+        var errors = new List<string>();
+        foreach (var device in available)
+        {
+            try
+            {
+                device.OnPacketArrival += OnPacketArrival;
+                device.Open(new DeviceConfiguration
+                {
+                    Mode = DeviceModes.None,
+                    ReadTimeout = 100,
+                    BufferSize = KernelBufferBytes
+                });
+                device.Filter = "tcp";
+                device.StartCapture();
+
+                lock (_gate)
+                {
+                    _devices.Add(device);
+                }
+            }
+            catch (Exception exception) when (
+                exception is PcapException or InvalidOperationException or UnauthorizedAccessException)
+            {
+                errors.Add($"{device.Description ?? device.Name}: {exception.Message}");
+                device.OnPacketArrival -= OnPacketArrival;
+                try
+                {
+                    device.Close();
+                }
+                catch (PcapException)
+                {
+                    // The interface may never have opened.
+                }
+            }
+        }
+
+        int opened;
+        lock (_gate)
+        {
+            opened = _devices.Count;
+            if (opened > 0)
+            {
+                _healthTimer = new Timer(
+                    _ => CheckFlowHealth(),
+                    null,
+                    TimeSpan.FromSeconds(2),
+                    TimeSpan.FromSeconds(2));
+            }
+        }
+
+        if (opened == 0)
+        {
+            var detail = errors.Count == 0
+                ? "Перевір, чи працює служба Npcap."
+                : string.Join(" | ", errors.Take(2));
+            SetStatus(new NpcapCaptureStatus(
+                NpcapCaptureState.Error,
+                $"Не вдалося відкрити жоден інтерфейс Npcap. {detail}",
+                0));
+            return;
+        }
+
+        SetStatus(new NpcapCaptureStatus(
+            NpcapCaptureState.Listening,
+            "Npcap активний. Очікую мережевий потік AION 2…",
+            opened));
+    }
+
+    private void OnPacketArrival(object sender, PacketCapture capture)
+    {
+        try
+        {
+            var raw = capture.GetPacket();
+            var packet = Packet.ParsePacket(raw.LinkLayerType, raw.Data);
+            var ip = packet.Extract<IPPacket>();
+            var tcp = packet.Extract<TcpPacket>();
+            if (ip is null || tcp is null)
+            {
+                return;
+            }
+
+            var key = new Aion2FlowKey(
+                ip.SourceAddress,
+                tcp.SourcePort,
+                ip.DestinationAddress,
+                tcp.DestinationPort);
+
+            _tracker.AcceptSegment(
+                key,
+                tcp.SequenceNumber,
+                tcp.Synchronize,
+                tcp.Finished || tcp.Reset,
+                tcp.PayloadData ?? [],
+                DateTimeOffset.UtcNow);
+        }
+        catch (Exception exception) when (
+            exception is ArgumentException or IndexOutOfRangeException or NotImplementedException)
+        {
+            // Malformed or unsupported frames are ignored; a capture callback must remain alive.
+        }
+    }
+
+    private void OnGameFlowDetected(Aion2FlowKey flow)
+    {
+        var filter = $"tcp and host {flow.SourceAddress} and port {flow.SourcePort}";
+        var filtered = 0;
+
+        lock (_gate)
+        {
+            foreach (var device in _devices)
+            {
+                try
+                {
+                    device.Filter = filter;
+                    filtered++;
+                }
+                catch (PcapException)
+                {
+                    // If one interface rejects the filter, keep its existing filter and continue.
+                }
+            }
+        }
+
+        SetStatus(new NpcapCaptureStatus(
+            NpcapCaptureState.Capturing,
+            filtered > 0
+                ? "Знайдено потік AION 2. Аналізую дані персонажа…"
+                : "Потік AION 2 знайдено, але не вдалося звузити фільтр інтерфейсів.",
+            _devices.Count,
+            flow));
+    }
+
+    private void CheckFlowHealth()
+    {
+        var lastData = _tracker.LastGameDataAtUtc;
+        var activeFlow = _tracker.ActiveFlow;
+        if (activeFlow is null || lastData is null ||
+            DateTimeOffset.UtcNow - lastData.Value <= FlowQuietPeriod)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            foreach (var device in _devices)
+            {
+                try
+                {
+                    device.Filter = "tcp";
+                }
+                catch (PcapException)
+                {
+                    // Keep the prior filter and retry the next time the interface changes.
+                }
+            }
+        }
+
+        _tracker.ResetActiveFlow();
+        SetStatus(new NpcapCaptureStatus(
+            NpcapCaptureState.Listening,
+            "Ігровий потік призупинився. Повторно шукаю з'єднання AION 2…",
+            _devices.Count));
+    }
+
+    private void SetStatus(NpcapCaptureStatus status)
+    {
+        Status = status;
+        StatusChanged?.Invoke(status);
+    }
+
+    public void Stop()
+    {
+        List<LibPcapLiveDevice> devices;
+        lock (_gate)
+        {
+            _healthTimer?.Dispose();
+            _healthTimer = null;
+            devices = _devices.ToList();
+            _devices.Clear();
+            _started = false;
+        }
+
+        foreach (var device in devices)
+        {
+            try
+            {
+                device.StopCapture();
+            }
+            catch (PcapException)
+            {
+                // Capture may already have stopped.
+            }
+
+            device.OnPacketArrival -= OnPacketArrival;
+            try
+            {
+                device.Close();
+            }
+            catch (PcapException)
+            {
+                // Dispose continues even if a device has already closed.
+            }
+        }
+
+        _tracker.ResetActiveFlow();
+        SetStatus(new NpcapCaptureStatus(
+            NpcapCaptureState.Stopped,
+            "Захоплення Npcap зупинено.",
+            0));
+    }
+
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+        }
+
+        Stop();
+    }
+}
