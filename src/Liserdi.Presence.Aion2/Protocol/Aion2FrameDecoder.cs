@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 using K4os.Compression.LZ4;
 using Liserdi.Presence.Aion2.Models;
 
@@ -22,9 +23,12 @@ public sealed class Aion2FrameDecoder
         [0x06, 0x00, 0x36]
     ];
 
+    private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+
     private byte[] _buffer = new byte[64 * 1024];
     private int _length;
     private bool _synchronized;
+    private Aion2CharacterIdentity? _currentIdentity;
 
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
     public event Action<Aion2SessionDataUpdate>? SessionDataDetected;
@@ -144,19 +148,21 @@ public sealed class Aion2FrameDecoder
             Aion2IdentityParser.TryParseSelfInfo(body, receivedAtUtc, out var directIdentity) &&
             directIdentity is not null)
         {
+            _currentIdentity = directIdentity;
             IdentityDetected?.Invoke(directIdentity);
             return;
         }
 
         if (opcode == 0x2136 && TryParseMapLoad(body, out var mapId))
         {
-            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(mapId, null, receivedAtUtc));
+            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(mapId, null, null, receivedAtUtc));
             return;
         }
 
-        if (opcode == 0x0297 && TryParsePartySize(body, out var partySize))
+        if (opcode == 0x0297 &&
+            TryParsePartyUpdate(body, receivedAtUtc, out var partyUpdate))
         {
-            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(null, partySize, receivedAtUtc));
+            SessionDataDetected?.Invoke(partyUpdate);
             return;
         }
 
@@ -251,15 +257,18 @@ public sealed class Aion2FrameDecoder
         return true;
     }
 
-    private static bool TryParsePartySize(ReadOnlySpan<byte> body, out int partySize)
+    private bool TryParsePartyUpdate(
+        ReadOnlySpan<byte> body,
+        DateTimeOffset observedAtUtc,
+        out Aion2SessionDataUpdate update)
     {
-        partySize = 0;
+        update = null!;
+
         if (body.Length < 25)
         {
             return false;
         }
 
-        // Party roster begins with a fixed key and a length-prefixed party name.
         var offset = 4;
         var partyNameLength = body[offset++];
         if (partyNameLength > 64 || offset + partyNameLength + 18 > body.Length)
@@ -274,17 +283,191 @@ public sealed class Aion2FrameDecoder
             return false;
         }
 
-        // Skip the party size and fixed dungeon/leader metadata to reach the roster count.
         offset += 1 + 4 + 2 + 8 + 3;
         if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var memberCount) ||
-            memberCount is < 1 or > 12 ||
-            memberCount != reportedSize)
+            memberCount is < 1 or > 12)
         {
             return false;
         }
 
-        partySize = (int)reportedSize;
+        var itemLevel = TryReadOwnGearScore(body, offset, memberCount);
+        update = new Aion2SessionDataUpdate(null, reportedSize, itemLevel, observedAtUtc);
         return true;
+    }
+
+    private int? TryReadOwnGearScore(
+        ReadOnlySpan<byte> body,
+        int firstMemberOffset,
+        uint memberCount)
+    {
+        if (_currentIdentity is null ||
+            !ushort.TryParse(_currentIdentity.ServerId, out var activeServerId))
+        {
+            return null;
+        }
+
+        var memberOffset = firstMemberOffset;
+        byte expectedSlot = 0;
+
+        for (var index = 0; index < memberCount; index++)
+        {
+            if (!TryReadMemberHeader(
+                    body,
+                    memberOffset,
+                    expectedSlot,
+                    out var mask,
+                    out var memberServerId,
+                    out var memberName,
+                    out var dataOffset))
+            {
+                break;
+            }
+
+            if (dataOffset + 12 > body.Length)
+            {
+                break;
+            }
+
+            var classCode = BinaryPrimitives.ReadUInt32LittleEndian(body[dataOffset..]);
+            var level = BinaryPrimitives.ReadUInt32LittleEndian(body[(dataOffset + 4)..]);
+            var gearScore = BinaryPrimitives.ReadUInt32LittleEndian(body[(dataOffset + 8)..]);
+            var afterGearScore = dataOffset + 12;
+
+            if ((mask & 0x01) != 0 && gearScore < 100 && afterGearScore + 4 <= body.Length)
+            {
+                var alternateGearScore = BinaryPrimitives.ReadUInt32LittleEndian(body[afterGearScore..]);
+                if (alternateGearScore is >= 100 and <= 50_000)
+                {
+                    gearScore = alternateGearScore;
+                    afterGearScore += 4;
+                }
+            }
+
+            var repeatedServerOffset = FindRepeatedServerMarker(
+                body,
+                afterGearScore,
+                memberServerId);
+            if (repeatedServerOffset < 0)
+            {
+                break;
+            }
+
+            var isActiveCharacter =
+                memberServerId == activeServerId &&
+                string.Equals(memberName, _currentIdentity.CharacterName, StringComparison.Ordinal) &&
+                Aion2IdentityParser.ClassFromWire(classCode) == _currentIdentity.Class &&
+                level is >= 1 and <= 200;
+
+            if (isActiveCharacter && gearScore is >= 1 and <= 50_000)
+            {
+                return (int)gearScore;
+            }
+
+            if (index + 1 >= memberCount)
+            {
+                break;
+            }
+
+            memberOffset = FindNextMemberStart(
+                body,
+                repeatedServerOffset + 13,
+                (byte)(expectedSlot + 1));
+            if (memberOffset < 0)
+            {
+                break;
+            }
+
+            expectedSlot++;
+        }
+
+        return null;
+    }
+
+    private static bool TryReadMemberHeader(
+        ReadOnlySpan<byte> body,
+        int offset,
+        byte expectedSlot,
+        out byte mask,
+        out ushort serverId,
+        out string name,
+        out int dataOffset)
+    {
+        mask = 0;
+        serverId = 0;
+        name = string.Empty;
+        dataOffset = 0;
+
+        if (offset < 0 || offset + 11 > body.Length || body[offset + 1] != expectedSlot)
+        {
+            return false;
+        }
+
+        mask = body[offset];
+        serverId = BinaryPrimitives.ReadUInt16LittleEndian(body[(offset + 8)..]);
+        var nameLength = body[offset + 10];
+        if (serverId is < 1000 or > 9999 ||
+            nameLength is < 1 or > 40 ||
+            offset + 11 + nameLength + 12 > body.Length)
+        {
+            return false;
+        }
+
+        try
+        {
+            name = StrictUtf8.GetString(body.Slice(offset + 11, nameLength)).Trim();
+        }
+        catch (DecoderFallbackException)
+        {
+            return false;
+        }
+
+        if (name.Length is 0 or > 40 || name.Any(char.IsControl))
+        {
+            return false;
+        }
+
+        dataOffset = offset + 11 + nameLength;
+        return true;
+    }
+
+    private static int FindRepeatedServerMarker(
+        ReadOnlySpan<byte> body,
+        int startOffset,
+        ushort serverId)
+    {
+        var end = Math.Min(body.Length - 13, startOffset + 10);
+        for (var offset = startOffset; offset <= end; offset++)
+        {
+            if (BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]) != serverId)
+            {
+                continue;
+            }
+
+            var combatPower = BinaryPrimitives.ReadUInt64LittleEndian(body[(offset + 5)..]);
+            if (combatPower <= 10_000_000)
+            {
+                return offset;
+            }
+        }
+
+        return -1;
+    }
+
+    private static int FindNextMemberStart(
+        ReadOnlySpan<byte> body,
+        int startOffset,
+        byte expectedSlot)
+    {
+        var end = Math.Min(body.Length - 23, startOffset + 32);
+        for (var offset = startOffset; offset <= end; offset++)
+        {
+            if (TryReadMemberHeader(body, offset, expectedSlot, out _, out _, out _, out _))
+            {
+                return offset;
+            }
+        }
+
+        return -1;
     }
 
     private void FindEmbeddedIdentity(ReadOnlySpan<byte> body, DateTimeOffset receivedAtUtc)
@@ -299,6 +482,7 @@ public sealed class Aion2FrameDecoder
             if (Aion2IdentityParser.TryParseSelfInfo(body[(index + 2)..], receivedAtUtc, out var identity) &&
                 identity is not null)
             {
+                _currentIdentity = identity;
                 IdentityDetected?.Invoke(identity);
                 return;
             }
@@ -315,13 +499,13 @@ public sealed class Aion2FrameDecoder
             if (opcode == 0x2136 && TryParseMapLoad(embeddedBody, out var mapId))
             {
                 SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
-                    mapId, null, receivedAtUtc));
+                    mapId, null, null, receivedAtUtc));
                 index += 9;
             }
-            else if (opcode == 0x0297 && TryParsePartySize(embeddedBody, out var partySize))
+            else if (opcode == 0x0297 &&
+                     TryParsePartyUpdate(embeddedBody, receivedAtUtc, out var partyUpdate))
             {
-                SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
-                    null, partySize, receivedAtUtc));
+                SessionDataDetected?.Invoke(partyUpdate);
                 index += 25;
             }
         }
