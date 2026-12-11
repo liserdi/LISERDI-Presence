@@ -3,7 +3,7 @@
 ## Current baseline
 
 - Repository: liserdi/LISERDI-Voice (existing private repository repurposed for this app).
-- Current baseline: v0.3.0 development build. Latest `main` commit `244aeec` includes the safe Windows main-window-title diagnostic. GitHub Actions Windows build run #13 completed successfully for this commit (restore, build, tests, self-contained Windows x64 publish, artifact upload, and prerelease publication all succeeded). Release: `build-13`.
+- Current baseline: v0.3.0 development build. The safe Windows main-window-title diagnostic is implemented in application commit `aa224bd` and included in release target `244aeec`. GitHub Actions Windows build run #13 completed successfully for that target (restore, build, tests, self-contained Windows x64 publish, artifact upload, and prerelease publication all succeeded). Release: `build-13`.
 - Platform: Windows 10/11 x64, .NET 10, WPF.
 - Existing verified implementation: AION 2 process detection, local session timer, Discord Rich Presence over local IPC, local Application ID and manually selected class, official AION 2 class emblems as Discord small images.
 - Manual verification still required: confirm the class emblem actually renders in Discord Desktop on the user's PC.
@@ -40,12 +40,13 @@ Settings must be local, persistent, and default to a minimal presence. A field i
 
 ## Data-source research (2026-12-11)
 
-See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review.
+See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review. Additional review found no documented public online/active-session field and no approved local game-log identity source.
 
-- The public NCSOFT character search/profile endpoints expose public character information but do not identify which character is currently logged into the local game session. The endpoints are observed/reverse-engineered, not a guaranteed stable developer API.
+- The public NCSOFT character search/profile endpoints expose public character information but do not identify which character is currently logged into the local game session. The community API schema documents profile fields such as name, level, class, race, server, Combat Power, title and profile image, but no verified online/active-session field. The endpoints are observed/reverse-engineered, not a guaranteed stable developer API.
+- A local `breadcrumb.log` path is documented by an independent AION 2 status guide for connection-flow diagnostics (for example, teleport/login-server transitions), not as a source of character identity. Reading game files/logs is outside the approved project scope, so it is not an implementation candidate.
 - A third-party Rich Presence project reports Global EU automatic character detection but requires Npcap/network capture. This is not an approved implementation path for LISERDI Presence.
 - NCSOFT's reviewed Code of Conduct broadly prohibits third-party tools that interfere with the service or provide unfair advantage. It does not explicitly authorize passive packet capture. Do not infer permission.
-- Next safe experiment: the published `build-13` app reads and displays only the ordinary Windows main-window title locally; this title is not sent to Discord. Check it on a live Global EU client. If it does not provide reliable active identity, do not fabricate detection or silently fall back to manual selection.
+- Next safe experiment: the published `build-13` app reads and displays only the ordinary Windows main-window title locally; this title is not sent to Discord. Check it on a live Global EU client. The third-party project's window-title identity detection is documented for Taiwan, while its Global EU detection relies on game-session messages. If the Global title does not provide reliable active identity, do not fabricate detection or silently fall back to manual selection.
 
 ## Data-source and safety gate
 

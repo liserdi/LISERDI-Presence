@@ -19,7 +19,21 @@ These endpoints are observed/reverse-engineered from the official website, not a
 Reference: https://github.com/axsddlr/aion2_api/blob/main/docs/API.md  
 Official public character page: https://aion2.plaync.com/en-us/characters/index
 
-### 2. Existing third-party Rich Presence implementation
+### 2. Public profile fields do not identify an active session
+
+The community-maintained API reference lists the documented character profile fields as name, level, class, race, server, Combat Power, title and profile image. It does not document an online flag or a field identifying the character currently connected from a local client. This does not prove that no undocumented field exists, but there is no verified field that would allow LISERDI Presence to poll a saved alt roster and select the active character safely.
+
+Reference: https://github.com/axsddlr/aion2_api/blob/main/docs/API.md
+
+### 3. Local breadcrumb log
+
+An independent AION 2 status guide documents the path `%LOCALAPPDATA%\\NCSOFT\\NccrData\\com.ncsoft.aion2global` and describes `*.breadcrumb.log` entries such as `Flow.Teleport` and `Flow.LoginToLoginServer` for diagnosing connection transitions. The cited example does not establish that the log contains character identity or class data.
+
+More importantly, reading game files/logs is outside the approved implementation boundary for this project. Do not add a breadcrumb-log reader as a workaround.
+
+Reference: https://aion2status.com/en/lag-disconnects/
+
+### 4. Existing third-party Rich Presence implementation
 
 A public AION 2 Rich Presence project reports automatic character/class/location detection on Global Steam EU, but explicitly lists Npcap as a prerequisite for Global automatic character data detection. Its README explains that character identity and other fields are received from game-session messages. It reports a different, limited window-title approach for Taiwan; that is not evidence that the Global client title exposes the active character.
 
@@ -27,7 +41,7 @@ This establishes that a technically working community approach exists, but it re
 
 Reference: https://github.com/KaiiZzeR971/AION-2-Discord-Rich-Presence
 
-### 3. NCSOFT policy
+### 5. NCSOFT policy
 
 NCSOFT's AION 2 Code of Conduct prohibits third-party programs/devices used to interfere with its games/services or gain an unfair advantage, with examples including macros/botting and modifying client/server programs. The reviewed wording does not explicitly classify passive packet capture either as permitted or prohibited.
 
