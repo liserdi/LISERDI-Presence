@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-11  
 **Target client:** AION 2 Global / Steam EU (the user's current environment)  
-**Decision status:** No compliant automatic active-character source has been approved yet.
+**Decision status:** User selected a passive Npcap prototype on 2026-12-11. It is technically used by existing community tools, but NCSOFT has not been found to explicitly approve it; this is not a guarantee of no-ban risk.
 
 ## Findings
 
@@ -41,28 +41,56 @@ This establishes that a technically working community approach exists, but it re
 
 Reference: https://github.com/KaiiZzeR971/AION-2-Discord-Rich-Presence
 
+### 6. Passive Npcap capture used by existing AION 2 tools
+
+Multiple current Global AION 2 community tools publicly require or use Npcap:
+- A2Tools states that it requires Npcap and describes its method as passive parsing of unencrypted packets sent by the game server, without memory scanning or game-file modification.
+- The open-source AION2 DPS Meter for Global EU/NA labels its capture passive, requires Npcap, and says it does not read game memory or send data to the game.
+- A separate AION 2 Discord Rich Presence project lists Npcap as a requirement for automatic character-data detection on Global.
+
+This is strong evidence that Npcap-based passive observation is a real and commonly used technical approach in the AION 2 community. It is not proof that NCSOFT has approved it or that no users have ever been sanctioned. One DPS Meter's own FAQ explicitly tells users that third-party tools may violate the terms and are used at their own risk.
+
+References:
+- A2Tools: https://www.a2tools.app/?lang=en
+- AION2 DPS Meter: https://github.com/cyberbadger6969/aion2-dps-meter
+- AION 2 Discord Rich Presence: https://github.com/KaiiZzeR971/AION-2-Discord-Rich-Presence
+
+### 7. Character identity event and implementation constraints
+
+The public AION2 DPS Meter source identifies a server-to-client self-character record (opcode `33 36` / `0x3336`) and emits a normalized event containing the local character's name, server ID, and class. Its protocol parser is part of a GPL-3.0 project. LISERDI Presence may use published protocol observations to guide independent implementation, but must not copy or port GPL implementation code unless a separate licensing decision is made.
+
+The user selected the Npcap route for a passive-capture prototype on 2026-12-11, understanding that this is not an official NCSOFT endorsement and cannot guarantee zero account risk. The implementation must:
+- Read only the AION 2 server-to-client flow, with the narrowest reliable capture filter.
+- Never send, inject, replay, or modify game packets.
+- Never inspect process memory, inject code, hook the client, change game files, or automate gameplay.
+- Keep raw packet recording disabled and do not upload packet data or decoded identity.
+- Publish only the minimum verified character name/class/server fields that are enabled by product settings.
+- Keep Npcap as a separately installed prerequisite; do not bundle the driver with the app.
+- Surface missing-driver and capture errors clearly in Ukrainian.
+
 ### 5. NCSOFT policy
 
 NCSOFT's AION 2 Code of Conduct prohibits third-party programs/devices used to interfere with its games/services or gain an unfair advantage, with examples including macros/botting and modifying client/server programs. The reviewed wording does not explicitly classify passive packet capture either as permitted or prohibited.
 
-Because there is no explicit permission for this particular use, LISERDI Presence must not assume packet capture is acceptable. Do not add Npcap, raw socket capture, protocol parsing, packet decryption, or any equivalent network-observation mechanism without a separate, explicit compliance review. This project must not risk the user's game account merely to enrich Discord status.
+Because there is no explicit permission for this particular use, the risk remains unresolved. The user has nevertheless selected a carefully limited passive Npcap prototype after reviewing current community tools. This must not be described as officially permitted or guaranteed safe. NCSOFT's policy lists use of unauthorized programs that circumvent technical protections or interfere with normal operations as a sanctionable category; the policy does not name passive Npcap capture specifically.
 
 Reference: https://help.plaync.com/faq/aion2global?faqNo=7164
 
-## Approved implementation boundary
+## Selected implementation boundary
 
-Allowed to investigate next:
-- Read only ordinary Windows process metadata already exposed by documented OS APIs, such as process name and main window title.
-- Check whether the title contains a reliable active-character identity on the user's actual Global EU client.
-- If it contains a verified character name, use the public character lookup only as a secondary source for fields actually exposed; treat the profile as potentially stale and never assume it is the active character without matching identity.
-- If no reliable identity is exposed, stop and report the limitation.
+Selected prototype path:
+- Passively capture only the AION 2 server-to-client TCP flow using Npcap, with the narrowest reliable filter.
+- Independently parse only the self-character identity event needed to obtain name, class, and server.
+- Keep raw packet files off by default; never upload traffic or decoded identity data.
+- Install Npcap separately and surface a clear Ukrainian diagnostic when it is missing.
+- If the flow or identity cannot be decoded reliably, report the limitation rather than guessing.
 
 Not approved:
 - Process memory reads, injection, hooks, game-file reads/modification, automation, anti-cheat bypass.
-- Npcap or any passive/active packet capture or game-protocol inspection without explicit compliance review.
+- Packet sending, injection, replay, packet modification, or traffic capture beyond the narrow AION 2 server-to-client flow.
 - Selecting a character/class manually as a hidden fallback.
 - Guessing the active character from cached profiles, last-used characters, launcher history, or account assumptions.
 
 ## Current conclusion
 
-At this point, process-name detection is the only source implemented in LISERDI Presence. It detects that AION2 is running, not which character is active. The public profile API cannot fill that gap. The app now reads the ordinary Windows main-window title through the standard process API and displays it locally for diagnosis only; it is not sent to Discord. Verify this on a live Global EU session. If the title does not expose a reliable character identity, automatic character detection remains blocked pending an officially supported or otherwise explicitly acceptable source.
+At this point, the application still only detects the AION2 process and reads its window title for local diagnosis. The next implementation step is the user-selected passive Npcap prototype. It is a community-established technique, but NCSOFT approval and zero-ban safety are not established. The parser must be independently implemented and limited to the self-character identity record.

@@ -66,14 +66,22 @@ If an enabled field is unavailable or has no verified Ukrainian localization, om
 
 The app must identify the currently active character from a reliable, acceptable source. Public character-profile lookup is not sufficient on its own when multiple characters exist, because it does not establish which character is currently logged in.
 
-Candidate data sources must be evaluated in this order:
-1. Official/documented API or supported local interface.
+Candidate data sources:
+1. Official/documented API or supported local interface, where available.
 2. Public NCSOFT profile lookup for fields actually exposed there, after a reliable active-character identity is obtained.
-3. Other local observation only after explicit review of NCSOFT rules, anti-cheat implications, privacy, and technical reliability.
+3. Passive Npcap capture for Global EU/NA session identity, selected by the user on 2026-12-11 after reviewing its use in existing AION 2 DPS meters and a third-party Rich Presence implementation.
 
-Do not use process-memory inspection, injection, hooks, game-file modification, automation, packet sending/decryption, or anti-cheat bypass. Do not assume passive packet capture is permitted. Do not add Npcap or packet capture without an explicit compliance review.
+**Risk disclosure:** this is an engineering decision to proceed with a passive-capture prototype, not an NCSOFT approval or a guarantee that the technique is permitted or ban-free. NCSOFT's current policy does not name Npcap or passive capture specifically, but it lists use of unauthorized programs that circumvent technical protections or interfere with normal operations as a sanctionable category. The user has chosen to proceed with that uncertainty understood.
 
-If no compliant reliable source can identify the active character, document the limitation and stop short of pretending automatic class detection works. Do not reintroduce manual class selection as a silent fallback.
+Capture constraints:
+- Read-only/passive capture of the AION 2 server-to-client session only; do not send, inject, replay, or modify packets.
+- No process-memory reads, injection, hooks, client/server modification, gameplay automation, or anti-cheat bypass.
+- Do not persist raw packet captures by default; do not upload game traffic or decoded identity data to any external service.
+- Keep capture and protocol parsing isolated in the AION 2 adapter. Publish only the minimum verified character identity/class fields needed for Rich Presence.
+- Install Npcap separately; do not bundle its driver with LISERDI Presence. Clearly report when Npcap is missing or capture is unavailable.
+- If a narrow game-flow filter cannot be established reliably, do not silently capture unrelated network traffic indefinitely.
+
+If no reliable identity is decoded, report the limitation honestly. Do not reintroduce manual class selection as a silent fallback.
 
 ## Discord presentation
 

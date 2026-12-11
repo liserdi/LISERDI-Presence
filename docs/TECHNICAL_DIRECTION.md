@@ -22,11 +22,19 @@ Candidate sources, in preferred order:
 
 Research findings and references are recorded in `docs/DATA_SOURCE_RESEARCH.md`. The public NCSOFT character endpoints observed by the community provide public profile data, but do not establish which character is active in the local game session and are not documented as a stable public developer API.
 
-A third-party Global EU Rich Presence implementation uses Npcap for automatic session identity. That is evidence of a technical route, not permission to use it. NCSOFT's reviewed Code of Conduct does not explicitly authorize passive packet capture. Therefore this project must not add Npcap, packet capture, or game-protocol parsing without a separate explicit compliance review.
+The user selected passive Npcap capture on 2026-12-11 after reviewing several existing AION 2 tools that publicly require or use it. This is permission from the user to pursue the technical approach, not authorization from NCSOFT and not a guarantee of zero ban risk. NCSOFT's current policy does not specifically mention passive packet capture, but it does list unauthorized programs that circumvent technical protections or interfere with normal operations as sanctionable.
 
-The next permitted experiment is ordinary Windows process metadata, especially the main window title, on a live Global EU session. This must not involve memory reads, injection, hooks, game-file access, packet capture, or elevated access. If it does not reveal a reliable active identity, stop and report the limitation.
+Implementation boundary:
+- Use a read-only Npcap capture adapter for the AION 2 server-to-client session. Keep the capture filter as narrow as technically reliable and lock it to the game flow as soon as identified.
+- Do not send packets, inject/replay traffic, modify packets, inspect process memory, inject code, use hooks, read/modify game files, automate gameplay, or bypass anti-cheat.
+- Raw packet recording is off and not part of normal operation. No packet data or decoded player identity is uploaded.
+- Keep the capture mechanism and AION 2 protocol parser isolated from Core's game-agnostic contracts and from the Discord publisher.
+- Check Npcap availability at runtime. Npcap is installed separately and is not bundled with the app.
+- Build an independently implemented, minimal parser for the self-character identity event only. Do not transplant implementation code from GPL-3.0 DPS Meter projects into this repository without an explicit license decision.
 
-No process-memory inspection, injection, hooks, game-file modification, gameplay automation, packet sending/decryption, or anti-cheat bypass.
+The ordinary Windows main-window-title read remains a harmless diagnostic fallback, but it is no longer the primary Global EU identity strategy.
+
+No process-memory inspection, injection, hooks, game-file modification, gameplay automation, packet sending/replay/decryption, or anti-cheat bypass.
 
 If a reliable, acceptable active-character source is unavailable, report that limitation. Do not substitute a manually selected class or present guessed values as detected facts.
 

@@ -3,7 +3,7 @@
 ## Current baseline
 
 - Repository: liserdi/LISERDI-Voice (existing private repository repurposed for this app).
-- Current baseline: v0.3.0 development build. The safe Windows main-window-title diagnostic is implemented in application commit `aa224bd` and included in release target `244aeec`. GitHub Actions Windows build run #13 completed successfully for that target (restore, build, tests, self-contained Windows x64 publish, artifact upload, and prerelease publication all succeeded). Release: `build-13`.
+- Current baseline: v0.3.0 development build. The safe Windows main-window-title diagnostic is implemented in application commit `aa224bd` and included in release target `244aeec`. GitHub Actions Windows build run #13 completed successfully for that target. Documentation decision commit `3ce517b` passed CI run #15. Release `build-13` remains the current EXE; no Npcap integration has shipped yet.
 - Platform: Windows 10/11 x64, .NET 10, WPF.
 - Existing verified implementation: AION 2 process detection, local session timer, Discord Rich Presence over local IPC, local Application ID and manually selected class, official AION 2 class emblems as Discord small images.
 - Manual verification still required: confirm the class emblem actually renders in Discord Desktop on the user's PC.
@@ -40,21 +40,27 @@ Settings must be local, persistent, and default to a minimal presence. A field i
 
 ## Data-source research (2026-12-11)
 
-See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review. Additional review found no documented public online/active-session field and no approved local game-log identity source.
+See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review. Public profile lookup and local breadcrumb logs do not identify the active character. On 2026-12-11 the user selected a passive Npcap prototype after review of A2Tools, an open-source AION2 DPS Meter, and a third-party Rich Presence project.
 
 - The public NCSOFT character search/profile endpoints expose public character information but do not identify which character is currently logged into the local game session. The community API schema documents profile fields such as name, level, class, race, server, Combat Power, title and profile image, but no verified online/active-session field. The endpoints are observed/reverse-engineered, not a guaranteed stable developer API.
 - A local `breadcrumb.log` path is documented by an independent AION 2 status guide for connection-flow diagnostics (for example, teleport/login-server transitions), not as a source of character identity. Reading game files/logs is outside the approved project scope, so it is not an implementation candidate.
-- A third-party Rich Presence project reports Global EU automatic character detection but requires Npcap/network capture. This is not an approved implementation path for LISERDI Presence.
-- NCSOFT's reviewed Code of Conduct broadly prohibits third-party tools that interfere with the service or provide unfair advantage. It does not explicitly authorize passive packet capture. Do not infer permission.
-- Next safe experiment: the published `build-13` app reads and displays only the ordinary Windows main-window title locally; this title is not sent to Discord. Check it on a live Global EU client. The third-party project's window-title identity detection is documented for Taiwan, while its Global EU detection relies on game-session messages. If the Global title does not provide reliable active identity, do not fabricate detection or silently fall back to manual selection.
+- Existing AION 2 tools (A2Tools, AION2 DPS Meter and third-party Rich Presence) publicly use or require Npcap for passive packet parsing and automatic character detection on Global.
+- The current NCSOFT operation policy does not name Npcap or passive capture, but lists use of unauthorized programs that circumvent technical protections or interfere with normal operations as sanctionable. The policy risk remains unresolved; community use is not proof of official permission or proof that no users were sanctioned.
+- The user selected a passive Npcap prototype on 2026-12-11 with that uncertainty understood. Capture must be read-only, limited to the AION 2 server-to-client flow, with no raw packet recording or external upload. No memory reads, injection, hooks, packet sending/replay, client modifications or gameplay automation.
+- A public AION2 DPS Meter decodes a self-character identity event carrying name, server ID and class. Its implementation is GPL-3.0; do not copy its code into LISERDI Presence without a separate license decision. Implement the minimum parser independently.
+- The published `build-13` window-title diagnostic remains available, but it is no longer the primary Global EU identity strategy.
 
 ## Data-source and safety gate
 
 - Preferred sources: official/documented APIs or supported local interfaces; public character profiles only for fields they actually expose and with user consent.
 - The public profile alone cannot identify which of several characters is currently logged in. Do not silently assume the selected character.
-- Do not implement memory reading, injection, hooks, game-file modification, gameplay automation, packet sending, packet decryption, or anti-cheat bypass.
-- Passive packet capture is not assumed permitted by NCSOFT. Do not add Npcap or packet parsing unless an explicit compliance review establishes an acceptable basis.
+- Do not implement memory reading, injection, hooks, game-file modification, gameplay automation, packet sending/replay/modification, or anti-cheat bypass.
+- Passive Npcap capture is selected by the user for a limited prototype, not officially endorsed by NCSOFT. Keep capture narrow and read-only, raw packet recording off, and all data local.
 - If automatic active-character identification cannot be achieved through an acceptable source, report the limitation honestly; do not fall back to manual class selection without asking the user.
+
+## Npcap prototype decision (2026-12-11)
+
+The user chose a passive Npcap prototype after reviewing current AION 2 tools that use it. This decision acknowledges, but does not eliminate, NCSOFT policy uncertainty. Do not claim guaranteed ban-free use. Npcap must be installed separately; no raw packet recording or data upload by default. The parser must be implemented independently rather than copied from GPL-3.0 meter code.
 
 ## Implemented (baseline)
 
@@ -70,12 +76,12 @@ See `docs/DATA_SOURCE_RESEARCH.md` for the detailed source review. Additional re
 ## Not implemented / not yet verified
 
 1. Automatic active-character identification from a compliant, reliable source.
-2. Verify the newly added local window-title diagnostic on the user's Global EU client.
-3. Automatic class name and class emblem updates when switching characters.
-4. Ukrainian localization dictionary and validation preventing English fallback values in Discord.
-5. User-configurable checkboxes for optional Rich Presence fields.
-6. Removal of manual class selection and session timer from the user-facing experience and Discord activity.
-7. Optional data-source implementations and their privacy/compliance review.
+2. Implement passive Npcap capture with a narrow AION 2 server-to-client filter and a clear missing-driver/error state.
+3. Independently implement and test the self-character packet framing/parser (name, server ID, class) using synthetic fixtures and then live Global EU validation.
+4. Automatic class name and class emblem updates when switching characters.
+5. Ukrainian localization dictionary and validation preventing English fallback values in Discord.
+6. User-configurable checkboxes for optional Rich Presence fields.
+7. Removal of manual class selection and session timer from the user-facing experience and Discord activity.
 8. Manual verification of the class emblem in Discord Desktop on the user's PC.
 9. Full runtime validation on the user's PC for the current baseline.
 
