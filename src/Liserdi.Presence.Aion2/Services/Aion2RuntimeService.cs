@@ -101,6 +101,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 CurrentMapId = null,
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
+                ItemLevel = null,
                 ApiMessage = message
             };
             updated = _current;
@@ -192,6 +193,7 @@ public sealed class Aion2RuntimeService : IDisposable
             {
                 CurrentMapId = update.MapId ?? _current.CurrentMapId,
                 PartySize = update.PartySize ?? _current.PartySize,
+                ItemLevel = update.PartySize is not null ? update.ItemLevel : _current.ItemLevel,
                 SessionDataUpdatedAtUtc = update.ObservedAtUtc
             };
             _current = updated;
@@ -232,6 +234,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 CurrentMapId = null,
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
+                ItemLevel = null,
                 ApiMessage = "Персонажа визначено. Завантажую публічний профіль NCSOFT…"
             };
             _current = updated;

@@ -10,7 +10,8 @@ public sealed record Aion2RuntimeSnapshot(
     IReadOnlyList<Aion2DaevanionBoard> DaevanionBoards,
     int? CurrentMapId = null,
     int? PartySize = null,
-    DateTimeOffset? SessionDataUpdatedAtUtc = null)
+    DateTimeOffset? SessionDataUpdatedAtUtc = null,
+    int? ItemLevel = null)
 {
     public string? LocationLabelUk => CurrentMapId is not { } mapId
         ? null
