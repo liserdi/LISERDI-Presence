@@ -53,6 +53,29 @@ public sealed class Aion2IdentityParserTests
     }
 
     [Fact]
+    public void FrameDecoderFindsMapAndPartyUpdatesInsideAggregateMessages()
+    {
+        var updates = new List<Aion2SessionDataUpdate>();
+        var decoder = new Aion2FrameDecoder();
+        decoder.SessionDataDetected += updates.Add;
+
+        var aggregateBody = new List<byte> { 0x7A };
+        aggregateBody.AddRange(MapLoadBody(600321));
+        aggregateBody.AddRange(PartyRosterBody(3));
+
+        var stream = new List<byte>();
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(Frame(0x12, 0x34, aggregateBody.ToArray()));
+
+        decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
+
+        Assert.Contains(updates, update => update.MapId == 600321);
+        Assert.Contains(updates, update => update.PartySize == 3);
+    }
+
+    [Fact]
     public void RejectsUnknownServerIdsAndClasses()
     {
         Assert.False(Aion2IdentityParser.TryParseSelfInfo(
@@ -106,21 +129,27 @@ public sealed class Aion2IdentityParserTests
     private static byte[] HeartbeatFrame() =>
         [0x0E, 0x00, 0x36, 0, 0, 0, 0, 0, 0, 0, 0];
 
-    private static byte[] MapLoadFrame(uint mapId)
+    private static byte[] MapLoadFrame(uint mapId) =>
+        Frame(0x21, 0x36, MapLoadBody(mapId));
+
+    private static byte[] MapLoadBody(uint mapId)
     {
         var body = new byte[8];
         BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(0, 4), 12);
         BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(4, 4), mapId);
-        return Frame(0x21, 0x36, body);
+        return body;
     }
 
-    private static byte[] PartyRosterFrame(byte partySize)
+    private static byte[] PartyRosterFrame(byte partySize) =>
+        Frame(0x02, 0x97, PartyRosterBody(partySize));
+
+    private static byte[] PartyRosterBody(byte partySize)
     {
         var body = new byte[25];
         body[4] = 0;
         body[5] = partySize;
         body[23] = partySize;
-        return Frame(0x02, 0x97, body);
+        return body;
     }
 
     private static byte[] Frame(byte firstOpcode, byte secondOpcode, byte[] body)

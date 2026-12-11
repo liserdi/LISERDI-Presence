@@ -97,7 +97,7 @@ public sealed class NpcapCaptureService : IDisposable
         {
             SetStatus(new NpcapCaptureStatus(
                 NpcapCaptureState.Error,
-                $"Не вдалося завантажити бібліотеку Npcap: {exception.Message}",
+                $"Не вдалося завантажити бібліотеки Npcap. Перевір WinPcap API-compatible Mode в інсталяторі Npcap: {exception.Message}",
                 0));
             return;
         }

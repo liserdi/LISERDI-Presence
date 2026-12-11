@@ -60,7 +60,22 @@ public sealed class Aion2RuntimeService : IDisposable
             _started = true;
         }
 
-        _capture.Start();
+        _ = Task.Run(StartCaptureSafely);
+    }
+
+    private void StartCaptureSafely()
+    {
+        try
+        {
+            _capture.Start();
+        }
+        catch (Exception exception)
+        {
+            OnCaptureStatusChanged(new NpcapCaptureStatus(
+                NpcapCaptureState.Error,
+                $"Не вдалося запустити захоплення Npcap: {exception.Message}",
+                0));
+        }
     }
 
     public void ClearActiveCharacter(string message = "Очікую на активного персонажа AION 2.")

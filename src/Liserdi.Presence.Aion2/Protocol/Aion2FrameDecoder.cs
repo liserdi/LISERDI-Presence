@@ -160,8 +160,9 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
-        // The self-info structure can also appear inside aggregate server messages.
+        // Identity and session updates can also appear inside aggregate server messages.
         FindEmbeddedIdentity(body, receivedAtUtc);
+        FindEmbeddedSessionData(body, receivedAtUtc);
     }
 
     private void DecodeBundle(
@@ -300,6 +301,28 @@ public sealed class Aion2FrameDecoder
             {
                 IdentityDetected?.Invoke(identity);
                 return;
+            }
+        }
+    }
+
+    private void FindEmbeddedSessionData(ReadOnlySpan<byte> body, DateTimeOffset receivedAtUtc)
+    {
+        for (var index = 0; index + 2 < body.Length; index++)
+        {
+            var opcode = (ushort)((body[index] << 8) | body[index + 1]);
+            var embeddedBody = body[(index + 2)..];
+
+            if (opcode == 0x2136 && TryParseMapLoad(embeddedBody, out var mapId))
+            {
+                SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
+                    mapId, null, receivedAtUtc));
+                index += 9;
+            }
+            else if (opcode == 0x0297 && TryParsePartySize(embeddedBody, out var partySize))
+            {
+                SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
+                    null, partySize, receivedAtUtc));
+                index += 25;
             }
         }
     }
