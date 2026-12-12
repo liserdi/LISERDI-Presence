@@ -422,3 +422,14 @@ Project: src/Liserdi.Presence.Aion2.
 - Added tests for the English/UA mapping, the Sanctuary instance content code, and the rendered dungeon label.
 - The ID is corroborated by Global 2.0.15.0 game-data indexes (AION2 Gaming Tools updated 2026-12-09; Aion2pedia ID #620011). This is a catalogue-only fix; map packet capture and parsing are unchanged.
 - Windows CI and a live visit are required before marking the visible result confirmed.
+
+## AION 2 map catalogue expansion — 2026-12-12
+
+- Expanded the Global map-name catalogue with **87 new or refined Map ID entries** (including both newly listed difficulty tiers and the corrected explicit Easy name for 910041). Existing Fire Temple, Corroded Decontamination Facility and expedition IDs remain intact.
+- Added Ukrainian labels while preserving each English source name. Coverage now includes Abyss regions, Poeta/Eltnen, story instances, sealed dungeons, Sanctuary content, and difficulty-specific Ascension Trials.
+- Added fallback dungeon-ID ranges for the verified 100xxx/101xxx/110xxx/111xxx/142xxx/151xxx/310xxx/320xxx families, so known instances still receive the dungeon prefix when the content byte is missing.
+- Added regression cases for every newly catalogued ID, the new range families, and non-dungeon controls (Reshanta and Eltnen). Unknown IDs still remain hidden rather than displaying raw numbers.
+- The IDs and English names were checked against individual AION 2 Global map pages in the fan-made Gaming.tools database (not an official NCSOFT API): https://aion2.gaming.tools/maps. Examples: sealed dungeon records [310045](https://aion2.gaming.tools/maps/310045), [320074](https://aion2.gaming.tools/maps/320074); Sanctuary maps [620011](https://aion2.gaming.tools/maps/620011), [620021](https://aion2.gaming.tools/maps/620021), [620022](https://aion2.gaming.tools/maps/620022); trial variants [910041](https://aion2.gaming.tools/maps/910041)–[910046](https://aion2.gaming.tools/maps/910046) and [910061](https://aion2.gaming.tools/maps/910061)–[910067](https://aion2.gaming.tools/maps/910067).
+- Source catalogue pages identify Global game data; individual records have different update dates. These are curated confirmed IDs, not a claim that all 686 region records have been imported. No live in-game verification has been performed yet.
+- Windows CI/build and public release publication are required before sharing the updated executable.
+

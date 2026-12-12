@@ -5,7 +5,7 @@
 
 ## 1. З чого починати наступний чат
 
-**Актуальність на 12.12.2026:** CI #75 пройшов, опубліковано v0.4.75. Application ID Discord вбудований у програму, а оновлення тепер завантажується лише після підтвердження «Так, завантажити»; далі застосунок сам оновлюється та перезапускається.
+**Актуальність на 12.12.2026:** останній повністю перевірений стан перед розширенням каталогу — CI #111 успішний, публічний реліз v0.4.111. Поточна зміна розширює словник мап і має пройти новий Windows CI перед публікацією наступного релізу. Завжди перевіряти фактичний останній Actions run і release endpoint, а не покладатися на цей знімок.
 
 **Discord integration:** shared Application ID is embedded in `DiscordApplication.cs`; players must not enter or provide their own ID.
 
@@ -339,3 +339,13 @@ Npcap при цьому все одно встановлюється окрем�
 - Added Sanctuary map ID `620011` to the map-name catalogue as `Corroded Decontamination Facility` / `Іржавий комплекс знезараження`.
 - Added a regression test for content code 80 and the Ukrainian dungeon label. No network decoder changes were needed.
 - Await Windows CI and user's live in-game verification.
+
+
+## Global AION 2 map-name catalogue — 2026-12-12
+
+- Canonical implementation: `src/Liserdi.Presence.Aion2/Models/Aion2MapCatalog.cs`; regression tests: `tests/Liserdi.Presence.Aion2.Tests/Aion2MapCatalogTests.cs`.
+- The dictionary preserves both the exact English map title and the Ukrainian display label for every known Map ID. Multiple IDs may intentionally point to the same map or to different difficulty tiers.
+- The expanded catalogue includes Abyss (20, 22, 23), Eltnen (1011), Poeta (100001–100002), story/dungeon families (101xxx, 110xxx, 111xxx, 142xxx, 151xxx–154xxx), sealed dungeons (310xxx and 320xxx), existing expeditions (600xxx), Sanctuary locations (620xxx), and high-level dungeons/trials (800xxx–910xxx).
+- Trial records preserve difficulty in the location name: Depository of Fates (910041–910046) and Chamber of the Dead (910061–910067). Chalice of Muspel has separate map IDs for the 4500 and 4300 equipment-level variants (620021 and 620022).
+- IDs and English titles were checked against individual AION 2 Global pages in https://aion2.gaming.tools/maps. It is a community-maintained reference, not an official NCSOFT source. Unknown IDs continue to produce no label; do not guess missing IDs from sequence patterns.
+- Live in-game validation remains pending. If a location still fails to appear, compare its observed map ID against this catalogue first, then investigate capture/decoder behavior.
