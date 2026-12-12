@@ -1,3 +1,4 @@
+using System.Globalization;
 using Liserdi.Presence.Aion2.Models;
 
 namespace Liserdi.Presence.App;
@@ -27,7 +28,7 @@ internal static class PresenceTextFormatter
             parts.Add($"Рів. {characterLevel}");
 
         if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
-            parts.Add($"БС {combatPower:N0}");
+            parts.Add($"CP {FormatCompactThousands(combatPower)}");
 
         // Secondary metadata follows the character's core identity and stats.
         if (settings.ShowServer && !string.IsNullOrWhiteSpace(apiData?.ServerName))
@@ -40,7 +41,7 @@ internal static class PresenceTextFormatter
             parts.Add(faction);
 
         if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
-            parts.Add($"IL {itemLevel:N0}");
+            parts.Add($"GS {FormatCompactThousands(itemLevel)}");
 
         return LimitDiscordText(string.Join(" · ", parts));
     }
@@ -83,7 +84,7 @@ internal static class PresenceTextFormatter
             parts.Add($"Персонаж: {identity.CharacterName}");
 
         if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
-            parts.Add($"Бойова сила: {combatPower:N0}");
+            parts.Add($"CP (Combat Power): {FormatCompactThousands(combatPower)}");
 
         if (settings.ShowServer && !string.IsNullOrWhiteSpace(apiData?.ServerName))
             parts.Add($"Сервер: {apiData.ServerName}");
@@ -98,7 +99,7 @@ internal static class PresenceTextFormatter
             parts.Add($"Фракція: {faction}");
 
         if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
-            parts.Add($"Рівень спорядження: {itemLevel:N0}");
+            parts.Add($"GS (Gear Score): {FormatCompactThousands(itemLevel)}");
 
         if (snapshot.ActivePlayerActivity is { } activity)
             parts.Add($"Дія: {activity.DisplayNameUk}");
@@ -128,6 +129,15 @@ internal static class PresenceTextFormatter
         "Asmodian" => "Асмодійці",
         _ => null
     };
+
+    // Compact game stats as whole thousands: 134590 -> 134К.
+    private static string FormatCompactThousands(long value)
+    {
+        var culture = CultureInfo.GetCultureInfo("uk-UA");
+        return value >= 1_000
+            ? $"{(value / 1_000).ToString("N0", culture)}К"
+            : value.ToString("N0", culture);
+    }
 
     private static string LimitDiscordText(string value)
     {
