@@ -37,9 +37,10 @@ public sealed class Aion2MapCatalogTests
     [InlineData(600002, 0, false)]
     [InlineData(600002, null, true)]
     [InlineData(1010, null, false)]
-    public void InstanceDetectionUsesContentTypeAndMapFallback(int mapId, byte? contentCode, bool expected)
+    public void InstanceDetectionUsesContentTypeAndMapFallback(int mapId, int? contentCode, bool expected)
     {
-        Assert.Equal(expected, Aion2MapCatalog.IsDungeonOrInstance(mapId, contentCode));
+        var parsedContentCode = contentCode is int code ? (byte?)code : null;
+        Assert.Equal(expected, Aion2MapCatalog.IsDungeonOrInstance(mapId, parsedContentCode));
     }
 
     [Fact]
