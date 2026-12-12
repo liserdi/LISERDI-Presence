@@ -14,6 +14,25 @@ public sealed record Aion2RuntimeSnapshot(
     Aion2PlayerActivity? PlayerActivity = null,
     byte? CurrentMapContentCode = null)
 {
+    /// <summary>
+    /// Changes the active character without discarding the current client map.
+    /// AION 2 may not send another map-load record when switching characters in the same zone.
+    /// </summary>
+    public Aion2RuntimeSnapshot WithNewCharacter(Aion2CharacterIdentity identity)
+    {
+        ArgumentNullException.ThrowIfNull(identity);
+        return this with
+        {
+            Identity = identity,
+            ApiData = null,
+            PartySize = null,
+            SessionDataUpdatedAtUtc = null,
+            ItemLevel = null,
+            PlayerActivity = null,
+            ApiMessage = "Персонажа визначено. Отримую додаткові дані для Discord…"
+        };
+    }
+
     public int? EffectiveItemLevel => ApiData?.ItemLevel ?? ItemLevel;
 
     public Aion2PlayerActivity? ActivePlayerActivity =>
