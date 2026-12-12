@@ -212,18 +212,9 @@ public sealed class Aion2RuntimeService : IDisposable
             else
             {
                 _lastIdentityKey = identityKey;
-                updated = _current with
-                {
-                    Identity = identity,
-                    ApiData = null,
-                    CurrentMapId = null,
-                    CurrentMapContentCode = null,
-                    PartySize = null,
-                    SessionDataUpdatedAtUtc = null,
-                    ItemLevel = null,
-                    PlayerActivity = null,
-                    ApiMessage = "Персонажа визначено. Отримую додаткові дані для Discord…"
-                };
+                // The current map belongs to the game client session, not to a character.
+                // Keep it across alt switches until a new map-load record arrives.
+                updated = _current.WithNewCharacter(identity);
                 _current = updated;
             }
         }
