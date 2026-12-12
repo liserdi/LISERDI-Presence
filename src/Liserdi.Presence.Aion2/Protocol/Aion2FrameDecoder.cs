@@ -166,6 +166,12 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
+        if (Aion2ActivityParser.TryParse(opcode, body, receivedAtUtc, out var activityUpdate, out _))
+        {
+            SessionDataDetected?.Invoke(activityUpdate);
+            return;
+        }
+
         // Identity and session updates can also appear inside aggregate server messages.
         FindEmbeddedIdentity(body, receivedAtUtc);
         FindEmbeddedSessionData(body, receivedAtUtc);
@@ -507,6 +513,11 @@ public sealed class Aion2FrameDecoder
             {
                 SessionDataDetected?.Invoke(partyUpdate);
                 index += 25;
+            }
+            else if (Aion2ActivityParser.TryParse(opcode, embeddedBody, receivedAtUtc, out var activityUpdate, out var activityBytesConsumed))
+            {
+                SessionDataDetected?.Invoke(activityUpdate);
+                index += activityBytesConsumed - 1;
             }
         }
     }

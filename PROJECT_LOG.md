@@ -265,3 +265,14 @@ Project: src/Liserdi.Presence.Aion2.
 - Changed partial and staged executable paths to include a fresh GUID and used FileMode.CreateNew / non-overwriting File.Move. This avoids collisions between concurrent app instances and never overwrites a staged executable that may be running as the updater helper.
 - SHA-256 validation and asset-size checks remain in place. Existing user settings and the installed executable are not changed during download.
 - Await CI and test the real auto-update flow from an older installed version to a newer release. A green CI run does not alone verify Windows file replacement behavior.
+
+
+## AION 2 activity detection and Discord display cleanup — 2026-12-12
+
+- Confirmed the duplicate Discord wording came from the app explicitly sending details = "Грає в AION 2" even though Discord already displays the application name. Removed that redundant line; the details field is now used only when a concrete activity is detected.
+- Added passive parsing for the active character's 31 8D / 33 8D gathering start/result and 6F 8D / 71 8D own-crafting start/end messages.
+- Gathering is displayed for up to five minutes after a recognized result; a gathering attempt with no end record expires after one minute. Crafting clears on its end record and expires after one minute if the end record is missing.
+- The app retains only the activity category and expiry timestamp. It does not retain recipe IDs, item IDs, names, or quantities.
+- Added synthetic decoder tests for top-level and embedded activity records, end/expiry behavior, refused gathering and malformed crafting data.
+- A map/zone name catalogue and continuous walking-location detection remain separate follow-up work. The current decoder still has only a map ID.
+- CI validation and a live Global EU test are required before treating these new activity indicators as confirmed in real gameplay.

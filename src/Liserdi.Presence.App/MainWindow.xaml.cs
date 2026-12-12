@@ -365,6 +365,8 @@ public partial class MainWindow : Window
         var identity = _snapshot.Identity;
         if (identity is null)
         {
+            PreviewActivityText.Text = string.Empty;
+            PreviewActivityText.Visibility = Visibility.Collapsed;
             PreviewClassText.Text = "Клас визначиться автоматично";
             PreviewStateText.Text = "Очікую на дані ігрової сесії.";
             PreviewSessionTimeText.Text = _settings.ShowSessionTimer
@@ -375,6 +377,12 @@ public partial class MainWindow : Window
             SetPreviewImage(null);
             return;
         }
+
+        var activeActivity = _snapshot.ActivePlayerActivity;
+        PreviewActivityText.Text = activeActivity?.DisplayNameUk ?? string.Empty;
+        PreviewActivityText.Visibility = activeActivity is null
+            ? Visibility.Collapsed
+            : Visibility.Visible;
 
         PreviewClassText.Text = identity.ClassNameUk;
         var parts = new List<string>

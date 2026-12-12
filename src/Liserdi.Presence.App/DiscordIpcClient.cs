@@ -208,9 +208,13 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
         var activity = new Dictionary<string, object?>
         {
             ["type"] = 0,
-            ["details"] = "Грає в AION 2",
             ["state"] = LimitDiscordText(string.Join(" · ", stateParts))
         };
+
+        if (snapshot.ActivePlayerActivity is { } playerActivity)
+        {
+            activity["details"] = playerActivity.DisplayNameUk;
+        }
 
         if (settings.ShowSessionTimer)
         {

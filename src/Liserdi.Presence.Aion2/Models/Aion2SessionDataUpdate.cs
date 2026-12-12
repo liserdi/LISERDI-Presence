@@ -4,7 +4,9 @@ public sealed record Aion2SessionDataUpdate(
     int? MapId,
     int? PartySize,
     int? ItemLevel,
-    DateTimeOffset ObservedAtUtc)
+    DateTimeOffset ObservedAtUtc,
+    Aion2PlayerActivity? PlayerActivity = null,
+    bool ClearPlayerActivity = false)
 {
     public Aion2SessionDataUpdate(
         int? MapId,

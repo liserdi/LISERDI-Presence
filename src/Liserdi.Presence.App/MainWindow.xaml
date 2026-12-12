@@ -172,7 +172,8 @@
                                                        FontWeight="Bold"
                                                        Foreground="White" />
                                             <TextBlock x:Name="PreviewActivityText"
-                                                       Text="Грає в AION 2"
+                                                       Text=""
+                                                       Visibility="Collapsed"
                                                        FontSize="12"
                                                        Foreground="#DBDEE3"
                                                        Margin="0,3,0,0" />

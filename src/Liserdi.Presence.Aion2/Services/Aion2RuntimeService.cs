@@ -101,6 +101,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
                 ItemLevel = null,
+                PlayerActivity = null,
                 ApiMessage = message
             };
             updated = _current;
@@ -144,12 +145,20 @@ public sealed class Aion2RuntimeService : IDisposable
         Aion2RuntimeSnapshot updated;
         lock (_gate)
         {
+            var mapChanged =
+                update.MapId is int newMapId &&
+                _current.CurrentMapId is int previousMapId &&
+                newMapId != previousMapId;
+
             updated = _current with
             {
                 CurrentMapId = update.MapId ?? _current.CurrentMapId,
                 PartySize = update.PartySize ?? _current.PartySize,
                 ItemLevel = update.PartySize is not null ? update.ItemLevel : _current.ItemLevel,
-                SessionDataUpdatedAtUtc = update.ObservedAtUtc
+                SessionDataUpdatedAtUtc = update.ObservedAtUtc,
+                PlayerActivity = update.ClearPlayerActivity || mapChanged
+                    ? null
+                    : update.PlayerActivity ?? _current.PlayerActivity
             };
             _current = updated;
         }
@@ -164,7 +173,9 @@ public sealed class Aion2RuntimeService : IDisposable
 
         lock (_gate)
         {
-            if (string.Equals(_lastIdentityKey, identityKey, StringComparison.Ordinal))
+            var identityChanged = !string.Equals(_lastIdentityKey, identityKey, StringComparison.Ordinal);
+
+            if (!identityChanged)
             {
                 if (_current.ApiData is not null &&
                     DateTimeOffset.UtcNow - _current.ApiData.RetrievedAtUtc < ProfileRefreshInterval)
@@ -189,6 +200,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
                 ItemLevel = null,
+                PlayerActivity = identityChanged ? null : _current.PlayerActivity,
                 ApiMessage = "Персонажа визначено. Отримую додаткові дані для Discord…"
             };
             _current = updated;

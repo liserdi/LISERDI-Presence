@@ -10,9 +10,15 @@ public sealed record Aion2RuntimeSnapshot(
     int? CurrentMapId = null,
     int? PartySize = null,
     DateTimeOffset? SessionDataUpdatedAtUtc = null,
-    int? ItemLevel = null)
+    int? ItemLevel = null,
+    Aion2PlayerActivity? PlayerActivity = null)
 {
     public int? EffectiveItemLevel => ApiData?.ItemLevel ?? ItemLevel;
+
+    public Aion2PlayerActivity? ActivePlayerActivity =>
+        PlayerActivity is { } activity && activity.ExpiresAtUtc > DateTimeOffset.UtcNow
+            ? activity
+            : null;
 
     public string? LocationLabelUk => CurrentMapId is not { } mapId
         ? null
