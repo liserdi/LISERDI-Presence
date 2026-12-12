@@ -313,3 +313,10 @@ Project: src/Liserdi.Presence.Aion2.
 - Removed Application ID from the saved settings model. Existing settings files remain readable; the obsolete JSON field is ignored and all remaining preferences are preserved.
 - DiscordPresenceService now connects using the one shared built-in ID.
 - New release still requires CI and live verification of Rich Presence on another user's Discord client.
+
+
+## Update prompt WPF namespace fix — 2026-12-12
+
+- CI #73 caught ambiguous unqualified WPF/Windows Forms type names in the new confirmation dialog. Build did not proceed to tests or release.
+- Qualified the dialog's WPF controls, orientation, media brushes, font family and color types explicitly. This is a compile-only correction; prompt wording and update behavior are unchanged.
+- The shared Application ID change is part of the same pending validation sequence.

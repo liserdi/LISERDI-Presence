@@ -1,6 +1,6 @@
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
+using WpfControls = System.Windows.Controls;
+using WpfMedia = System.Windows.Media;
 
 namespace Liserdi.Presence.App;
 
@@ -16,39 +16,39 @@ internal sealed class UpdatePromptWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         ShowInTaskbar = true;
         Topmost = true;
-        FontFamily = new FontFamily("Segoe UI");
-        Background = Brushes.White;
+        FontFamily = new WpfMedia.FontFamily("Segoe UI");
+        Background = WpfMedia.Brushes.White;
 
-        var content = new StackPanel
+        var content = new WpfControls.StackPanel
         {
             Margin = new Thickness(24)
         };
 
-        content.Children.Add(new TextBlock
+        content.Children.Add(new WpfControls.TextBlock
         {
             Text = $"Доступна нова версія {version}",
             FontSize = 18,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(Color.FromRgb(37, 43, 53)),
+            Foreground = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(37, 43, 53)),
             TextWrapping = TextWrapping.Wrap
         });
 
-        content.Children.Add(new TextBlock
+        content.Children.Add(new WpfControls.TextBlock
         {
             Text = "Завантажити та встановити оновлення зараз? Після перевірки файлу програма закриється, оновиться й запуститься знову.",
             FontSize = 13,
             Margin = new Thickness(0, 10, 0, 20),
-            Foreground = new SolidColorBrush(Color.FromRgb(91, 99, 111)),
+            Foreground = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(91, 99, 111)),
             TextWrapping = TextWrapping.Wrap
         });
 
-        var buttons = new StackPanel
+        var buttons = new WpfControls.StackPanel
         {
-            Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Right
+            Orientation = WpfControls.Orientation.Horizontal,
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Right
         };
 
-        var laterButton = new Button
+        var laterButton = new WpfControls.Button
         {
             Content = "Пізніше",
             MinWidth = 100,
@@ -58,7 +58,7 @@ internal sealed class UpdatePromptWindow : Window
         };
         laterButton.Click += (_, _) => DialogResult = false;
 
-        var downloadButton = new Button
+        var downloadButton = new WpfControls.Button
         {
             Content = "Так, завантажити",
             MinWidth = 150,
