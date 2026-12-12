@@ -256,3 +256,12 @@ Project: src/Liserdi.Presence.Aion2.
 - Added TCP-flow integration test passed, covering out-of-order segment reassembly, heartbeat recognition, game-flow detection, frame decoding and active-character identity parsing.
 - Published public binary release `v0.4.69`: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.69.
 - CI verifies automated synthetic tests and release packaging only. A live AION 2 Global EU session with the user's Npcap adapter is still required to confirm that character detection and Discord Rich Presence work on the user's PC.
+
+
+## Self-update download file-lock fix — 2026-12-12
+
+- Found the exact Windows file-lock bug in AppUpdateService.DownloadUpdateAsync: the output FileStream was declared with `await using var`, so its `FileShare.None` handle remained open until the end of the try scope, while File.Move was called before that scope ended.
+- Moved the output stream into an inner `await using` scope so it is flushed and closed before the downloaded EXE is promoted from its partial path.
+- Changed partial and staged executable paths to include a fresh GUID and used FileMode.CreateNew / non-overwriting File.Move. This avoids collisions between concurrent app instances and never overwrites a staged executable that may be running as the updater helper.
+- SHA-256 validation and asset-size checks remain in place. Existing user settings and the installed executable are not changed during download.
+- Await CI and test the real auto-update flow from an older installed version to a newer release. A green CI run does not alone verify Windows file replacement behavior.

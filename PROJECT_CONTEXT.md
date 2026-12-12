@@ -242,3 +242,11 @@ Npcap при цьому все одно встановлюється окрем�
 - New TCP-flow integration test passes with out-of-order segment delivery, 3 heartbeat markers, frame decoding and active-character identity parsing.
 - Removed Npcap native device-statistics polling from the capture-health timer and client-initiated Discord IPC PING. Discord-initiated PING handling (PONG reply) remains.
 - Technical diagnostics now show the capture stages. The user's live Global EU test is still outstanding; do not describe character detection as fixed until it is confirmed on the user's PC.
+
+
+## Auto-update file-lock fix — 2026-12-12
+
+- Exact cause found in AppUpdateService.DownloadUpdateAsync: the output FileStream used FileShare.None and was still open when File.Move attempted to rename the partial download. On Windows that can throw the reported "The process cannot access the file because it is being used by another process" IOException.
+- Fixed by closing the output stream in an inner await-using scope before moving the file.
+- Partial and completed staged EXE names now include a GUID; FileMode.CreateNew and non-overwriting File.Move prevent collisions across concurrent instances or already running updater helper files.
+- SHA-256 and expected-size validation remain unchanged. New CI and a real Windows update test are required before considering the issue fully resolved.

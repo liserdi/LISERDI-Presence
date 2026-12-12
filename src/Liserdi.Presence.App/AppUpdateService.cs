@@ -162,15 +162,15 @@ internal static class AppUpdateService
 
         Directory.CreateDirectory(updateDirectory);
 
-        var fileName = $"LISERDI-Presence-{release.Version.Major}.{release.Version.Minor}.{release.Version.Build}.exe";
-        var finalPath = Path.Combine(updateDirectory, fileName);
-        if (File.Exists(finalPath) &&
-            await FileHasExpectedHashAsync(finalPath, release.Sha256, cancellationToken).ConfigureAwait(false))
-        {
-            return finalPath;
-        }
-
+        // Each download gets its own paths. This prevents two running app instances
+        // or a previous updater helper from contending for the same staged EXE.
+        var downloadId = Guid.NewGuid().ToString("N");
+        var versionLabel = $"{release.Version.Major}.{release.Version.Minor}.{release.Version.Build}";
+        var finalPath = Path.Combine(
+            updateDirectory,
+            $"LISERDI-Presence-{versionLabel}-{downloadId}.exe");
         var partialPath = finalPath + ".download";
+
         try
         {
             using var response = await HttpClient.GetAsync(
@@ -189,55 +189,61 @@ internal static class AppUpdateService
             await using var input = await response.Content
                 .ReadAsStreamAsync(cancellationToken)
                 .ConfigureAwait(false);
-            await using var output = new FileStream(
-                partialPath,
-                FileMode.Create,
-                FileAccess.Write,
-                FileShare.None,
-                128 * 1024,
-                FileOptions.Asynchronous | FileOptions.SequentialScan);
 
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             var buffer = new byte[128 * 1024];
             long totalBytes = 0;
 
-            while (true)
+            // Close the exclusively locked output stream before moving the file.
+            // On Windows, moving a file while this FileShare.None handle is open fails
+            // with "The process cannot access the file because it is being used by another process".
+            await using (var output = new FileStream(
+                partialPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                128 * 1024,
+                FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
-                var read = await input.ReadAsync(buffer.AsMemory(), cancellationToken)
-                    .ConfigureAwait(false);
-                if (read == 0)
+                while (true)
                 {
-                    break;
+                    var read = await input.ReadAsync(buffer.AsMemory(), cancellationToken)
+                        .ConfigureAwait(false);
+                    if (read == 0)
+                    {
+                        break;
+                    }
+
+                    totalBytes += read;
+                    if (totalBytes > MaximumAssetBytes)
+                    {
+                        throw new InvalidDataException("Файл оновлення перевищив максимальний дозволений розмір.");
+                    }
+
+                    hash.AppendData(buffer, 0, read);
+                    await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken)
+                        .ConfigureAwait(false);
+                    progress?.Report(totalBytes);
                 }
 
-                totalBytes += read;
-                if (totalBytes > MaximumAssetBytes)
-                {
-                    throw new InvalidDataException("Файл оновлення перевищив максимальний дозволений розмір.");
-                }
-
-                hash.AppendData(buffer, 0, read);
-                await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken)
-                    .ConfigureAwait(false);
-                progress?.Report(totalBytes);
+                await output.FlushAsync(cancellationToken).ConfigureAwait(false);
             }
-
-            await output.FlushAsync(cancellationToken).ConfigureAwait(false);
 
             if (totalBytes != release.AssetSize)
             {
                 throw new InvalidDataException("Завантажений файл має неочікуваний розмір.");
             }
 
-            var actualHash = Convert.ToHexString(hash.GetHashAndReset()).ToLowerInvariant();
+            var actualHash = hash.GetHashAndReset();
             var expectedBytes = Convert.FromHexString(release.Sha256);
-            var actualBytes = Convert.FromHexString(actualHash);
-            if (!CryptographicOperations.FixedTimeEquals(expectedBytes, actualBytes))
+            if (!CryptographicOperations.FixedTimeEquals(expectedBytes, actualHash))
             {
                 throw new InvalidDataException("SHA-256 не збігся. Файл оновлення відхилено.");
             }
 
-            File.Move(partialPath, finalPath, overwrite: true);
+            // The destination name is unique and does not overwrite a file that
+            // could already be in use by an updater process.
+            File.Move(partialPath, finalPath);
             return finalPath;
         }
         catch
@@ -251,34 +257,15 @@ internal static class AppUpdateService
             }
             catch (IOException)
             {
-                // A partial download is harmless and will be replaced on the next attempt.
+                // A partial download is harmless; a later attempt uses a fresh unique path.
             }
             catch (UnauthorizedAccessException)
             {
-                // A partial download is harmless and will be replaced on the next attempt.
+                // A partial download is harmless; a later attempt uses a fresh unique path.
             }
 
             throw;
         }
-    }
-
-    private static async Task<bool> FileHasExpectedHashAsync(
-        string path,
-        string expectedHash,
-        CancellationToken cancellationToken)
-    {
-        await using var stream = new FileStream(
-            path,
-            FileMode.Open,
-            FileAccess.Read,
-            FileShare.Read,
-            128 * 1024,
-            FileOptions.Asynchronous | FileOptions.SequentialScan);
-
-        var actualHash = await SHA256.HashDataAsync(stream, cancellationToken)
-            .ConfigureAwait(false);
-        var expectedBytes = Convert.FromHexString(expectedHash);
-        return CryptographicOperations.FixedTimeEquals(expectedBytes, actualHash);
     }
 
     private static HttpClient CreateHttpClient()
