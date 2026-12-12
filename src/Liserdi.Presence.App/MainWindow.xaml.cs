@@ -169,6 +169,12 @@ public partial class MainWindow : Window
             }
         };
 
+        icon.BalloonTipClicked += (_, _) => _ = Dispatcher.InvokeAsync(() =>
+        {
+            MainTabs.SelectedIndex = 1;
+            RestoreFromTray();
+        });
+
         return icon;
     }
 
@@ -567,6 +573,7 @@ public partial class MainWindow : Window
             UpdateStatusText.Text = $"Версію {release.Version} завантажено та перевірено. Можна перезапустити програму.";
             RestartUpdateButton.Visibility = Visibility.Visible;
             RestartUpdateButton.IsEnabled = true;
+            NotifyUpdateReady(release.Version);
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
@@ -589,6 +596,14 @@ public partial class MainWindow : Window
                 CheckUpdatesButton.Content = "Перевірити оновлення";
             }
         }
+    }
+
+    private void NotifyUpdateReady(Version version)
+    {
+        _trayIcon.BalloonTipTitle = "LISERDI Presence — оновлення готове";
+        _trayIcon.BalloonTipText =
+            $"Версію {version} завантажено та перевірено. Натисни це сповіщення, щоб відкрити кнопку перезапуску.";
+        _trayIcon.ShowBalloonTip(5000);
     }
 
     private async void CheckUpdates_Click(object sender, RoutedEventArgs e)

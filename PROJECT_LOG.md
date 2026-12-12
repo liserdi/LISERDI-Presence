@@ -224,3 +224,10 @@ Project: src/Liserdi.Presence.Aion2.
 - Added independent toggles for class emblem and session timer. Existing settings retain enabled-by-default class emblem and timer defaults when these new properties are absent from old settings JSON.
 - Updated the local Discord preview and README to describe the additional controls. UI wording uses “ім’я героя” / “рівень героя”, not “персонаж”.
 - This feature update requires CI validation; character level is omitted whenever the NCSOFT profile does not return that field.
+
+
+## Update notification from system tray — 2026-12-12
+
+- When a new release has been downloaded and SHA-256 verified, the app now shows a system-tray balloon notification. Clicking it opens the Settings tab where the user can choose “Перезапустити та оновити”.
+- The update remains non-forced: the user controls when the app restarts.
+- Build validation pending in CI.

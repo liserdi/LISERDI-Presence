@@ -111,7 +111,8 @@
             </Grid>
         </Border>
 
-        <TabControl Grid.Row="2"
+        <TabControl x:Name="MainTabs"
+                    Grid.Row="2"
                     Background="{StaticResource SurfaceBrush}"
                     BorderBrush="{StaticResource BorderBrush}"
                     BorderThickness="1"
