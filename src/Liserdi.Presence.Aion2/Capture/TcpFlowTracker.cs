@@ -10,6 +10,7 @@ public sealed class TcpFlowTracker
     private const int MaximumOutOfOrderDistance = 64 * 1024;
     private const int MaximumCandidateBytes = 256 * 1024;
     private static readonly TimeSpan FlowLifetime = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan GapTimeout = TimeSpan.FromSeconds(2);
 
     private readonly Dictionary<Aion2FlowKey, FlowState> _flows = new();
     private readonly object _gate = new();
@@ -38,6 +39,12 @@ public sealed class TcpFlowTracker
         {
             Prune(receivedAtUtc);
 
+            // A SYN starts a new connection, even when Windows reuses the same ports.
+            if (isSyn)
+            {
+                _flows.Remove(key);
+            }
+
             if (!_flows.TryGetValue(key, out var flow))
             {
                 if (_flows.Count >= MaximumFlows)
@@ -50,12 +57,14 @@ public sealed class TcpFlowTracker
             }
 
             flow.LastSeenAtUtc = receivedAtUtc;
-            if (isFinOrReset)
+
+            var newlyOrdered = flow.Reassemble(sequenceNumber, isSyn, payload, receivedAtUtc, out var skippedGap);
+            if (skippedGap)
             {
-                flow.CloseRequested = true;
+                // Bytes were lost by the capture driver: the decoder must find a new frame boundary.
+                flow.Decoder.Reset();
             }
 
-            var newlyOrdered = flow.Reassemble(sequenceNumber, isSyn, payload);
             foreach (var segment in newlyOrdered)
             {
                 if (flow.IsGameFlow)
@@ -77,7 +86,7 @@ public sealed class TcpFlowTracker
                 }
             }
 
-            if (flow.CloseRequested && !flow.IsGameFlow)
+            if (isFinOrReset)
             {
                 _flows.Remove(key);
             }
@@ -105,10 +114,19 @@ public sealed class TcpFlowTracker
 
     private void Prune(DateTimeOffset now)
     {
-        var expired = _flows
-            .Where(pair => now - pair.Value.LastSeenAtUtc > FlowLifetime)
-            .Select(pair => pair.Key)
-            .ToArray();
+        List<Aion2FlowKey>? expired = null;
+        foreach (var pair in _flows)
+        {
+            if (now - pair.Value.LastSeenAtUtc > FlowLifetime)
+            {
+                (expired ??= []).Add(pair.Key);
+            }
+        }
+
+        if (expired is null)
+        {
+            return;
+        }
 
         foreach (var key in expired)
         {
@@ -139,6 +157,7 @@ public sealed class TcpFlowTracker
         private int _scannedLength;
         private int _heartbeatCount;
         private uint? _nextSequence;
+        private DateTimeOffset? _gapSinceUtc;
 
         public FlowState(
             Action<Aion2CharacterIdentity> identitySink,
@@ -151,10 +170,15 @@ public sealed class TcpFlowTracker
         public Aion2FrameDecoder Decoder { get; } = new();
         public DateTimeOffset LastSeenAtUtc { get; set; }
         public bool IsGameFlow { get; private set; }
-        public bool CloseRequested { get; set; }
 
-        public List<byte[]> Reassemble(uint sequenceNumber, bool isSyn, ReadOnlySpan<byte> payload)
+        public List<byte[]> Reassemble(
+            uint sequenceNumber,
+            bool isSyn,
+            ReadOnlySpan<byte> payload,
+            DateTimeOffset receivedAtUtc,
+            out bool skippedGap)
         {
+            skippedGap = false;
             var ready = new List<byte[]>(2);
             if (isSyn)
             {
@@ -168,10 +192,9 @@ public sealed class TcpFlowTracker
 
             var dataSequence = sequenceNumber + (isSyn ? 1u : 0u);
             _nextSequence ??= dataSequence;
-            var expected = _nextSequence.Value;
-            var delta = unchecked((int)(dataSequence - expected));
+            var delta = unchecked((int)(dataSequence - _nextSequence.Value));
 
-            if (delta < 0)
+            if (delta <= 0)
             {
                 var overlap = -(long)delta;
                 if (overlap >= payload.Length)
@@ -179,41 +202,83 @@ public sealed class TcpFlowTracker
                     return ready;
                 }
 
-                payload = payload[(int)overlap..];
-                dataSequence = expected;
-                delta = 0;
+                AppendContiguous(payload[(int)overlap..], ready);
+                DrainPending(ready);
+                _gapSinceUtc = _outOfOrder.Count == 0 ? null : receivedAtUtc;
+                return ready;
             }
 
-            if (delta > 0)
+            var tooFar = delta > MaximumOutOfOrderDistance;
+            if (!tooFar)
             {
-                if (delta <= MaximumOutOfOrderDistance &&
-                    _outOfOrder.Count < MaximumPendingSegments &&
-                    !_outOfOrder.ContainsKey(dataSequence))
+                if (!_outOfOrder.TryGetValue(dataSequence, out var existing) || existing.Length < payload.Length)
                 {
                     _outOfOrder[dataSequence] = payload.ToArray();
                 }
 
-                return ready;
+                _gapSinceUtc ??= receivedAtUtc;
+                if (_outOfOrder.Count < MaximumPendingSegments &&
+                    receivedAtUtc - _gapSinceUtc.Value < GapTimeout)
+                {
+                    return ready;
+                }
             }
 
-            AppendContiguous(dataSequence, payload, ready);
-            while (_outOfOrder.Remove(_nextSequence!.Value, out var pending))
+            // The missing segment will not arrive. Continue after the gap instead of stalling forever.
+            skippedGap = true;
+            if (tooFar)
             {
-                AppendContiguous(_nextSequence.Value, pending, ready);
+                _outOfOrder.Clear();
+                _nextSequence = dataSequence;
+                AppendContiguous(payload, ready);
+            }
+            else
+            {
+                var expected = _nextSequence.Value;
+                _nextSequence = _outOfOrder.Keys.MinBy(sequence => unchecked((int)(sequence - expected)));
+                DrainPending(ready);
             }
 
+            _gapSinceUtc = _outOfOrder.Count == 0 ? null : receivedAtUtc;
             return ready;
         }
 
-        private void AppendContiguous(uint sequenceNumber, ReadOnlySpan<byte> payload, List<byte[]> ready)
+        private void DrainPending(List<byte[]> ready)
         {
-            _nextSequence = sequenceNumber + (uint)payload.Length;
+            while (_outOfOrder.Count > 0)
+            {
+                uint? match = null;
+                foreach (var sequence in _outOfOrder.Keys)
+                {
+                    if (unchecked((int)(sequence - _nextSequence!.Value)) <= 0)
+                    {
+                        match = sequence;
+                        break;
+                    }
+                }
+
+                if (match is not uint found || !_outOfOrder.Remove(found, out var pending))
+                {
+                    return;
+                }
+
+                var overlap = unchecked((int)(_nextSequence!.Value - found));
+                if (overlap < pending.Length)
+                {
+                    AppendContiguous(pending.AsSpan(overlap), ready);
+                }
+            }
+        }
+
+        private void AppendContiguous(ReadOnlySpan<byte> payload, List<byte[]> ready)
+        {
+            _nextSequence = _nextSequence!.Value + (uint)payload.Length;
             ready.Add(payload.ToArray());
         }
 
         public bool AppendCandidate(ReadOnlySpan<byte> data, DateTimeOffset receivedAtUtc)
         {
-            _candidateBuffer.AddRange(data.ToArray());
+            _candidateBuffer.AddRange(data);
 
             for (var index = Math.Max(0, _scannedLength - 2);
                  index + 2 < _candidateBuffer.Count;

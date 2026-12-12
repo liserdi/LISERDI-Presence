@@ -6,42 +6,27 @@ namespace Liserdi.Presence.App;
 
 internal sealed class DiscordPresenceService : IAsyncDisposable
 {
+    // Re-sending the same activity (with the same start time) detects a restarted Discord.
+    private static readonly TimeSpan RepublishInterval = TimeSpan.FromSeconds(60);
+
     private DiscordIpcClient? _client;
-    private string? _applicationId;
     private string? _publishedStateKey;
     private string? _sessionIdentityKey;
     private DateTimeOffset? _sessionStartedAtUtc;
     private DateTimeOffset _retryAfter = DateTimeOffset.MinValue;
-    private DateTimeOffset _lastIpcProbeAtUtc = DateTimeOffset.MinValue;
+    private DateTimeOffset _publishedAtUtc = DateTimeOffset.MinValue;
+    private bool _republishDue;
 
     public string Status { get; private set; } = "Підключаюся до Discord…";
 
     public bool IsConnected => _client?.IsConnected == true;
 
-    public async Task CheckConnectionAsync(CancellationToken cancellationToken = default)
+    public Task CheckConnectionAsync(CancellationToken cancellationToken = default)
     {
-        if (_client is null ||
-            DateTimeOffset.UtcNow - _lastIpcProbeAtUtc < TimeSpan.FromSeconds(10))
-        {
-            return;
-        }
-
-        try
-        {
-            await _client.PingAsync(cancellationToken).ConfigureAwait(false);
-            _lastIpcProbeAtUtc = DateTimeOffset.UtcNow;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception exception) when (
-            exception is IOException or TimeoutException or JsonException)
-        {
-            await DisconnectAsync().ConfigureAwait(false);
-            _retryAfter = DateTimeOffset.UtcNow.AddSeconds(5);
-            Status = $"Втрачено зв’язок із Discord. Перепідключаюся… ({exception.Message})";
-        }
+        cancellationToken.ThrowIfCancellationRequested();
+        _republishDue = _publishedStateKey is not null &&
+            DateTimeOffset.UtcNow - _publishedAtUtc >= RepublishInterval;
+        return Task.CompletedTask;
     }
 
     public async Task RefreshAsync(
@@ -50,14 +35,6 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         CancellationToken cancellationToken = default)
     {
         var identity = snapshot.Identity;
-        const string applicationId = DiscordApplication.ApplicationId;
-
-        if (!string.Equals(_applicationId, applicationId, StringComparison.Ordinal))
-        {
-            await ClearAndDisconnectAsync(cancellationToken).ConfigureAwait(false);
-            _applicationId = applicationId;
-            _retryAfter = DateTimeOffset.MinValue;
-        }
 
         if (_client is { IsConnected: false })
         {
@@ -73,7 +50,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
             try
             {
-                _client = await DiscordIpcClient.ConnectAsync(applicationId, cancellationToken)
+                _client = await DiscordIpcClient.ConnectAsync(DiscordApplication.ApplicationId, cancellationToken)
                     .ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -81,7 +58,8 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
                 throw;
             }
             catch (Exception exception) when (
-                exception is IOException or UnauthorizedAccessException or TimeoutException)
+                exception is IOException or UnauthorizedAccessException or TimeoutException
+                    or OperationCanceledException)
             {
                 _retryAfter = DateTimeOffset.UtcNow.AddSeconds(5);
                 Status = exception is DiscordRpcException
@@ -108,11 +86,9 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
                     throw;
                 }
                 catch (Exception exception) when (
-                    exception is IOException or TimeoutException or JsonException)
+                    exception is IOException or TimeoutException or JsonException or OperationCanceledException)
                 {
-                    await DisconnectAsync().ConfigureAwait(false);
-                    _retryAfter = DateTimeOffset.UtcNow.AddSeconds(5);
-                    Status = "Втрачено зв’язок із Discord. Перепідключаюся…";
+                    await DropConnectionAsync().ConfigureAwait(false);
                     return;
                 }
             }
@@ -130,7 +106,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
         var sessionStartedAtUtc = _sessionStartedAtUtc ?? identity.DetectedAtUtc;
         var stateKey = BuildStateKey(snapshot, settings);
-        if (string.Equals(_publishedStateKey, stateKey, StringComparison.Ordinal))
+        if (!_republishDue && string.Equals(_publishedStateKey, stateKey, StringComparison.Ordinal))
         {
             Status = $"Discord підключено · {identity.ClassNameUk}";
             return;
@@ -146,6 +122,8 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
                 .ConfigureAwait(false);
 
             _publishedStateKey = stateKey;
+            _publishedAtUtc = DateTimeOffset.UtcNow;
+            _republishDue = false;
             Status = $"Discord підключено · {identity.ClassNameUk}";
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -153,12 +131,18 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             throw;
         }
         catch (Exception exception) when (
-            exception is IOException or TimeoutException or JsonException)
+            exception is IOException or TimeoutException or JsonException or OperationCanceledException)
         {
-            await DisconnectAsync().ConfigureAwait(false);
-            _retryAfter = DateTimeOffset.UtcNow.AddSeconds(5);
-            Status = $"Втрачено зв'язок із Discord. Перепідключаюся… ({exception.Message})";
+            // A response timeout leaves an unread frame in the pipe, so reconnect.
+            await DropConnectionAsync().ConfigureAwait(false);
         }
+    }
+
+    private async Task DropConnectionAsync()
+    {
+        await DisconnectAsync().ConfigureAwait(false);
+        _retryAfter = DateTimeOffset.UtcNow.AddSeconds(5);
+        Status = "Втрачено зв’язок із Discord. Перепідключаюся…";
     }
 
     private static string BuildStateKey(
@@ -189,14 +173,25 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             settings.ShowSessionTimer);
     }
 
-    private async Task ClearAndDisconnectAsync(CancellationToken cancellationToken)
+    private async Task DisconnectAsync()
+    {
+        if (_client is not null)
+        {
+            await _client.DisposeAsync().ConfigureAwait(false);
+            _client = null;
+        }
+
+        _publishedStateKey = null;
+        _republishDue = false;
+    }
+
+    public async ValueTask DisposeAsync()
     {
         if (_client is not null)
         {
             try
             {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                timeout.CancelAfter(TimeSpan.FromSeconds(1));
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(1));
                 await _client.ClearPresenceAsync(timeout.Token).ConfigureAwait(false);
             }
             catch (Exception exception) when (
@@ -207,25 +202,5 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         }
 
         await DisconnectAsync().ConfigureAwait(false);
-        _applicationId = null;
-        _publishedStateKey = null;
-        _retryAfter = DateTimeOffset.MinValue;
-    }
-
-    private async Task DisconnectAsync()
-    {
-        if (_client is not null)
-        {
-            await _client.DisposeAsync().ConfigureAwait(false);
-            _client = null;
-        }
-
-        _publishedStateKey = null;
-        _lastIpcProbeAtUtc = DateTimeOffset.MinValue;
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        await ClearAndDisconnectAsync(CancellationToken.None).ConfigureAwait(false);
     }
 }

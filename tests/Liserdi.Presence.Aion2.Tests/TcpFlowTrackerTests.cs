@@ -1,0 +1,64 @@
+using System.Buffers.Binary;
+using System.Net;
+using System.Text;
+using Liserdi.Presence.Aion2.Capture;
+using Liserdi.Presence.Aion2.Models;
+using Xunit;
+
+namespace Liserdi.Presence.Aion2.Tests;
+
+public sealed class TcpFlowTrackerTests
+{
+    private static readonly Aion2FlowKey Flow = new(
+        IPAddress.Parse("203.0.113.10"), 443, IPAddress.Parse("192.0.2.25"), 51515);
+
+    private static readonly DateTimeOffset Start = DateTimeOffset.Parse("2026-12-12T06:00:00Z");
+
+    [Fact]
+    public void ReassemblesOutOfOrderSegments()
+    {
+        var tracker = new TcpFlowTracker();
+        var identities = new List<Aion2CharacterIdentity>();
+        tracker.IdentityDetected += identities.Add;
+        byte[] stream = [.. Heartbeat(), .. Heartbeat(), .. Heartbeat(), .. Identity()];
+        var split = stream.Length / 2;
+
+        tracker.AcceptSegment(Flow, 1000, true, false, [], Start);
+        tracker.AcceptSegment(Flow, 1001u + (uint)split, false, false, stream.AsSpan(split), Start);
+        tracker.AcceptSegment(Flow, 1001, false, false, stream.AsSpan(0, split), Start);
+
+        Assert.Equal("LISERDI", Assert.Single(identities).CharacterName);
+    }
+
+    [Fact]
+    public void RecoversWhenASegmentIsLostForever()
+    {
+        var tracker = new TcpFlowTracker();
+        var identities = new List<Aion2CharacterIdentity>();
+        tracker.IdentityDetected += identities.Add;
+        byte[] head = [.. Heartbeat(), .. Heartbeat(), .. Heartbeat()];
+        byte[] afterGap = [.. Heartbeat(), .. Identity()];
+        var gapStart = 1001u + (uint)head.Length;
+
+        tracker.AcceptSegment(Flow, 1000, true, false, [], Start);
+        tracker.AcceptSegment(Flow, 1001, false, false, head, Start);
+        tracker.AcceptSegment(Flow, gapStart + 50, false, false, afterGap, Start);
+        Assert.Empty(identities);
+
+        tracker.AcceptSegment(
+            Flow, gapStart + 50 + (uint)afterGap.Length, false, false, Heartbeat(), Start.AddSeconds(3));
+
+        Assert.Single(identities);
+    }
+
+    private static byte[] Heartbeat() => [0x0E, 0x00, 0x36, 0, 0, 0, 0, 0, 0, 0, 0];
+
+    private static byte[] Identity()
+    {
+        var name = Encoding.UTF8.GetBytes("LISERDI");
+        var server = new byte[2];
+        BinaryPrimitives.WriteUInt16LittleEndian(server, 1301);
+        byte[] body = [0x40, 0, 0, 0, 0, 0x01, (byte)name.Length, .. name, .. server, 5, 0, 0, 0];
+        return [(byte)(body.Length + 6), 0x33, 0x36, .. body];
+    }
+}
