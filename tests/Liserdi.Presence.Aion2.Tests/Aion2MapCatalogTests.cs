@@ -144,6 +144,7 @@ public sealed class Aion2MapCatalogTests
     [InlineData(320074, null, true)]
     [InlineData(20, null, false)]
     [InlineData(1011, null, false)]
+    [InlineData(152001, null, false)]
     [InlineData(600002, null, true)]
     [InlineData(1010, null, false)]
     public void InstanceDetectionUsesContentTypeAndMapFallback(int mapId, int? contentCode, bool expected)

@@ -349,3 +349,10 @@ Npcap при цьому все одно встановлюється окрем�
 - Trial records preserve difficulty in the location name: Depository of Fates (910041–910046) and Chamber of the Dead (910061–910067). Chalice of Muspel has separate map IDs for the 4500 and 4300 equipment-level variants (620021 and 620022).
 - IDs and English titles were checked against individual AION 2 Global pages in https://aion2.gaming.tools/maps. It is a community-maintained reference, not an official NCSOFT source. Unknown IDs continue to produce no label; do not guess missing IDs from sequence patterns.
 - Live in-game validation remains pending. If a location still fails to appear, compare its observed map ID against this catalogue first, then investigate capture/decoder behavior.
+
+### Map-catalogue test correction — 2026-12-12
+
+- CI #112 caught omitted map dictionary rows for Eltnen and several high-level instance IDs; the build succeeded but tests failed, so no release was published.
+- The missing rows were added, and fallback instance classification now uses exact verified IDs for mixed map families so strongholds are not accidentally treated as dungeons.
+- The next Windows CI run must pass before distributing the new map catalogue.
+

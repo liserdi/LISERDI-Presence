@@ -14,6 +14,7 @@ public static class Aion2MapCatalog
             [22] = ("Chaotic Middle Reshanta", "Середня хаотична Решанта"),
             [23] = ("Chaotic Outer Reshanta", "Зовнішня хаотична Решанта"),
             [1010] = ("Verteron", "Вертерон"),
+            [1011] = ("Eltnen", "Ельтнен"),
             [1110] = ("Altgard", "Альтґард"),
 
             [100001] = ("Poeta", "Поета"),
@@ -139,6 +140,16 @@ public static class Aion2MapCatalog
             [620021] = ("Chalice of Muspel (Item Level 4500)", "Чаша Муспеля (спорядження 4500)"),
             [620022] = ("Chalice of Muspel (Item Level 4300)", "Чаша Муспеля (спорядження 4300)"),
 
+            [800015] = ("Aullaeu Funeral Island", "Поховальний острів Ауллеу"),
+            [800021] = ("Contaminated Slime Purification Experiment Site", "Місце експерименту з очищення зараженого слизу"),
+            [800022] = ("Cedric's Tombstone", "Надгробок Седрика"),
+            [820040] = ("Chloris's Dwelling", "Оселя Хлоріс"),
+            [850000] = ("Calderon Canyon", "Каньйон Кальдерона"),
+            [850006] = ("Crash Site Cave", "Печера місця падіння"),
+            [850010] = ("Black Claw Storage", "Сховище Чорного Кігтя"),
+            [870021] = ("Burned Village", "Спалене селище"),
+            [870032] = ("Cave of Past Fragments", "Печера уламків минулого"),
+
             [910041] = ("Depository of Fates (Easy)", "Сховище доль (легкий)"),
             [910042] = ("Depository of Fates (Normal)", "Сховище доль (звичайний)"),
             [910043] = ("Depository of Fates (Hard)", "Сховище доль (складний)"),
@@ -193,6 +204,25 @@ public static class Aion2MapCatalog
         return IsInstanceMapId(mapId);
     }
 
+    private static readonly HashSet<int> AdditionalDungeonMapIds =
+    [
+        100_001,
+        100_002,
+        101_012,
+        101_020,
+        101_039,
+        110_005,
+        111_004,
+        111_026,
+        142_019,
+        142_020,
+        142_021,
+        142_101,
+        151_006,
+        153_005,
+        154_001
+    ];
+
     private static bool IsInstanceMapId(int? mapId)
     {
         if (mapId is not int id)
@@ -200,17 +230,12 @@ public static class Aion2MapCatalog
             return false;
         }
 
-        return id is >= 100_001 and < 100_100
-            or >= 101_000 and < 101_100
-            or >= 110_000 and < 110_100
-            or >= 111_000 and < 111_100
-            or >= 142_000 and < 143_000
-            or >= 151_000 and < 155_000
-            or >= 200_000 and < 220_000
-            or 400_001
-            or >= 310_000 and < 310_100
-            or >= 320_000 and < 320_100
-            or >= 600_000 and < 700_000
-            or >= 800_000 and < 1_000_000;
+        return AdditionalDungeonMapIds.Contains(id)
+            || (id is >= 200_000 and < 220_000
+                or 400_001
+                or >= 310_000 and < 310_100
+                or >= 320_000 and < 320_100
+                or >= 600_000 and < 700_000
+                or >= 800_000 and < 1_000_000);
     }
 }
