@@ -292,3 +292,12 @@ Npcap при цьому все одно встановлюється окрем�
 - Додано окремий Windows App test project. Він перевіряє порядок полів, дію разом із локацією, невідому карту, відображення локації без активності та ліміт Discord у 128 символів.
 - Парсер, визначення активностей, таймер та логіка визначення типу карти не змінювалися.
 - CI №88 має перевірити поточну реалізацію. Після збірки потрібна також візуальна перевірка в Discord Desktop.
+
+
+## Latest handoff — 2026-12-12
+
+- Current work is on `main`; latest feature changes are committed directly there.
+- Discord stat display now uses `CP` (Combat Power) and `GS` (Gear Score), compacted to whole thousands (e.g. 134590 -> 134К). Settings labels match these names.
+- AION 2 map ID/content code are now retained during active-character/twin switches, while character-specific API/party/gear/activity data is reset. A full game-client shutdown still clears the session.
+- Hidden capture diagnostics now report counts for map, activity and party updates, plus the last decoded map ID/content code. Ask for a screenshot of the expanded `Технічна діагностика` only if the map is still missing after installing the next release.
+- Regression tests cover compact CP/GS output, map retention on character change and map-event diagnostics. Await Windows CI for compile/test/publish confirmation before sharing a new EXE.
