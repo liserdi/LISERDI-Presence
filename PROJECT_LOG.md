@@ -464,3 +464,18 @@ Project: src/Liserdi.Presence.Aion2.
 - Added a one-time first-run guide for Npcap, Discord Desktop and AION 2. If started in the system tray, it waits until the user opens the app.
 - Update consent prompt now displays a concise summary of the public release notes before the user approves the download.
 - All new work must pass Windows build/tests and release publication before distributing the executable. Live party lifecycle verification is still required on Global EU.
+
+
+## CI #117 WPF compile correction — 2026-12-12
+
+- The first Developer Mode / first-run wizard build (#117) found two WPF enum name collisions in the setup window and an ambiguous Clipboard class because the app also references WinForms for the tray icon.
+- Qualified WPF HorizontalAlignment and System.Windows.Clipboard explicitly.
+- The failed run did not publish an executable. CI #118 then passed Restore, Build, Test, self-contained Windows x64 publish, artifact upload and public release.
+
+## Release highlights
+
+- Виправлено кількість учасників: Discord тепер показує фактичну групу у форматі «Група 3/5», а не вільні місця кімнати Group Finder.
+- Додано необов’язковий режим розробника з розширеною діагностикою; у звичайному режимі технічні лічильники приховані.
+- Додано копіювання діагностичного звіту з фільтрацією імені героя, ID сервера та без мережевих пакетів.
+- Додано одноразовий майстер першого запуску з поясненням Npcap, Discord Desktop та запуску AION 2.
+- Перед підтвердженням оновлення тепер показується короткий перелік змін релізу.

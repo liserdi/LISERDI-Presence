@@ -5,7 +5,7 @@
 
 ## 1. З чого починати наступний чат
 
-**Актуальність на 12.12.2026:** останній повністю перевірений стан перед розширенням каталогу — CI #111 успішний, публічний реліз v0.4.111. Поточна зміна розширює словник мап і має пройти новий Windows CI перед публікацією наступного релізу. Завжди перевіряти фактичний останній Actions run і release endpoint, а не покладатися на цей знімок.
+**Актуальність на 12.12.2026:** останній перевірений стан — main commit a742f08643a5fb68182fd3b429b4d1b8187fde3c, CI #118 успішний, публічний реліз v0.4.118. Він містить виправлення лічильника групи, прихований Developer Mode, копіювання приватного діагностичного звіту, майстер першого запуску та діалог оновлення. Наступний реліз автоматизує короткі release notes з PROJECT_LOG.md. Завжди перевіряти фактичний останній Actions run і release endpoint, а не покладатися на цей знімок.
 
 **Discord integration:** shared Application ID is embedded in `DiscordApplication.cs`; players must not enter or provide their own ID.
 
@@ -38,19 +38,18 @@ https://github.com/liserdi/LISERDI-Presence-Releases
 
 Стан, перевірений 12.12.2026:
 - Головна гілка: main.
-- Останній перевірений коміт із кодовими змінами: `3946929c33174445533672003b5c06ff1dcad6f1` (Application ID та оновлювач). Після нього `main` містить документаційний коміт `4e9ba9cd8999cd472212541bee31a3a67db172b5`; це HEAD на момент оновлення цього контексту.
-- GitHub Actions run #75 завершився успішно: Restore, Build, Test, self-contained Windows x64 publish, artifact upload і public release publication.
-- Публічний реліз: v0.4.75.
-- EXE: LISERDI-Presence.exe. Розмір self-contained артефакту — 75 689 726 байт (приблизно 72,2 MiB).
-- SHA-256 EXE: 49b79fae9bab8ed7bba32273dcde3fa00c369fb44bd112a348a8e16fcc4679bb.
-- Публічний реліз містить EXE та SHA256SUMS.txt.
-- Вихідний код лишається приватним.
-- Живий тест автооновлення на Windows (відмова, згода, заміна EXE, перезапуск і rollback) ще потрібен.
+- Перевірений HEAD: a742f08643a5fb68182fd3b429b4d1b8187fde3c.
+- GitHub Actions run #118 успішний: Restore, Build, Test, self-contained Windows x64 publish, artifact upload і public release publication.
+- Публічний реліз: v0.4.118.
+- EXE: LISERDI-Presence.exe, 75 706 611 байт (~72,2 MiB).
+- SHA-256 EXE: dd4d33289b1a9f148a0bec257def9a491778ca9d37165d19b3ada6236a3a9a4f.
+- Публічний реліз містить EXE та SHA256SUMS.txt; вихідний код лишається приватним.
+- Автооновлення показує release body перед підтвердженням завантаження. Живий end-to-end тест автооновлення на Windows (відмова, згода, заміна EXE, перезапуск і rollback) ще потрібен.
 
 Посилання:
-- CI #75: https://github.com/liserdi/LISERDI-Voice/actions/runs/48950487783
-- Коміт змін Application ID та оновлювача: https://github.com/liserdi/LISERDI-Voice/commit/3946929c33174445533672003b5c06ff1dcad6f1
-- Реліз v0.4.75: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.75
+- CI #118: https://github.com/liserdi/LISERDI-Voice/actions/runs/49016715361
+- Коміт: https://github.com/liserdi/LISERDI-Voice/commit/a742f08643a5fb68182fd3b429b4d1b8187fde3c
+- Реліз v0.4.118: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.118
 
 Публікація в інший репозиторій використовує GitHub Actions secret з назвою PRESENCE_RELEASES_TOKEN. Він має бути налаштований у приватному репозиторії та мати Contents: read/write лише для LISERDI-Presence-Releases. Ніколи не просити користувача надсилати значення токена в чат і не виводити його у логи.
 
@@ -383,3 +382,10 @@ Npcap при цьому все одно встановлюється окрем�
 - 1F 92 disband and 1F 93 player-left clear party state. Force/raid is unconfirmed and stays unsupported.
 - Synthetic tests now construct real-shaped variable-length PartyInfo members and use varint frame lengths.
 - CI #114 failed three tests due to the old one-byte test frame helper; #115 corrected the frame helper; #116 is the current complete-party-parser validation. Do not distribute a release until the latest CI is green.
+
+
+### Release highlights automation — 2026-12-12
+
+- GitHub Actions reads the final "Release highlights" section from PROJECT_LOG.md and uses its Ukrainian bullet list as the public release body.
+- Update this block whenever a new user-visible feature/fix should appear in the next update prompt. Keep it concise and user-facing.
+- The in-app updater uses the release body, so actual highlights appear before download consent.

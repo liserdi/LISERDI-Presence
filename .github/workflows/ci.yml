@@ -50,6 +50,41 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Prepare release notes
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $log = Get-Content -Raw PROJECT_LOG.md
+          $match = [regex]::Match($log, '(?ms)^## Release highlights[ \t]*\r?\n(?<content>.*?)(?=^## |\z)')
+          if (-not $match.Success) {
+            throw "PROJECT_LOG.md must contain a '## Release highlights' section."
+          }
+
+          $highlights = @(
+            $match.Groups['content'].Value -split '\r?\n' |
+              Where-Object { $_.Trim() -match '^-\s+' } |
+              ForEach-Object { $_.Trim() }
+          )
+          if ($highlights.Count -eq 0) {
+            throw "The Release highlights section must contain at least one bullet."
+          }
+
+          $body = @"
+          LISERDI Presence v0.4.$env:GITHUB_RUN_NUMBER — Windows x64.
+
+          ## Що нового
+          $($highlights -join [Environment]::NewLine)
+
+          ## Важливо
+          - Для автоматичного визначення AION 2 потрібен окремо встановлений Npcap.
+          - Застосунок самодостатній і не потребує окремого встановлення .NET Desktop Runtime.
+          - Перед встановленням оновлення EXE перевіряється за SHA-256.
+          - Застосунок не підписаний цифровим сертифікатом.
+          "@
+
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          Set-Content -Path artifacts/release-notes.md -Value $body -Encoding utf8
+
       - name: Publish public update release
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && env.PRESENCE_RELEASES_TOKEN != ''
         uses: softprops/action-gh-release@v2
@@ -65,14 +100,4 @@ jobs:
           files: |
             artifacts/publish/LISERDI-Presence.exe
             artifacts/publish/SHA256SUMS.txt
-          body: |
-            LISERDI Presence v0.4.${{ github.run_number }} — Windows x64.
-
-            - Automatic AION 2 character detection using passive Npcap capture.
-            - Ukrainian Discord Rich Presence.
-            - Self-contained executable; .NET runtime is not installed separately.
-            - Npcap remains a separate prerequisite and is not bundled.
-            - SHA-256 is recorded in SHA256SUMS.txt and the GitHub release asset digest.
-
-            The app checks this public release repository for updates and verifies the executable SHA-256 before installation. Source code remains private.
-            The executable is not code-signed.
+          body_path: artifacts/release-notes.md
