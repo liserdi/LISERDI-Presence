@@ -320,3 +320,15 @@ Project: src/Liserdi.Presence.Aion2.
 - CI #73 caught ambiguous unqualified WPF/Windows Forms type names in the new confirmation dialog. Build did not proceed to tests or release.
 - Qualified the dialog's WPF controls, orientation, media brushes, font family and color types explicitly. This is a compile-only correction; prompt wording and update behavior are unchanged.
 - The shared Application ID change is part of the same pending validation sequence.
+
+
+## Shared Discord application + confirmation-based self-update — CI and release — 2026-12-12
+
+- Embedded the shared public Discord Application ID `1580948835113369644` in `DiscordApplication.cs`. Removed the editable ID field, the user's settings property, and validation. Existing settings files remain compatible; previous ID data is ignored and other settings remain intact.
+- Reworked update checks: startup/manual check retrieves only release metadata; it never downloads the EXE without explicit confirmation.
+- The dialog presents `Так, завантажити` and `Пізніше`. After confirmation, the application downloads the update, checks expected size and SHA-256, launches the helper, shuts down, is replaced, and restarts automatically. The former second restart button has been removed.
+- CI #73 caught WPF/Windows Forms namespace ambiguities in the prompt window; fixed by explicitly qualifying WPF controls and types.
+- CI #75 for commit `3946929` passed Restore, Build, Test, self-contained Windows x64 publish, artifact upload and public release publication.
+- Published `v0.4.75`: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.75.
+- Executable size: 75,689,726 bytes. SHA-256: `49b79fae9bab8ed7bba32273dcde3fa00c369fb44bd112a348a8e16fcc4679bb`.
+- The live Windows self-update flow still requires manual confirmation on the user's PC. The currently installed pre-v0.4.75 executable contains the old updater behavior for this one transition; after v0.4.75 is installed, subsequent update downloads require confirmation first.

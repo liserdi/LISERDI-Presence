@@ -5,7 +5,7 @@
 
 ## 1. З чого починати наступний чат
 
-**Актуальність на 12.12.2026:** CI #72 пройшов, опубліковано v0.4.72. Додано пасивне розпізнавання збирання ресурсів і власного крафту, а дубль «Грає в AION 2» у Discord прибрано. Нові активності пройшли синтетичні тести, але ще потребують перевірки в живій Global EU сесії користувача.
+**Актуальність на 12.12.2026:** CI #75 пройшов, опубліковано v0.4.75. Application ID Discord вбудований у програму, а оновлення тепер завантажується лише після підтвердження «Так, завантажити»; далі застосунок сам оновлюється та перезапускається.
 
 **Discord integration:** shared Application ID is embedded in `DiscordApplication.cs`; players must not enter or provide their own ID.
 
@@ -38,18 +38,19 @@ https://github.com/liserdi/LISERDI-Presence-Releases
 
 Стан, перевірений 12.12.2026:
 - Головна гілка: main.
-- Код активностей: commit 601552000ce779091ff768324b22909c3a3d7d70; виправлення тестових даних: 8a929d1070f4856609ed9b13b23a2e8089bedfe6.
-- GitHub Actions run #72 завершився успішно: build, tests, self-contained Windows x64 publish, artifact upload і публікація оновлення.
-- Публічний реліз: v0.4.72.
-- EXE: LISERDI-Presence.exe. Розмір self-contained артефакту — 75 688 981 байт (приблизно 72,2 MiB).
-- SHA-256 EXE: 567d20297d7b136e7e25fbeb3a5f3b73200144474199dad642ac3aeea97f0b89.
+- Поточний HEAD після виправлення WPF-діалогу: 3946929c33174445533672003b5c06ff1dcad6f1.
+- GitHub Actions run #75 завершився успішно: Restore, Build, Test, self-contained Windows x64 publish, artifact upload і public release publication.
+- Публічний реліз: v0.4.75.
+- EXE: LISERDI-Presence.exe. Розмір self-contained артефакту — 75 689 726 байт (приблизно 72,2 MiB).
+- SHA-256 EXE: 49b79fae9bab8ed7bba32273dcde3fa00c369fb44bd112a348a8e16fcc4679bb.
 - Публічний реліз містить EXE та SHA256SUMS.txt.
 - Вихідний код лишається приватним.
+- Живий тест автооновлення на Windows (відмова, згода, заміна EXE, перезапуск і rollback) ще потрібен.
 
 Посилання:
-- CI #72: https://github.com/liserdi/LISERDI-Voice/actions/runs/48948911272
-- Коміт перевірених активностей: https://github.com/liserdi/LISERDI-Voice/commit/601552000ce779091ff768324b22909c3a3d7d70
-- Реліз v0.4.72: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.72
+- CI #75: https://github.com/liserdi/LISERDI-Voice/actions/runs/48950487783
+- Коміт змін Application ID та оновлювача: https://github.com/liserdi/LISERDI-Voice/commit/3946929c33174445533672003b5c06ff1dcad6f1
+- Реліз v0.4.75: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.75
 
 Публікація в інший репозиторій використовує GitHub Actions secret з назвою PRESENCE_RELEASES_TOKEN. Він має бути налаштований у приватному репозиторії та мати Contents: read/write лише для LISERDI-Presence-Releases. Ніколи не просити користувача надсилати значення токена в чат і не виводити його у логи.
 
