@@ -45,6 +45,8 @@ public sealed class NpcapCaptureService : IDisposable
     public NpcapCaptureService()
     {
         _tracker.GameFlowDetected += OnGameFlowDetected;
+        _tracker.GameFlowRedirectDetected += OnGameFlowRedirectDetected;
+        _tracker.GameFlowEnded += OnGameFlowEnded;
         _tracker.IdentityDetected += identity => IdentityDetected?.Invoke(identity);
         _tracker.SessionDataDetected += update => SessionDataDetected?.Invoke(update);
     }
@@ -253,6 +255,43 @@ public sealed class NpcapCaptureService : IDisposable
                 : "Потік AION 2 знайдено, але не вдалося звузити фільтр інтерфейсів.",
             _devices.Count,
             flow));
+    }
+
+    private void OnGameFlowRedirectDetected(Aion2FlowKey flow)
+    {
+        RestoreBroadCaptureFilter("AION 2 переходить на інший сервер. Шукаю новий потік…");
+    }
+
+    private void OnGameFlowEnded(Aion2FlowKey flow)
+    {
+        // Fallback for a closed/reset connection when the redirect record was not captured.
+        RestoreBroadCaptureFilter("З’єднання AION 2 закрито. Шукаю наступний потік…");
+    }
+
+    private void RestoreBroadCaptureFilter(string message)
+    {
+        int opened;
+        lock (_gate)
+        {
+            foreach (var device in _devices)
+            {
+                try
+                {
+                    device.Filter = "tcp";
+                }
+                catch (PcapException)
+                {
+                    // Keep the current filter and retry on the next capture-state change.
+                }
+            }
+
+            opened = _devices.Count;
+        }
+
+        SetStatus(new NpcapCaptureStatus(
+            NpcapCaptureState.Listening,
+            message,
+            opened));
     }
 
     private void CheckFlowHealth()

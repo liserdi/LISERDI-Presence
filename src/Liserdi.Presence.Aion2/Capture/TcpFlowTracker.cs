@@ -43,6 +43,8 @@ public sealed class TcpFlowTracker
     public event Action<Aion2FlowKey>? GameFlowDetected;
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
     public event Action<Aion2SessionDataUpdate>? SessionDataDetected;
+    public event Action<Aion2FlowKey>? GameFlowRedirectDetected;
+    public event Action<Aion2FlowKey>? GameFlowEnded;
 
     public Aion2FlowKey? ActiveFlow { get; private set; }
     public DateTimeOffset? LastGameDataAtUtc { get; private set; }
@@ -95,7 +97,7 @@ public sealed class TcpFlowTracker
                     RemoveOldestFlow();
                 }
 
-                flow = new FlowState(OnIdentityDetected, OnSessionDataDetected);
+                flow = new FlowState(key, OnIdentityDetected, OnSessionDataDetected, OnServerRedirectDetected);
                 _flows.Add(key, flow);
             }
 
@@ -117,16 +119,21 @@ public sealed class TcpFlowTracker
             {
                 if (flow.IsGameFlow)
                 {
-                    if (ActiveFlow is null || ActiveFlow.Value != key)
+                    // A flow that announced a server handoff is retired. It must not
+                    // become active again while the replacement server is being detected.
+                    if (!flow.IsRedirecting)
                     {
-                        ActiveFlow = key;
-                        GameFlowDetected?.Invoke(key);
-                    }
+                        if (ActiveFlow is null || ActiveFlow.Value != key)
+                        {
+                            ActiveFlow = key;
+                            GameFlowDetected?.Invoke(key);
+                        }
 
-                    LastGameDataAtUtc = receivedAtUtc;
-                    flow.Decoder.Feed(segment, receivedAtUtc);
+                        LastGameDataAtUtc = receivedAtUtc;
+                        flow.Decoder.Feed(segment, receivedAtUtc);
+                    }
                 }
-                else if (flow.AppendCandidate(segment, receivedAtUtc))
+                else if (flow.AppendCandidate(segment, receivedAtUtc) && !flow.IsRedirecting)
                 {
                     ActiveFlow = key;
                     LastGameDataAtUtc = receivedAtUtc;
@@ -143,6 +150,12 @@ public sealed class TcpFlowTracker
             if (isFinOrReset)
             {
                 _flows.Remove(key);
+                if (ActiveFlow is { } active && active == key)
+                {
+                    ActiveFlow = null;
+                    LastGameDataAtUtc = null;
+                    GameFlowEnded?.Invoke(key);
+                }
             }
         }
     }
@@ -182,6 +195,18 @@ public sealed class TcpFlowTracker
         }
 
         SessionDataDetected?.Invoke(update);
+    }
+
+    private void OnServerRedirectDetected(Aion2FlowKey key)
+    {
+        if (ActiveFlow is not { } active || active != key)
+        {
+            return;
+        }
+
+        ActiveFlow = null;
+        LastGameDataAtUtc = null;
+        GameFlowRedirectDetected?.Invoke(key);
     }
 
     private void Prune(DateTimeOffset now)
@@ -232,16 +257,24 @@ public sealed class TcpFlowTracker
         private DateTimeOffset? _gapSinceUtc;
 
         public FlowState(
+            Aion2FlowKey key,
             Action<Aion2CharacterIdentity> identitySink,
-            Action<Aion2SessionDataUpdate> sessionDataSink)
+            Action<Aion2SessionDataUpdate> sessionDataSink,
+            Action<Aion2FlowKey> redirectSink)
         {
             Decoder.IdentityDetected += identitySink;
             Decoder.SessionDataDetected += sessionDataSink;
+            Decoder.ServerRedirectDetected += () =>
+            {
+                IsRedirecting = true;
+                redirectSink(key);
+            };
         }
 
         public Aion2FrameDecoder Decoder { get; } = new();
         public DateTimeOffset LastSeenAtUtc { get; set; }
         public bool IsGameFlow { get; private set; }
+        public bool IsRedirecting { get; private set; }
         public long HeartbeatMatches { get; private set; }
 
         public List<byte[]> Reassemble(

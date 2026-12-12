@@ -28,10 +28,12 @@ public sealed class Aion2FrameDecoder
     private byte[] _buffer = new byte[64 * 1024];
     private int _length;
     private bool _synchronized;
+    private bool _redirected;
     private Aion2CharacterIdentity? _currentIdentity;
 
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
     public event Action<Aion2SessionDataUpdate>? SessionDataDetected;
+    public event Action? ServerRedirectDetected;
 
     public long FramesDecoded { get; private set; }
     public long InvalidFrames { get; private set; }
@@ -63,11 +65,12 @@ public sealed class Aion2FrameDecoder
     {
         _length = 0;
         _synchronized = false;
+        _redirected = false;
     }
 
     private void Drain(DateTimeOffset receivedAtUtc)
     {
-        while (_length > 0)
+        while (_length > 0 && !_redirected)
         {
             if (!_synchronized)
             {
@@ -114,6 +117,12 @@ public sealed class Aion2FrameDecoder
 
             ProcessFrame(_buffer.AsSpan(0, frameSize), prefixLength, receivedAtUtc, 0);
             FramesDecoded++;
+            if (_redirected)
+            {
+                _length = 0;
+                return;
+            }
+
             RemovePrefix(frameSize);
         }
     }
@@ -143,6 +152,15 @@ public sealed class Aion2FrameDecoder
 
         var opcode = (ushort)((frame[offset] << 8) | frame[offset + 1]);
         var body = frame[(offset + 2)..];
+
+        // 16 36 announces the next game server before the current TCP flow closes.
+        // Do not retain or parse its address; only signal that capture must follow the handoff.
+        if (opcode == 0x1636)
+        {
+            _redirected = true;
+            ServerRedirectDetected?.Invoke();
+            return;
+        }
 
         if (opcode == 0x3336 &&
             Aion2IdentityParser.TryParseSelfInfo(body, receivedAtUtc, out var directIdentity) &&
@@ -242,6 +260,10 @@ public sealed class Aion2FrameDecoder
             ProcessFrame(data.Slice(offset, frameSize), prefixLength, receivedAtUtc, depth);
             offset += frameSize;
             FramesDecoded++;
+            if (_redirected)
+            {
+                return;
+            }
         }
     }
 

@@ -308,3 +308,11 @@ Npcap при цьому все одно встановлюється окрем�
 - Gear Score (GS) now displays one decimal place in thousands (e.g. 2.1К, 2.5К, 3.2К, 1.6К). Standard rounding is to the nearest tenth, with midpoint values rounded away from zero.
 - Combat Power (CP) stays in whole thousands (e.g. 134590 -> 134К).
 - Added regression tests for the Gear Score decimal formatting. Await Windows CI and public release before asking the user to install.
+
+
+## Dungeon map handoff fix — 2026-12-12
+
+- The missing-location issue was traced to capture filtering, not the Fire Temple map catalogue: the catalogue already contains 600021–600023.
+- AION 2 changes TCP connections when entering/leaving instances. The old game stream announces a redirect with opcode `16 36`; the map-load record `21 36` arrives from the new server.
+- The decoder now signals the redirect, stops consuming the retiring stream, and Npcap restores the broad TCP filter immediately. FIN/RST on the active flow is a fallback. A newly validated game stream is then selected as before.
+- Tests cover redirect handoff, Fire Temple map ID 600021, late old-flow packets and FIN recovery. Await Windows CI and a live in-game confirmation.

@@ -379,3 +379,12 @@ Project: src/Liserdi.Presence.Aion2.
 - Combat Power remains rounded down to whole thousands as previously requested (for example, 134590 -> 134К).
 - Added formatter regression cases for 2.1К, 2.2К, 2.5К, 3.2К and 1.6К.
 - Windows CI and release publication must pass before providing the updated executable.
+
+
+## Instance server handoff capture fix — 2026-12-12
+
+- Root cause of missing dungeon locations: after identifying the AION 2 TCP stream, Npcap narrowed its filter to that one server endpoint. Instances use separate game servers and a new TCP connection; the previous stream announces the handoff with opcode `16 36`, then closes. The new connection carries the dungeon's `21 36` map-load record. The old endpoint filter could therefore discard the map-load packet before the quiet-period fallback reopened capture.
+- The frame decoder now recognizes the handoff opcode without parsing, retaining, or exposing its address payload. It retires the old stream, clears its active-flow slot and asks Npcap to restore the broad TCP filter immediately. The replacement stream is then detected and narrowed normally.
+- FIN/RST on the active game flow also restores broad capture as a fallback if the redirect record was missed. Existing quiet-period recovery remains as a final fallback.
+- Added tracker tests for redirect → new server → Fire Temple map ID (600021), late packets from the old server, and connection-close recovery.
+- Windows CI must pass before sharing a new executable; live verification in Fire Temple is still required.

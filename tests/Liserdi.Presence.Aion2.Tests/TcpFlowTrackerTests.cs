@@ -12,6 +12,9 @@ public sealed class TcpFlowTrackerTests
     private static readonly Aion2FlowKey Flow = new(
         IPAddress.Parse("203.0.113.10"), 443, IPAddress.Parse("192.0.2.25"), 51515);
 
+    private static readonly Aion2FlowKey NextServerFlow = new(
+        IPAddress.Parse("203.0.113.11"), 443, IPAddress.Parse("192.0.2.25"), 51515);
+
     private static readonly DateTimeOffset Start = DateTimeOffset.Parse("2026-12-12T06:00:00Z");
 
     [Fact]
@@ -52,6 +55,69 @@ public sealed class TcpFlowTrackerTests
     }
 
     [Fact]
+    public void FollowsTheNewServerConnectionAfterRedirect()
+    {
+        var tracker = new TcpFlowTracker();
+        var redirectedFlows = new List<Aion2FlowKey>();
+        tracker.GameFlowRedirectDetected += redirectedFlows.Add;
+
+        byte[] firstServerStream = [.. Heartbeat(), .. Heartbeat(), .. Heartbeat()];
+        tracker.AcceptSegment(Flow, 1000, true, false, [], Start);
+        tracker.AcceptSegment(Flow, 1001, false, false, firstServerStream, Start);
+        Assert.Equal(Flow, tracker.ActiveFlow);
+
+        var redirect = ServerRedirect();
+        var redirectSequence = 1001u + (uint)firstServerStream.Length;
+        tracker.AcceptSegment(Flow, redirectSequence, false, false, redirect, Start.AddMilliseconds(100));
+
+        Assert.Null(tracker.ActiveFlow);
+        Assert.Equal(Flow, Assert.Single(redirectedFlows));
+
+        byte[] nextServerStream =
+        [
+            .. Heartbeat(),
+            .. Heartbeat(),
+            .. Heartbeat(),
+            .. MapLoad(600021)
+        ];
+        tracker.AcceptSegment(NextServerFlow, 2000, true, false, [], Start.AddMilliseconds(200));
+        tracker.AcceptSegment(NextServerFlow, 2001, false, false, nextServerStream, Start.AddMilliseconds(200));
+
+        Assert.Equal(NextServerFlow, tracker.ActiveFlow);
+        Assert.Equal(600021, tracker.GetDiagnostics().LastMapId);
+
+        // Late packets from the retiring server must not reclaim the active-flow slot.
+        tracker.AcceptSegment(
+            Flow,
+            redirectSequence + (uint)redirect.Length,
+            false,
+            false,
+            Heartbeat(),
+            Start.AddMilliseconds(300));
+
+        Assert.Equal(NextServerFlow, tracker.ActiveFlow);
+    }
+
+    [Fact]
+    public void ActiveFlowCloseRequestsARescanEvenWithoutRedirectRecord()
+    {
+        var tracker = new TcpFlowTracker();
+        var endedFlows = new List<Aion2FlowKey>();
+        tracker.GameFlowEnded += endedFlows.Add;
+
+        byte[] stream = [.. Heartbeat(), .. Heartbeat(), .. Heartbeat()];
+        tracker.AcceptSegment(Flow, 1000, true, false, [], Start);
+        tracker.AcceptSegment(Flow, 1001, false, false, stream, Start);
+        Assert.Equal(Flow, tracker.ActiveFlow);
+
+        tracker.AcceptSegment(Flow, 1001u + (uint)stream.Length, false, true, [], Start.AddSeconds(1));
+
+        Assert.Null(tracker.ActiveFlow);
+        Assert.Equal(Flow, Assert.Single(endedFlows));
+        Assert.Null(tracker.LastGameDataAtUtc);
+    }
+
+    [Fact]
     public void ReportsDecodedMapUpdatesInCaptureDiagnostics()
     {
         var tracker = new TcpFlowTracker();
@@ -66,13 +132,15 @@ public sealed class TcpFlowTrackerTests
         Assert.Equal((byte)79, diagnostics.LastMapContentCode);
     }
 
-    private static byte[] MapLoad()
+    private static byte[] MapLoad(int mapId = 600002)
     {
         var body = new byte[44];
-        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(4, 4), 600002);
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(4, 4), (uint)mapId);
         body[43] = 79;
         return [(byte)(body.Length + 6), 0x21, 0x36, .. body];
     }
+
+    private static byte[] ServerRedirect() => [0x06, 0x16, 0x36];
 
     private static byte[] Heartbeat() => [0x0E, 0x00, 0x36, 0, 0, 0, 0, 0, 0, 0, 0];
 
