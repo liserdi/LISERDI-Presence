@@ -231,3 +231,10 @@ Project: src/Liserdi.Presence.Aion2.
 - When a new release has been downloaded and SHA-256 verified, the app now shows a system-tray balloon notification. Clicking it opens the Settings tab where the user can choose “Перезапустити та оновити”.
 - The update remains non-forced: the user controls when the app restarts.
 - Build validation pending in CI.
+
+
+## Project context handoff — 2026-12-12
+
+- Added root-level PROJECT_CONTEXT.md as an onboarding document for future ChatGPT sessions.
+- It summarizes the product, architecture, current verified GitHub state (main HEAD 1c23eb2, CI #67, public release v0.4.67), implementation boundaries, known live-validation gaps, and next priorities.
+- PROJECT_CONTEXT.md is a snapshot, not a replacement for this chronological log. Future sessions must re-check main, CI and public releases before making changes.
