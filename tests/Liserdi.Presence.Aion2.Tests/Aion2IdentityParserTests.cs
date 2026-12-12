@@ -161,12 +161,76 @@ public sealed class Aion2IdentityParserTests
         WriteUInt32(body, capacity);
         body.AddRange([0x02, 0x01, 0x00, 0x02]);
         WriteVarUInt(body, memberCount);
+        var boolByteIndex = -1;
+        var bitIndex = 0;
         for (var index = 0; index < memberCount; index++)
         {
-            body.AddRange(new byte[48]); // Member payload is intentionally not retained.
+            AddPartyMember(body, (byte)(index + 1), ref boolByteIndex, ref bitIndex);
         }
         body.Add(0); // Party change reason.
         return body.ToArray();
+    }
+
+    private static void AddPartyMember(
+        List<byte> body,
+        byte slot,
+        ref int boolByteIndex,
+        ref int bitIndex)
+    {
+        body.Add(0); // No optional member fields.
+        body.Add(slot);
+        WriteUInt32(body, 0); // Entity id.
+        WriteUInt16(body, 1301);
+        WriteUInt16(body, 1301);
+        WritePartyString(body, new string('A', 36)); // Account id.
+        WriteUInt64(body, (ulong)(12345 + slot)); // Character id.
+        WritePartyString(body, $"Member{slot}");
+        WriteUInt32(body, 5); // Gladiator class code.
+        WriteVarUInt(body, 1); // HP.
+        WriteVarUInt(body, 1); // HP max.
+        for (var value = 0; value < 6; value++)
+        {
+            WriteUInt32(body, 0);
+        }
+        WriteUInt64(body, 0); // Map and instance.
+        WriteUInt32(body, 0); // Subzone.
+        body.AddRange(new byte[12]); // Position.
+        WritePartyBool(body, ref boolByteIndex, ref bitIndex, true); // Alive.
+        WriteUInt32(body, 55); // Level.
+        WriteUInt32(body, 0); // Conqueror level.
+        WriteUInt32(body, 1000); // Item level.
+        WritePartyBool(body, ref boolByteIndex, ref bitIndex, true); // Can loot.
+        WritePartyBool(body, ref boolByteIndex, ref bitIndex, true); // Logged in.
+        WriteUInt64(body, 78000); // Combat power.
+        body.Add(1); // Latency.
+    }
+
+    private static void WritePartyString(List<byte> body, string value)
+    {
+        var bytes = Encoding.UTF8.GetBytes(value);
+        WriteVarUInt(body, checked((uint)bytes.Length));
+        body.AddRange(bytes);
+    }
+
+    private static void WritePartyBool(
+        List<byte> body,
+        ref int boolByteIndex,
+        ref int bitIndex,
+        bool value)
+    {
+        if (boolByteIndex < 0 || bitIndex == 8)
+        {
+            boolByteIndex = body.Count;
+            body.Add(0);
+            bitIndex = 0;
+        }
+
+        if (value)
+        {
+            body[boolByteIndex] |= (byte)(1 << bitIndex);
+        }
+
+        bitIndex++;
     }
 
     private static byte[] BuildPartyRosterWithMember(string name, ushort serverId, uint gearScore)

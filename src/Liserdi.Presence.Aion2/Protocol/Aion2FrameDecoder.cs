@@ -465,13 +465,13 @@ public sealed class Aion2FrameDecoder
         ReadOnlySpan<byte> body,
         DateTimeOffset observedAtUtc,
         out Aion2SessionDataUpdate update,
-        out int headerBytesConsumed)
+        out int recordBytesConsumed)
     {
         update = null!;
-        headerBytesConsumed = 0;
+        recordBytesConsumed = 0;
 
         // 00 92: mask, party id, leader id, capacity, four rule bytes,
-        // optional nine-byte block, then the actual member count.
+        // optional nine-byte block, varint member count, member records, reason.
         if (body.Length < 26)
         {
             return false;
@@ -486,14 +486,8 @@ public sealed class Aion2FrameDecoder
         var capacity = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
         offset += 4;
 
-        // Regular AION 2 parties currently have five slots. Reject other values
-        // rather than accidentally interpreting an unrelated embedded record.
-        if (partyId == 0 || leaderId == 0 || capacity != 5)
-        {
-            return false;
-        }
-
-        if (offset + 4 > body.Length)
+        if (partyId == 0 || leaderId == 0 || capacity != 5 ||
+            offset + 4 > body.Length)
         {
             return false;
         }
@@ -510,19 +504,194 @@ public sealed class Aion2FrameDecoder
         }
 
         if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var memberCount) ||
-            memberCount is < 1 or > 5 ||
-            body.Length - offset < memberCount * 48)
+            memberCount is < 1 or > 5)
         {
             return false;
         }
 
-        headerBytesConsumed = offset;
+        byte packedBools = 0;
+        var bitsRemaining = 0;
+        for (var index = 0; index < memberCount; index++)
+        {
+            if (!TrySkipPartyMember(body, ref offset, ref packedBools, ref bitsRemaining))
+            {
+                return false;
+            }
+        }
+
+        if (offset >= body.Length)
+        {
+            return false;
+        }
+
+        offset++; // Party change reason.
+        recordBytesConsumed = offset;
         update = new Aion2SessionDataUpdate(
             null,
             (int)memberCount,
             null,
             observedAtUtc,
             PartyCapacity: (int)capacity);
+        return true;
+    }
+
+    private static bool TrySkipPartyMember(
+        ReadOnlySpan<byte> body,
+        ref int offset,
+        ref byte packedBools,
+        ref int bitsRemaining)
+    {
+        // Member: mask, slot, entity, home/current servers, account string,
+        // character id, name, class, HP pair, six resource values, map,
+        // subzone, position, packed booleans, optional fields, CP and latency.
+        if (offset + 10 > body.Length)
+        {
+            return false;
+        }
+
+        var mask = body[offset++];
+        offset++; // Slot.
+        offset += 4; // Entity id.
+        offset += 2 + 2; // Home and current server ids.
+
+        if (!TrySkipPartyString(body, ref offset, 64, allowEmpty: false) ||
+            offset + 8 > body.Length)
+        {
+            return false;
+        }
+
+        offset += 8; // Character id.
+
+        if (!TrySkipPartyString(body, ref offset, 64, allowEmpty: false) ||
+            offset + 4 > body.Length)
+        {
+            return false;
+        }
+
+        offset += 4; // Class code.
+
+        if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out _) ||
+            !Aion2IdentityParser.TryReadVarUInt(body, ref offset, out _) ||
+            offset + 24 + 8 + 4 + 12 > body.Length)
+        {
+            return false;
+        }
+
+        offset += 24; // MP/MP max, AP/AP max, DP/DP max.
+        offset += 8;  // Map id and instance.
+        offset += 4;  // Subzone.
+        offset += 12; // Position.
+
+        if (!TryReadPartyBool(body, ref offset, ref packedBools, ref bitsRemaining))
+        {
+            return false;
+        }
+
+        if ((mask & 0x01) != 0 &&
+            !TrySkipPartyString(body, ref offset, 256, allowEmpty: true))
+        {
+            return false;
+        }
+
+        if ((mask & 0x02) != 0)
+        {
+            if (offset + 4 > body.Length)
+            {
+                return false;
+            }
+
+            offset += 4;
+        }
+
+        if (offset + 12 > body.Length)
+        {
+            return false;
+        }
+
+        offset += 12; // Level, conqueror level and item level.
+
+        if (!TryReadPartyBool(body, ref offset, ref packedBools, ref bitsRemaining) ||
+            !TryReadPartyBool(body, ref offset, ref packedBools, ref bitsRemaining))
+        {
+            return false;
+        }
+
+        if ((mask & 0x04) != 0)
+        {
+            if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var skillCount) ||
+                skillCount > 64)
+            {
+                return false;
+            }
+
+            for (var index = 0; index < skillCount; index++)
+            {
+                if (offset + 6 > body.Length)
+                {
+                    return false;
+                }
+
+                var skillMask = body[offset++];
+                offset += 4; // Skill id.
+                offset++; // Skill level.
+                if ((skillMask & 0x01) != 0)
+                {
+                    if (offset + 4 > body.Length)
+                    {
+                        return false;
+                    }
+
+                    offset += 4;
+                }
+            }
+        }
+
+        if (offset + 9 > body.Length)
+        {
+            return false;
+        }
+
+        offset += 9; // Combat power and latency.
+        return true;
+    }
+
+    private static bool TrySkipPartyString(
+        ReadOnlySpan<byte> body,
+        ref int offset,
+        uint maximumLength,
+        bool allowEmpty)
+    {
+        if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var byteLength) ||
+            byteLength > maximumLength ||
+            (!allowEmpty && byteLength == 0) ||
+            byteLength > body.Length - offset)
+        {
+            return false;
+        }
+
+        offset += (int)byteLength;
+        return true;
+    }
+
+    private static bool TryReadPartyBool(
+        ReadOnlySpan<byte> body,
+        ref int offset,
+        ref byte packedBools,
+        ref int bitsRemaining)
+    {
+        if (bitsRemaining == 0)
+        {
+            if (offset >= body.Length)
+            {
+                return false;
+            }
+
+            packedBools = body[offset++];
+            bitsRemaining = 8;
+        }
+
+        packedBools >>= 1;
+        bitsRemaining--;
         return true;
     }
 
@@ -759,10 +928,10 @@ public sealed class Aion2FrameDecoder
                 index += 9;
             }
             else if (opcode == 0x0092 &&
-                     TryParsePartyInfo(embeddedBody, receivedAtUtc, out var partyInfo, out var partyHeaderLength))
+                     TryParsePartyInfo(embeddedBody, receivedAtUtc, out var partyInfo, out var partyRecordLength))
             {
                 SessionDataDetected?.Invoke(partyInfo);
-                index += partyHeaderLength + 1;
+                index += partyRecordLength - 1;
             }
             else if (TryParsePartyClear(opcode, embeddedBody))
             {
