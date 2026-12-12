@@ -306,6 +306,7 @@ public partial class MainWindow : Window
                 _settings,
                 _lifetime.Token);
 
+            await _discord.CheckConnectionAsync(_lifetime.Token);
 
             if (_discord.IsConnected)
             {

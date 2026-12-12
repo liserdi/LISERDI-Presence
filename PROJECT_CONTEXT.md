@@ -232,3 +232,13 @@ Npcap при цьому все одно встановлюється окрем�
 - У наступному виправленні видалено опитування Npcap statistics і активний PING. Відповідь на PING, ініційований самим Discord, залишається. IPC frame тепер записується одним буфером.
 - Додано поетапні capture counters (heartbeats, game flows, decoded frames, invalid frames/bundles, identities) і TCP reassembly integration test.
 - Поточний стан після цього запису треба перевірити за новим CI та live Global EU тестом; доки користувач не підтвердив запуск, вважати проблему остаточно вирішеною не можна.
+
+
+## Regression hardening — CI result — 2026-12-12
+
+- Fix commit: `8f0ecfa72bf252234305b82f57c10a32f077b642`.
+- CI run #69: success (Restore, Build, Test, self-contained publish, artifact upload and public release publication).
+- Published binary release: `v0.4.69` — https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.69.
+- New TCP-flow integration test passes with out-of-order segment delivery, 3 heartbeat markers, frame decoding and active-character identity parsing.
+- Removed Npcap native device-statistics polling from the capture-health timer and client-initiated Discord IPC PING. Discord-initiated PING handling (PONG reply) remains.
+- Technical diagnostics now show the capture stages. The user's live Global EU test is still outstanding; do not describe character detection as fixed until it is confirmed on the user's PC.

@@ -248,3 +248,11 @@ Project: src/Liserdi.Presence.Aion2.
 - Added cumulative capture-stage diagnostics for heartbeat matches, detected game flows, decoded frames, invalid frames/bundles and parsed character identities. These counters help distinguish adapter/traffic issues from protocol synchronization and identity parsing failures without recording packets.
 - Added a TCP-flow integration test that delivers the synthetic AION 2 stream out of order and verifies reassembly, heartbeat detection, frame decoding and character identity extraction.
 - CI validation is pending. A successful CI run does not replace a live Global EU test on the user's network adapter.
+
+
+## Capture and Discord IPC regression hardening — validation — 2026-12-12
+
+- CI run #69 completed successfully for commit `8f0ecfa`: Restore, Build, Test, self-contained Windows x64 publish, artifact upload and public release publication all passed.
+- Added TCP-flow integration test passed, covering out-of-order segment reassembly, heartbeat recognition, game-flow detection, frame decoding and active-character identity parsing.
+- Published public binary release `v0.4.69`: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.69.
+- CI verifies automated synthetic tests and release packaging only. A live AION 2 Global EU session with the user's Npcap adapter is still required to confirm that character detection and Discord Rich Presence work on the user's PC.

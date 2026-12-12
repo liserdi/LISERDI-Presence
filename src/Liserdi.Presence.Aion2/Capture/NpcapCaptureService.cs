@@ -296,19 +296,57 @@ public sealed class NpcapCaptureService : IDisposable
         var tcpPackets = Interlocked.Read(ref _tcpPacketsSeen);
         var payloadBytes = Interlocked.Read(ref _tcpPayloadBytes);
         var parseErrors = Interlocked.Read(ref _packetParseErrors);
-        var diagnostics = _tracker.GetDiagnostics();
-        var stages =
-            $"heartbeat: {diagnostics.HeartbeatMatches}; потоків гри: {diagnostics.GameFlowsDetected}; " +
-            $"кадрів: {diagnostics.FramesDecoded}; помилкових кадрів: {diagnostics.InvalidFrames}; " +
-            $"помилкових bundle: {diagnostics.InvalidBundles}; розпізнаних героїв: {diagnostics.IdentitiesDetected}";
+        var (driverReceived, driverDropped) = ReadDriverStatistics();
+        var driverStatistics = driverReceived is null
+            ? "статистика драйвера недоступна"
+            : $"за статистикою Npcap отримано: {driverReceived.Value:N0}; відкинуто через буфер: {driverDropped.GetValueOrDefault():N0}";
         var state = activeFlow is null ? NpcapCaptureState.Listening : NpcapCaptureState.Capturing;
         var message = activeFlow is null
-            ? $"Npcap слухає мережу. Інтерфейсів: {opened}; пакетів callback: {packets}; TCP: {tcpPackets}; даних TCP: {payloadBytes:N0} байт; {stages}; помилок розбору: {parseErrors}."
-            : $"Знайдено TCP-потік AION 2. Інтерфейсів: {opened}; пакетів callback: {packets}; TCP: {tcpPackets}; даних TCP: {payloadBytes:N0} байт; {stages}; помилок розбору: {parseErrors}. Очікую дані сесії…";
+            ? $"Npcap слухає мережу. Інтерфейсів: {opened}; пакетів callback: {packets}; TCP: {tcpPackets}; даних TCP: {payloadBytes:N0} байт; {driverStatistics}; помилок розбору: {parseErrors}."
+            : $"Знайдено TCP-потік AION 2. Інтерфейсів: {opened}; пакетів callback: {packets}; TCP: {tcpPackets}; даних TCP: {payloadBytes:N0} байт; {driverStatistics}; помилок розбору: {parseErrors}. Очікую дані сесії…";
 
         SetStatus(new NpcapCaptureStatus(state, message, opened, activeFlow));
     }
 
+
+    private (ulong? ReceivedPackets, ulong? DroppedPackets) ReadDriverStatistics()
+    {
+        List<LibPcapLiveDevice> devices;
+        lock (_gate)
+        {
+            devices = _devices.ToList();
+        }
+
+        ulong receivedPackets = 0;
+        ulong droppedPackets = 0;
+        var hasStatistics = false;
+
+        foreach (var device in devices)
+        {
+            try
+            {
+                var statistics = device.Statistics;
+                if (statistics is null)
+                {
+                    continue;
+                }
+
+                receivedPackets = checked(receivedPackets + Convert.ToUInt64(statistics.ReceivedPackets));
+                droppedPackets = checked(droppedPackets + Convert.ToUInt64(statistics.DroppedPackets));
+                hasStatistics = true;
+            }
+            catch (Exception exception) when (
+                exception is PcapException or InvalidOperationException or
+                DllNotFoundException or OverflowException)
+            {
+                // Driver counters are best-effort and must not stop the capture-health timer.
+            }
+        }
+
+        return hasStatistics
+            ? (receivedPackets, droppedPackets)
+            : (null, null);
+    }
 
     private void SetStatus(NpcapCaptureStatus status)
     {
