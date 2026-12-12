@@ -297,10 +297,16 @@ public sealed class NpcapCaptureService : IDisposable
         var payloadBytes = Interlocked.Read(ref _tcpPayloadBytes);
         var parseErrors = Interlocked.Read(ref _packetParseErrors);
         var diagnostics = _tracker.GetDiagnostics();
+        var lastMap = diagnostics.LastMapId is int mapId
+            ? $"остання карта ID: {mapId}" +
+              (diagnostics.LastMapContentCode is byte contentCode ? $"/{contentCode}" : string.Empty)
+            : "остання карта: немає";
         var stages =
             $"heartbeat: {diagnostics.HeartbeatMatches}; потоків гри: {diagnostics.GameFlowsDetected}; " +
             $"кадрів: {diagnostics.FramesDecoded}; помилкових кадрів: {diagnostics.InvalidFrames}; " +
-            $"помилкових bundle: {diagnostics.InvalidBundles}; розпізнаних героїв: {diagnostics.IdentitiesDetected}";
+            $"помилкових bundle: {diagnostics.InvalidBundles}; героїв: {diagnostics.IdentitiesDetected}; " +
+            $"карт: {diagnostics.MapUpdatesDetected} ({lastMap}); дій: {diagnostics.ActivityUpdatesDetected}; " +
+            $"оновлень групи: {diagnostics.PartyUpdatesDetected}";
         var waiting = diagnostics.IdentitiesDetected == 0 ? " Очікую дані сесії…" : string.Empty;
         var state = activeFlow is null ? NpcapCaptureState.Listening : NpcapCaptureState.Capturing;
         var message = activeFlow is null
