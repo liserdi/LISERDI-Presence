@@ -153,7 +153,6 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
 
         var identity = snapshot.Identity
             ?? throw new InvalidOperationException("Немає підтвердженого персонажа AION 2.");
-        var apiData = snapshot.ApiData;
         var selectedClass = Aion2ClassCatalog.Find(identity.ClassId);
         var stateText = PresenceTextFormatter.BuildStateText(snapshot, settings);
 
