@@ -351,3 +351,13 @@ Project: src/Liserdi.Presence.Aion2.
 - Added `GetNameUk` while preserving `GetName` as the English-original lookup. Unknown IDs still produce no location label.
 - Added tests for all current translated names, English-original preservation, Ukrainian open-world labels and unknown-ID behavior.
 - These are LISERDI Presence community translations, not official NCSOFT Ukrainian localization strings.
+
+
+## Discord Rich Presence line layout — 2026-12-12
+
+- Reassigned Discord's two text fields to match the intended profile-card layout: `details` now contains character data (nickname, class, level and Combat Power first); `state` contains current action, localized location and optional party count.
+- The action is no longer displayed above the character information. If there is no transient action, a known location can still appear by itself. If the location is unknown or disabled, the action remains visible.
+- Updated the in-app preview to mirror Discord: AION 2 title → character details → action/location → session timer.
+- Added a Windows App test project covering character-field order, action/location composition, unknown locations, location-only fallback and the 128-character Discord text limit.
+- The parser, activity detection, session timer and map classification were not changed.
+- CI run #88 validates the current implementation; the final result must be checked before describing the change as verified. A visual check in Discord Desktop is still required after installing the build.
