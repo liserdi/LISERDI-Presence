@@ -12,7 +12,8 @@ public sealed record Aion2RuntimeSnapshot(
     DateTimeOffset? SessionDataUpdatedAtUtc = null,
     int? ItemLevel = null,
     Aion2PlayerActivity? PlayerActivity = null,
-    byte? CurrentMapContentCode = null)
+    byte? CurrentMapContentCode = null,
+    long? CombatPower = null)
 {
     /// <summary>
     /// Changes the active character without discarding the current client map.
@@ -28,12 +29,18 @@ public sealed record Aion2RuntimeSnapshot(
             PartySize = null,
             SessionDataUpdatedAtUtc = null,
             ItemLevel = null,
+            CombatPower = null,
             PlayerActivity = null,
             ApiMessage = "Персонажа визначено. Отримую додаткові дані для Discord…"
         };
     }
 
+    public long? EffectiveCombatPower => CombatPower ?? ApiData?.CombatPower;
+
     public int? EffectiveItemLevel => ApiData?.ItemLevel ?? ItemLevel;
+
+    public string? LocationNameUk =>
+        CurrentMapId is int mapId ? Aion2MapCatalog.GetNameUk(mapId) : null;
 
     public Aion2PlayerActivity? ActivePlayerActivity =>
         PlayerActivity is { } activity && activity.ExpiresAtUtc > DateTimeOffset.UtcNow

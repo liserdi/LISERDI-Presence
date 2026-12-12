@@ -345,7 +345,11 @@ public sealed class NpcapCaptureService : IDisposable
             $"кадрів: {diagnostics.FramesDecoded}; помилкових кадрів: {diagnostics.InvalidFrames}; " +
             $"помилкових bundle: {diagnostics.InvalidBundles}; героїв: {diagnostics.IdentitiesDetected}; " +
             $"карт: {diagnostics.MapUpdatesDetected} ({lastMap}); дій: {diagnostics.ActivityUpdatesDetected}; " +
-            $"оновлень групи: {diagnostics.PartyUpdatesDetected}";
+            $"оновлень групи: {diagnostics.PartyUpdatesDetected}; " +
+            $"CP: {diagnostics.CombatPowerUpdatesDetected}" +
+            (diagnostics.LastCombatPower is long lastCp ? $" (останнє {lastCp:N0})" : string.Empty) +
+            $"; GS: {diagnostics.ItemLevelUpdatesDetected}" +
+            (diagnostics.LastItemLevel is int lastGs ? $" (останнє {lastGs:N0})" : string.Empty);
         var waiting = diagnostics.IdentitiesDetected == 0 ? " Очікую дані сесії…" : string.Empty;
         var state = activeFlow is null ? NpcapCaptureState.Listening : NpcapCaptureState.Capturing;
         var message = activeFlow is null

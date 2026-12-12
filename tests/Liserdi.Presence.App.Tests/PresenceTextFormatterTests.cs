@@ -23,7 +23,8 @@ public sealed class PresenceTextFormatterTests
 
         var details = PresenceTextFormatter.BuildDetailsText(snapshot, settings);
 
-        Assert.StartsWith("Obsidya · Чарівник · Рів. 45", details);
+        Assert.StartsWith("Obsidya · Чарівник · Печера Крао", details);
+        Assert.DoesNotContain("Рів.", details);
         Assert.DoesNotContain("CP ", details);
         Assert.DoesNotContain("GS ", details);
         Assert.DoesNotContain("БС", details);
@@ -45,9 +46,7 @@ public sealed class PresenceTextFormatterTests
 
         var state = PresenceTextFormatter.BuildStateText(snapshot, settings);
 
-        Assert.Equal(
-            "Крафтить · Підземелля · Печера Крао · CP 134К · GS 134.6К · Група 4",
-            state);
+        Assert.Equal("Крафтить · CP 134К · GS 134.6К · Група 4", state);
     }
 
     [Fact]
@@ -60,12 +59,13 @@ public sealed class PresenceTextFormatterTests
     }
 
     [Fact]
-    public void StateLineShowsLocationWhenThereIsNoTransientAction()
+    public void DetailsLineShowsLocationWhenThereIsNoTransientAction()
     {
         var snapshot = CreateSnapshot() with { PlayerActivity = null };
         var settings = new PresenceSettings(ShowLocation: true);
 
-        Assert.Equal("Підземелля · Печера Крао", PresenceTextFormatter.BuildStateText(snapshot, settings));
+        Assert.Equal("Чарівник · Печера Крао", PresenceTextFormatter.BuildDetailsText(snapshot, settings));
+        Assert.Equal(string.Empty, PresenceTextFormatter.BuildStateText(snapshot, settings));
     }
 
     [Fact]
@@ -118,6 +118,16 @@ public sealed class PresenceTextFormatterTests
         var state = PresenceTextFormatter.BuildStateText(snapshot, settings);
 
         Assert.Equal($"Крафтить · GS {expected}", state);
+    }
+
+    [Fact]
+    public void SessionCombatPowerOverridesPublicProfileFallback()
+    {
+        var snapshot = CreateSnapshot() with { CombatPower = 78_310 };
+        var settings = new PresenceSettings(ShowCombatPower: true);
+
+        Assert.Equal(78_310, snapshot.EffectiveCombatPower);
+        Assert.Equal("Крафтить · CP 78К", PresenceTextFormatter.BuildStateText(snapshot, settings));
     }
 
     [Fact]

@@ -15,7 +15,11 @@ public sealed record Aion2CaptureDiagnostics(
     long ActivityUpdatesDetected,
     long PartyUpdatesDetected,
     int? LastMapId,
-    byte? LastMapContentCode);
+    byte? LastMapContentCode,
+    long CombatPowerUpdatesDetected,
+    long ItemLevelUpdatesDetected,
+    long? LastCombatPower,
+    int? LastItemLevel);
 
 public sealed class TcpFlowTracker
 {
@@ -37,8 +41,12 @@ public sealed class TcpFlowTracker
     private long _mapUpdatesDetected;
     private long _activityUpdatesDetected;
     private long _partyUpdatesDetected;
+    private long _combatPowerUpdatesDetected;
+    private long _itemLevelUpdatesDetected;
     private int _lastMapId;
     private int _lastMapContentCode = -1;
+    private long _lastCombatPower;
+    private int _lastItemLevel;
 
     public event Action<Aion2FlowKey>? GameFlowDetected;
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
@@ -53,6 +61,8 @@ public sealed class TcpFlowTracker
     {
         var lastMapId = Volatile.Read(ref _lastMapId);
         var lastMapContentCode = Volatile.Read(ref _lastMapContentCode);
+        var lastCombatPower = Volatile.Read(ref _lastCombatPower);
+        var lastItemLevel = Volatile.Read(ref _lastItemLevel);
         return new Aion2CaptureDiagnostics(
             Interlocked.Read(ref _heartbeatMatches),
             Interlocked.Read(ref _gameFlowsDetected),
@@ -64,7 +74,11 @@ public sealed class TcpFlowTracker
             Interlocked.Read(ref _activityUpdatesDetected),
             Interlocked.Read(ref _partyUpdatesDetected),
             lastMapId > 0 ? lastMapId : null,
-            lastMapContentCode >= 0 ? (byte)lastMapContentCode : null);
+            lastMapContentCode >= 0 ? (byte)lastMapContentCode : null,
+            Interlocked.Read(ref _combatPowerUpdatesDetected),
+            Interlocked.Read(ref _itemLevelUpdatesDetected),
+            lastCombatPower > 0 ? lastCombatPower : null,
+            lastItemLevel > 0 ? lastItemLevel : null);
     }
 
     public void AcceptSegment(
@@ -192,6 +206,18 @@ public sealed class TcpFlowTracker
         if (update.PartySize is not null)
         {
             Interlocked.Increment(ref _partyUpdatesDetected);
+        }
+
+        if (update.CombatPower is long combatPower)
+        {
+            Interlocked.Increment(ref _combatPowerUpdatesDetected);
+            Volatile.Write(ref _lastCombatPower, combatPower);
+        }
+
+        if (update.ItemLevel is int itemLevel)
+        {
+            Interlocked.Increment(ref _itemLevelUpdatesDetected);
+            Volatile.Write(ref _lastItemLevel, itemLevel);
         }
 
         SessionDataDetected?.Invoke(update);

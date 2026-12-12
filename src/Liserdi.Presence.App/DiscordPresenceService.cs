@@ -159,7 +159,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             identity.ClassId,
             settings.ShowCharacterName ? identity.CharacterName : string.Empty,
             settings.ShowServer ? apiData?.ServerName : string.Empty,
-            settings.ShowCombatPower ? apiData?.CombatPower?.ToString() : string.Empty,
+            settings.ShowCombatPower ? snapshot.EffectiveCombatPower?.ToString() : string.Empty,
             settings.ShowItemLevel ? snapshot.EffectiveItemLevel?.ToString() : string.Empty,
             settings.ShowFaction ? apiData?.FactionName : string.Empty,
             settings.ShowLocation

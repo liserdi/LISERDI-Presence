@@ -102,6 +102,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
                 ItemLevel = null,
+                CombatPower = null,
                 PlayerActivity = null,
                 ApiMessage = message
             };
@@ -179,6 +180,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 PartySize = update.PartySize ?? _current.PartySize,
                 // A roster without our own row must not erase a previously known value.
                 ItemLevel = update.ItemLevel ?? _current.ItemLevel,
+                CombatPower = update.CombatPower ?? _current.CombatPower,
                 SessionDataUpdatedAtUtc = update.ObservedAtUtc,
                 PlayerActivity = playerActivity
             };

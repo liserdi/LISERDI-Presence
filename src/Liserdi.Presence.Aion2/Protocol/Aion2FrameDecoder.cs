@@ -30,6 +30,12 @@ public sealed class Aion2FrameDecoder
     private bool _synchronized;
     private bool _redirected;
     private Aion2CharacterIdentity? _currentIdentity;
+    private long? _pendingCombatPower;
+    private DateTimeOffset? _pendingCombatPowerAtUtc;
+    private int? _pendingItemLevel;
+    private DateTimeOffset? _pendingItemLevelAtUtc;
+
+    private static readonly TimeSpan PreIdentityStatWindow = TimeSpan.FromSeconds(2);
 
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
     public event Action<Aion2SessionDataUpdate>? SessionDataDetected;
@@ -166,8 +172,19 @@ public sealed class Aion2FrameDecoder
             Aion2IdentityParser.TryParseSelfInfo(body, receivedAtUtc, out var directIdentity) &&
             directIdentity is not null)
         {
-            _currentIdentity = directIdentity;
-            IdentityDetected?.Invoke(directIdentity);
+            PublishIdentity(directIdentity);
+            return;
+        }
+
+        if (opcode == 0x5636 && TryParseCombatPower(body, out var combatPower))
+        {
+            PublishCombatPower(combatPower, receivedAtUtc);
+            return;
+        }
+
+        if (opcode == 0x1D56 && TryParseItemLevel(body, out var itemLevel))
+        {
+            PublishItemLevel(itemLevel, receivedAtUtc);
             return;
         }
 
@@ -265,6 +282,98 @@ public sealed class Aion2FrameDecoder
                 return;
             }
         }
+    }
+
+    private void PublishIdentity(Aion2CharacterIdentity identity)
+    {
+        var isNewCharacter = _currentIdentity is null ||
+            !string.Equals(_currentIdentity.CharacterName, identity.CharacterName, StringComparison.Ordinal) ||
+            !string.Equals(_currentIdentity.ServerId, identity.ServerId, StringComparison.Ordinal) ||
+            !string.Equals(_currentIdentity.ClassId, identity.ClassId, StringComparison.Ordinal);
+
+        _currentIdentity = identity;
+        IdentityDetected?.Invoke(identity);
+
+        if (!isNewCharacter)
+        {
+            return;
+        }
+
+        var combatPower = IsFreshBeforeIdentity(_pendingCombatPowerAtUtc, identity.DetectedAtUtc)
+            ? _pendingCombatPower
+            : null;
+        var itemLevel = IsFreshBeforeIdentity(_pendingItemLevelAtUtc, identity.DetectedAtUtc)
+            ? _pendingItemLevel
+            : null;
+
+        if (combatPower is not null || itemLevel is not null)
+        {
+            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
+                null,
+                null,
+                itemLevel,
+                identity.DetectedAtUtc,
+                CombatPower: combatPower));
+        }
+    }
+
+    private static bool IsFreshBeforeIdentity(
+        DateTimeOffset? observedAtUtc,
+        DateTimeOffset identityDetectedAtUtc) =>
+        observedAtUtc is DateTimeOffset observed &&
+        observed <= identityDetectedAtUtc &&
+        identityDetectedAtUtc - observed <= PreIdentityStatWindow;
+
+    private void PublishCombatPower(long combatPower, DateTimeOffset observedAtUtc)
+    {
+        _pendingCombatPower = combatPower;
+        _pendingCombatPowerAtUtc = observedAtUtc;
+        SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
+            null, null, null, observedAtUtc, CombatPower: combatPower));
+    }
+
+    private void PublishItemLevel(int itemLevel, DateTimeOffset observedAtUtc)
+    {
+        _pendingItemLevel = itemLevel;
+        _pendingItemLevelAtUtc = observedAtUtc;
+        SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
+            null, null, itemLevel, observedAtUtc));
+    }
+
+    private static bool TryParseCombatPower(ReadOnlySpan<byte> body, out long combatPower)
+    {
+        combatPower = 0;
+        if (body.Length < 16)
+        {
+            return false;
+        }
+
+        var current = BinaryPrimitives.ReadUInt64LittleEndian(body[..8]);
+        if (current is 0 or > 10_000_000)
+        {
+            return false;
+        }
+
+        combatPower = (long)current;
+        return true;
+    }
+
+    private static bool TryParseItemLevel(ReadOnlySpan<byte> body, out int itemLevel)
+    {
+        itemLevel = 0;
+        if (body.Length < 8)
+        {
+            return false;
+        }
+
+        var current = BinaryPrimitives.ReadUInt32LittleEndian(body[..4]);
+        if (current is 0 or > 50_000)
+        {
+            return false;
+        }
+
+        itemLevel = (int)current;
+        return true;
     }
 
     private static bool TryParseMapLoad(
@@ -522,8 +631,7 @@ public sealed class Aion2FrameDecoder
             if (Aion2IdentityParser.TryParseSelfInfo(body[(index + 2)..], receivedAtUtc, out var identity) &&
                 identity is not null)
             {
-                _currentIdentity = identity;
-                IdentityDetected?.Invoke(identity);
+                PublishIdentity(identity);
                 return;
             }
         }
@@ -536,7 +644,19 @@ public sealed class Aion2FrameDecoder
             var opcode = (ushort)((body[index] << 8) | body[index + 1]);
             var embeddedBody = body[(index + 2)..];
 
-            if (opcode == 0x2136 &&
+            if (opcode == 0x5636 &&
+                TryParseCombatPower(embeddedBody, out var combatPower))
+            {
+                PublishCombatPower(combatPower, receivedAtUtc);
+                index += 17;
+            }
+            else if (opcode == 0x1D56 &&
+                     TryParseItemLevel(embeddedBody, out var itemLevel))
+            {
+                PublishItemLevel(itemLevel, receivedAtUtc);
+                index += 9;
+            }
+            else if (opcode == 0x2136 &&
                 TryParseMapLoad(embeddedBody, out var mapId, out var contentCode))
             {
                 SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(

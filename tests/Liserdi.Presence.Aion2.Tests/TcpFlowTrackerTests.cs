@@ -118,6 +118,27 @@ public sealed class TcpFlowTrackerTests
     }
 
     [Fact]
+    public void ReportsOwnCombatPowerAndItemLevelUpdatesInCaptureDiagnostics()
+    {
+        var tracker = new TcpFlowTracker();
+        byte[] stream =
+        [
+            .. Heartbeat(), .. Heartbeat(), .. Heartbeat(),
+            .. CombatPowerFrame(78_310, 85_000),
+            .. ItemLevelFrame(1_597, 1_597)
+        ];
+
+        tracker.AcceptSegment(Flow, 1000, true, false, [], Start);
+        tracker.AcceptSegment(Flow, 1001, false, false, stream, Start);
+
+        var diagnostics = tracker.GetDiagnostics();
+        Assert.Equal(1, diagnostics.CombatPowerUpdatesDetected);
+        Assert.Equal(1, diagnostics.ItemLevelUpdatesDetected);
+        Assert.Equal(78_310, diagnostics.LastCombatPower);
+        Assert.Equal(1_597, diagnostics.LastItemLevel);
+    }
+
+    [Fact]
     public void ReportsDecodedMapUpdatesInCaptureDiagnostics()
     {
         var tracker = new TcpFlowTracker();
@@ -141,6 +162,22 @@ public sealed class TcpFlowTrackerTests
     }
 
     private static byte[] ServerRedirect() => [0x06, 0x16, 0x36];
+
+    private static byte[] CombatPowerFrame(ulong current, ulong best)
+    {
+        var body = new byte[16];
+        BinaryPrimitives.WriteUInt64LittleEndian(body.AsSpan(0, 8), current);
+        BinaryPrimitives.WriteUInt64LittleEndian(body.AsSpan(8, 8), best);
+        return [(byte)(body.Length + 6), 0x56, 0x36, .. body];
+    }
+
+    private static byte[] ItemLevelFrame(uint current, uint best)
+    {
+        var body = new byte[8];
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(0, 4), current);
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(4, 4), best);
+        return [(byte)(body.Length + 6), 0x1D, 0x56, .. body];
+    }
 
     private static byte[] Heartbeat() => [0x0E, 0x00, 0x36, 0, 0, 0, 0, 0, 0, 0, 0];
 

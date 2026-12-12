@@ -397,3 +397,14 @@ Project: src/Liserdi.Presence.Aion2.
 - Kept independent visibility toggles and the existing CP whole-thousands / GS one-decimal formatting.
 - Updated preview formatter tests to verify the new row order and the relocated Gear Score values.
 - Windows CI and release publication must pass before sharing the updated executable.
+
+## Character location row and direct CP/Item Level parsing — 2026-12-12
+
+- The Discord details row now shows nickname → class → concise Ukrainian location name. Character level is no longer shown in that row; it remains available in the hover tooltip when enabled.
+- The state row now shows current action → CP → GS → party size. Location is removed from the state row to avoid duplication.
+- Root cause of missing Cleric stats: the application previously relied on NCSOFT's public profile for CP/Item Level and a group-finder-room message as an additional Item Level fallback. The game also sends the local character's own `56 36` Combat Power update and `1D 56` Item Level update; the decoder previously ignored both.
+- Added parsing for those two own-character records, including nested aggregate messages. Network values take priority over public profile fallbacks and are independent of class.
+- Added a short pre-identity stat handoff so the CP/Item Level records sent immediately before `33 36` on character switches are applied to the new character rather than discarded with the old one.
+- Expanded hidden Npcap diagnostics with counts and last values for CP and Item Level updates.
+- Added tests for CP/Item Level frame decoding, pre-identity stat replay for a Cleric, tracker diagnostics, compact Discord row placement and network-CP precedence.
+- Windows CI and a live in-game Cleric test are still required before considering the issue fully verified.

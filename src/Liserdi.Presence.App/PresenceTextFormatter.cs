@@ -7,7 +7,7 @@ internal static class PresenceTextFormatter
 {
     /// <summary>
     /// Discord renders details as the first text row under the application name.
-    /// Keep character identity and level here; combat stats are displayed in state.
+    /// Keep character identity and current location here; combat stats are displayed in state.
     /// </summary>
     public static string BuildDetailsText(Aion2RuntimeSnapshot snapshot, PresenceSettings settings)
     {
@@ -24,8 +24,8 @@ internal static class PresenceTextFormatter
 
         var apiData = snapshot.ApiData;
 
-        if (settings.ShowCharacterLevel && apiData?.CharacterLevel is int characterLevel && characterLevel > 0)
-            parts.Add($"Рів. {characterLevel}");
+        if (settings.ShowLocation && !string.IsNullOrWhiteSpace(snapshot.LocationNameUk))
+            parts.Add(snapshot.LocationNameUk);
 
         // Secondary metadata follows the character's core identity.
 
@@ -43,7 +43,7 @@ internal static class PresenceTextFormatter
 
     /// <summary>
     /// Discord renders state as the second text row under the application name.
-    /// Keep the current action first, then the location, combat stats and party count.
+    /// Keep the current action first, followed by combat stats and party count.
     /// </summary>
     public static string BuildStateText(Aion2RuntimeSnapshot snapshot, PresenceSettings settings)
     {
@@ -55,12 +55,9 @@ internal static class PresenceTextFormatter
             parts.Add(activity.DisplayNameUk);
         }
 
-        if (settings.ShowLocation && !string.IsNullOrWhiteSpace(snapshot.LocationLabelUk))
-            parts.Add(snapshot.LocationLabelUk);
-
-        var apiData = snapshot.ApiData;
-        if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
-            parts.Add($"CP {FormatCompactThousands(combatPower)}");
+        var combatPower = snapshot.EffectiveCombatPower;
+        if (settings.ShowCombatPower && combatPower is long value && value > 0)
+            parts.Add($"CP {FormatCompactThousands(value)}");
 
         if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
             parts.Add($"GS {FormatCompactGearScore(itemLevel)}");
@@ -85,7 +82,7 @@ internal static class PresenceTextFormatter
         if (settings.ShowCharacterName && !string.IsNullOrWhiteSpace(identity.CharacterName))
             parts.Add($"Персонаж: {identity.CharacterName}");
 
-        if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
+        if (settings.ShowCombatPower && snapshot.EffectiveCombatPower is long combatPower && combatPower > 0)
             parts.Add($"CP (Combat Power): {FormatCompactThousands(combatPower)}");
 
         if (settings.ShowServer && !string.IsNullOrWhiteSpace(apiData?.ServerName))

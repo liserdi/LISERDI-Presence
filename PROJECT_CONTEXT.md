@@ -324,3 +324,12 @@ Npcap при цьому все одно встановлюється окрем�
 - The upper text row (`details`) keeps nickname → class → level and the other enabled character metadata, but no longer includes CP or GS.
 - CP remains in whole thousands; GS retains one decimal place. The tooltip still contains the full optional information.
 - Added/updated tests for state ordering and Gear Score formatting in its new row. Await CI and release.
+
+## Direct CP/GS values and location in the character row — 2026-12-12
+
+- The upper Discord text row now shows nickname → class → concise Ukrainian map name instead of character level. The level remains available in the image hover tooltip.
+- The lower row shows current action → CP → GS → group size; location appears only in the upper row.
+- CP and Item Level are now parsed from the local character's own AION 2 records: `56 36` and `1D 56`. These values override the public-profile fallback and do not depend on the character's class.
+- Pre-identity CP/Item Level packets are replayed after a new identity is detected only when they arrived within a two-second window, preventing stale values from the previous character from being reused.
+- Hidden capture diagnostics now include CP/GS update counts and the last decoded values. This will distinguish a missing game packet from a formatting or settings issue.
+- Added tests for the wire records, Cleric pre-identity handoff, diagnostics and updated Discord line structure. Await Windows CI and live confirmation on the user's Cleric.

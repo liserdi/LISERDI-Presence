@@ -177,6 +177,50 @@ public sealed class Aion2IdentityParserTests
     }
 
     [Fact]
+    public void FrameDecoderExtractsOwnCombatPowerAndItemLevel()
+    {
+        var updates = new List<Aion2SessionDataUpdate>();
+        var decoder = new Aion2FrameDecoder();
+        decoder.SessionDataDetected += updates.Add;
+
+        var stream = new List<byte>();
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(CombatPowerFrame(78_310, 85_000));
+        stream.AddRange(ItemLevelFrame(1_597, 1_597));
+
+        decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
+
+        Assert.Contains(updates, update => update.CombatPower == 78_310);
+        Assert.Contains(updates, update => update.ItemLevel == 1_597);
+    }
+
+    [Fact]
+    public void StatsReceivedJustBeforeClericIdentityAreReplayedForTheNewCharacter()
+    {
+        var updates = new List<Aion2SessionDataUpdate>();
+        var identities = new List<Aion2CharacterIdentity>();
+        var decoder = new Aion2FrameDecoder();
+        decoder.SessionDataDetected += updates.Add;
+        decoder.IdentityDetected += identities.Add;
+
+        var now = DateTimeOffset.UtcNow;
+        var stream = new List<byte>();
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(CombatPowerFrame(78_310, 85_000));
+        stream.AddRange(ItemLevelFrame(1_597, 1_597));
+        stream.AddRange(IdentityFrame(BuildSelfInfo("Cleric", 1301, 29)));
+
+        decoder.Feed(stream.ToArray(), now);
+
+        Assert.Equal(Aion2Class.Cleric, Assert.Single(identities).Class);
+        Assert.Contains(updates, update => update.CombatPower == 78_310 && update.ItemLevel == 1_597);
+    }
+
+    [Fact]
     public void FrameDecoderFindsIdentityAfterHeartbeatSynchronization()
     {
         var detected = new List<Aion2CharacterIdentity>();
@@ -220,6 +264,22 @@ public sealed class Aion2IdentityParserTests
 
     private static byte[] HeartbeatFrame() =>
         [0x0E, 0x00, 0x36, 0, 0, 0, 0, 0, 0, 0, 0];
+
+    private static byte[] CombatPowerFrame(ulong current, ulong best)
+    {
+        var body = new byte[16];
+        BinaryPrimitives.WriteUInt64LittleEndian(body.AsSpan(0, 8), current);
+        BinaryPrimitives.WriteUInt64LittleEndian(body.AsSpan(8, 8), best);
+        return Frame(0x56, 0x36, body);
+    }
+
+    private static byte[] ItemLevelFrame(uint current, uint best)
+    {
+        var body = new byte[8];
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(0, 4), current);
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(4, 4), best);
+        return Frame(0x1D, 0x56, body);
+    }
 
     private static byte[] MapLoadFrame(uint mapId) =>
         Frame(0x21, 0x36, MapLoadBody(mapId));
