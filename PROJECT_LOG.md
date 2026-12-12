@@ -371,3 +371,11 @@ Project: src/Liserdi.Presence.Aion2.
 - Added regression tests for CP/GS compact formatting, map retention across twin switches, and decoded map-update diagnostics.
 - Expanded hidden Npcap diagnostics with decoded map/action/party update counts and the most recently decoded map ID/content code. This helps distinguish a missing map packet from a map ID absent from the Ukrainian catalog.
 - Live verification on the user's Global EU client remains required. Do not claim the location/action issue fully resolved until the user confirms the next build on their PC; use the new diagnostics if a location still does not appear.
+
+
+## Gear Score precision adjustment — 2026-12-12
+
+- Gear Score now retains one decimal place when displayed in thousands (for example, 2150 -> 2.2К; 2500 -> 2.5К; 3200 -> 3.2К).
+- Combat Power remains rounded down to whole thousands as previously requested (for example, 134590 -> 134К).
+- Added formatter regression cases for 2.1К, 2.2К, 2.5К, 3.2К and 1.6К.
+- Windows CI and release publication must pass before providing the updated executable.

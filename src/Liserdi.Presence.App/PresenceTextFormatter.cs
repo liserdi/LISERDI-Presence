@@ -41,7 +41,7 @@ internal static class PresenceTextFormatter
             parts.Add(faction);
 
         if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
-            parts.Add($"GS {FormatCompactThousands(itemLevel)}");
+            parts.Add($"GS {FormatCompactGearScore(itemLevel)}");
 
         return LimitDiscordText(string.Join(" · ", parts));
     }
@@ -99,7 +99,7 @@ internal static class PresenceTextFormatter
             parts.Add($"Фракція: {faction}");
 
         if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
-            parts.Add($"GS (Gear Score): {FormatCompactThousands(itemLevel)}");
+            parts.Add($"GS (Gear Score): {FormatCompactGearScore(itemLevel)}");
 
         if (snapshot.ActivePlayerActivity is { } activity)
             parts.Add($"Дія: {activity.DisplayNameUk}");
@@ -130,7 +130,19 @@ internal static class PresenceTextFormatter
         _ => null
     };
 
-    // Compact game stats as whole thousands: 134590 -> 134К.
+    // Gear Score keeps one decimal place: 2150 -> 2.2К.
+    private static string FormatCompactGearScore(int value)
+    {
+        if (value < 1_000)
+        {
+            return value.ToString("N0", CultureInfo.GetCultureInfo("uk-UA"));
+        }
+
+        var thousands = Math.Round(value / 1_000m, 1, MidpointRounding.AwayFromZero);
+        return $"{thousands.ToString("0.0", CultureInfo.InvariantCulture)}К";
+    }
+
+    // Combat Power is intentionally shown as whole thousands: 134590 -> 134К.
     private static string FormatCompactThousands(long value)
     {
         var culture = CultureInfo.GetCultureInfo("uk-UA");

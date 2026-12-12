@@ -24,7 +24,7 @@ public sealed class PresenceTextFormatterTests
         var details = PresenceTextFormatter.BuildDetailsText(snapshot, settings);
 
         Assert.StartsWith("Obsidya · Чарівник · Рів. 45 · CP 134К", details);
-        Assert.Contains("GS 134К", details);
+        Assert.Contains("GS 134.6К", details);
         Assert.DoesNotContain("БС", details);
         Assert.DoesNotContain("IL", details);
         Assert.Contains("Сервер Daminu", details);
@@ -94,6 +94,25 @@ public sealed class PresenceTextFormatterTests
 
         Assert.InRange(PresenceTextFormatter.BuildDetailsText(snapshot, settings).Length, 1, 128);
         Assert.InRange(PresenceTextFormatter.BuildStateText(snapshot, settings).Length, 1, 128);
+    }
+
+    [Theory]
+    [InlineData(2149, "2.1К")]
+    [InlineData(2150, "2.2К")]
+    [InlineData(2500, "2.5К")]
+    [InlineData(3200, "3.2К")]
+    [InlineData(1600, "1.6К")]
+    public void GearScoreKeepsOneDecimalPlace(int gearScore, string expected)
+    {
+        var snapshot = CreateSnapshot() with
+        {
+            ApiData = CreateSnapshot().ApiData! with { ItemLevel = gearScore }
+        };
+        var settings = new PresenceSettings(ShowItemLevel: true);
+
+        var details = PresenceTextFormatter.BuildDetailsText(snapshot, settings);
+
+        Assert.Equal($"Чарівник · GS {expected}", details);
     }
 
     [Fact]

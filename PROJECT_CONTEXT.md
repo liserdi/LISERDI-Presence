@@ -301,3 +301,10 @@ Npcap при цьому все одно встановлюється окрем�
 - AION 2 map ID/content code are now retained during active-character/twin switches, while character-specific API/party/gear/activity data is reset. A full game-client shutdown still clears the session.
 - Hidden capture diagnostics now report counts for map, activity and party updates, plus the last decoded map ID/content code. Ask for a screenshot of the expanded `Технічна діагностика` only if the map is still missing after installing the next release.
 - Regression tests cover compact CP/GS output, map retention on character change and map-event diagnostics. Await Windows CI for compile/test/publish confirmation before sharing a new EXE.
+
+
+## Latest display-format adjustment — 2026-12-12
+
+- Gear Score (GS) now displays one decimal place in thousands (e.g. 2.1К, 2.5К, 3.2К, 1.6К). Standard rounding is to the nearest tenth, with midpoint values rounded away from zero.
+- Combat Power (CP) stays in whole thousands (e.g. 134590 -> 134К).
+- Added regression tests for the Gear Score decimal formatting. Await Windows CI and public release before asking the user to install.
