@@ -96,6 +96,28 @@ public sealed class PresenceTextFormatterTests
         Assert.InRange(PresenceTextFormatter.BuildStateText(snapshot, settings).Length, 1, 128);
     }
 
+    [Fact]
+    public void SwitchingCharacterKeepsCurrentMapButClearsCharacterSpecificData()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var next = CreateSnapshot() with
+        {
+            SessionDataUpdatedAtUtc = now,
+            ItemLevel = 134590
+        };
+        next = next.WithNewCharacter(new Aion2CharacterIdentity(
+            "SecondTwin", "1314", "eu", Aion2CharacterClass.Sorcerer, now));
+
+        Assert.Equal("SecondTwin", next.Identity?.CharacterName);
+        Assert.Equal(600002, next.CurrentMapId);
+        Assert.Equal((byte)79, next.CurrentMapContentCode);
+        Assert.Null(next.ApiData);
+        Assert.Null(next.PartySize);
+        Assert.Null(next.SessionDataUpdatedAtUtc);
+        Assert.Null(next.ItemLevel);
+        Assert.Null(next.PlayerActivity);
+    }
+
     private static Aion2RuntimeSnapshot CreateSnapshot()
     {
         var now = DateTimeOffset.UtcNow;
