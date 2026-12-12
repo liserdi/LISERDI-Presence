@@ -1,5 +1,6 @@
 using Liserdi.Presence.Aion2.Models;
 using Liserdi.Presence.App;
+using Aion2CharacterClass = Liserdi.Presence.Aion2.Models.Aion2Class;
 using Xunit;
 
 namespace Liserdi.Presence.App.Tests;
@@ -68,7 +69,7 @@ public sealed class PresenceTextFormatterTests
                 new string('N', 80),
                 "1314",
                 "eu",
-                Aion2Class.Sorcerer,
+                Aion2CharacterClass.Sorcerer,
                 DateTimeOffset.UtcNow),
             ApiData = new Aion2ApiCharacterData(
                 DateTimeOffset.UtcNow,
@@ -101,7 +102,7 @@ public sealed class PresenceTextFormatterTests
                 "Obsidya",
                 "1314",
                 "eu",
-                Aion2Class.Sorcerer,
+                Aion2CharacterClass.Sorcerer,
                 now),
             ApiData = new Aion2ApiCharacterData(
                 now,
