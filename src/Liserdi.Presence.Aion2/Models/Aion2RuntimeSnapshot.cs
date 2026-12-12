@@ -11,7 +11,8 @@ public sealed record Aion2RuntimeSnapshot(
     int? PartySize = null,
     DateTimeOffset? SessionDataUpdatedAtUtc = null,
     int? ItemLevel = null,
-    Aion2PlayerActivity? PlayerActivity = null)
+    Aion2PlayerActivity? PlayerActivity = null,
+    byte? CurrentMapContentCode = null)
 {
     public int? EffectiveItemLevel => ApiData?.ItemLevel ?? ItemLevel;
 
@@ -20,11 +21,8 @@ public sealed record Aion2RuntimeSnapshot(
             ? activity
             : null;
 
-    public string? LocationLabelUk => CurrentMapId is not { } mapId
-        ? null
-        : mapId is >= 600_000 and < 700_000
-            ? $"Підземелля · ID {mapId}"
-            : $"Локація · ID {mapId}";
+    public string? LocationLabelUk =>
+        Aion2MapCatalog.GetLocationLabelUk(CurrentMapId, CurrentMapContentCode);
 
     public static Aion2RuntimeSnapshot Initial { get; } = new(
         new NpcapCaptureStatus(

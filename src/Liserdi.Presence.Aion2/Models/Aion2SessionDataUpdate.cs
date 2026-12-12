@@ -6,7 +6,8 @@ public sealed record Aion2SessionDataUpdate(
     int? ItemLevel,
     DateTimeOffset ObservedAtUtc,
     Aion2PlayerActivity? PlayerActivity = null,
-    bool ClearPlayerActivity = false)
+    bool ClearPlayerActivity = false,
+    byte? MapContentCode = null)
 {
     public Aion2SessionDataUpdate(
         int? MapId,

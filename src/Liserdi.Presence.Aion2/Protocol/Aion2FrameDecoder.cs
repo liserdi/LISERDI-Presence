@@ -153,9 +153,10 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
-        if (opcode == 0x2136 && TryParseMapLoad(body, out var mapId))
+        if (opcode == 0x2136 && TryParseMapLoad(body, out var mapId, out var contentCode))
         {
-            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(mapId, null, null, receivedAtUtc));
+            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
+                mapId, null, null, receivedAtUtc, MapContentCode: contentCode));
             return;
         }
 
@@ -244,9 +245,13 @@ public sealed class Aion2FrameDecoder
         }
     }
 
-    private static bool TryParseMapLoad(ReadOnlySpan<byte> body, out int mapId)
+    private static bool TryParseMapLoad(
+        ReadOnlySpan<byte> body,
+        out int mapId,
+        out byte? contentCode)
     {
         mapId = 0;
+        contentCode = null;
         if (body.Length < 8)
         {
             return false;
@@ -260,6 +265,13 @@ public sealed class Aion2FrameDecoder
         }
 
         mapId = (int)candidate;
+
+        // Verified Global protocol field: content type is a u8 at body offset 43.
+        if (body.Length > 43 && Aion2MapCatalog.IsKnownContentCode(body[43]))
+        {
+            contentCode = body[43];
+        }
+
         return true;
     }
 
@@ -502,10 +514,11 @@ public sealed class Aion2FrameDecoder
             var opcode = (ushort)((body[index] << 8) | body[index + 1]);
             var embeddedBody = body[(index + 2)..];
 
-            if (opcode == 0x2136 && TryParseMapLoad(embeddedBody, out var mapId))
+            if (opcode == 0x2136 &&
+                TryParseMapLoad(embeddedBody, out var mapId, out var contentCode))
             {
                 SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
-                    mapId, null, null, receivedAtUtc));
+                    mapId, null, null, receivedAtUtc, MapContentCode: contentCode));
                 index += 9;
             }
             else if (opcode == 0x0297 &&

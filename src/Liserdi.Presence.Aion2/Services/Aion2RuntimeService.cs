@@ -98,6 +98,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 Identity = null,
                 ApiData = null,
                 CurrentMapId = null,
+                CurrentMapContentCode = null,
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
                 ItemLevel = null,
@@ -147,18 +148,38 @@ public sealed class Aion2RuntimeService : IDisposable
         {
             var mapChanged =
                 update.MapId is int newMapId &&
-                _current.CurrentMapId is int previousMapId &&
-                newMapId != previousMapId;
+                newMapId != _current.CurrentMapId;
+
+            var contentTypeChanged =
+                update.MapContentCode is byte newContentCode &&
+                newContentCode != _current.CurrentMapContentCode;
+
+            var mapContextChanged = mapChanged || contentTypeChanged;
+            var nextMapId = update.MapId ?? _current.CurrentMapId;
+            var nextContentCode = update.MapContentCode ?? (mapChanged
+                ? null
+                : _current.CurrentMapContentCode);
+
+            var playerActivity = update.ClearPlayerActivity || mapContextChanged
+                ? null
+                : update.PlayerActivity ?? _current.PlayerActivity;
+
+            // Gathering packets are emitted for resource-node interactions. Do not
+            // advertise that activity while the player is inside an instance/dungeon.
+            if (playerActivity?.Kind == Aion2PlayerActivityKind.Gathering &&
+                Aion2MapCatalog.IsDungeonOrInstance(nextMapId, nextContentCode))
+            {
+                playerActivity = null;
+            }
 
             updated = _current with
             {
-                CurrentMapId = update.MapId ?? _current.CurrentMapId,
+                CurrentMapId = nextMapId,
+                CurrentMapContentCode = nextContentCode,
                 PartySize = update.PartySize ?? _current.PartySize,
                 ItemLevel = update.PartySize is not null ? update.ItemLevel : _current.ItemLevel,
                 SessionDataUpdatedAtUtc = update.ObservedAtUtc,
-                PlayerActivity = update.ClearPlayerActivity || mapChanged
-                    ? null
-                    : update.PlayerActivity ?? _current.PlayerActivity
+                PlayerActivity = playerActivity
             };
             _current = updated;
         }
@@ -197,6 +218,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 Identity = identity,
                 ApiData = null,
                 CurrentMapId = null,
+                CurrentMapContentCode = null,
                 PartySize = null,
                 SessionDataUpdatedAtUtc = null,
                 ItemLevel = null,

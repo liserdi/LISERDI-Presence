@@ -8,6 +8,20 @@ namespace Liserdi.Presence.Aion2.Tests;
 public sealed class Aion2ActivityParserTests
 {
     [Fact]
+    public void MapLoadIncludesMapIdAndContentCode()
+    {
+        var observedAt = DateTimeOffset.Parse("2026-12-12T08:00:00Z");
+        var body = new byte[44];
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(4, 4), 600002);
+        body[43] = 79;
+
+        var update = Assert.Single(Decode(Frame(0x21, 0x36, body), observedAt));
+
+        Assert.Equal(600002, update.MapId);
+        Assert.Equal((byte)79, update.MapContentCode);
+    }
+
+    [Fact]
     public void GatheringStartIsDetectedAsAnInProgressActivity()
     {
         var observedAt = DateTimeOffset.Parse("2026-12-12T08:00:00Z");

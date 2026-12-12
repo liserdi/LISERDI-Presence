@@ -110,3 +110,37 @@ Not approved:
 ## Current conclusion
 
 The 0.4.0 development build includes a passive Npcap adapter, self-character identity parsing, map/party decoding, the public NCSOFT API client and a reworked WPF/Discord flow. CI run #34 passes. The remaining critical proof is a live Global EU test on the user's PC; NCSOFT approval and zero-ban safety are not established.
+
+
+## Verified map names and instance context — 2026-12-12
+
+The map-load record `21 36` carries the map identifier in its second `u32` and a separate content-type byte at body offset 43. The public AVION2 protocol reference labels content codes as follows: 0 = open world; 12 = reload inside the current instance; 30 = sealed dungeon (with an explicit exception for Altgard map 1110 reached through a Spacetime Rift); 37/38/40/65 = stronghold; 72/80 = other instances; 79 = expedition. The same content code is announced in `47 36` before map load.
+
+Reference: https://avion2.app/protocol/ (sections “21 36 — Map load”, “Instances”, and “Map ids”; protocol revision dated 2026-11-05).
+
+A small hand-maintained catalogue has been added to `Aion2MapCatalog`. It contains manually maintained Global map-ID/name pairs for the currently listed Expedition and Transcendence locations, Abyssal Forge: Ludra, and two known open-world zones. Modes that share a location name resolve to the same readable name. Unknown map IDs deliberately produce no location text; the application must never display an unhelpful raw map number as the location label.
+
+Reference for the current dungeon names and primary map IDs: https://aion2.gg/database/dungeons (EU/NA Steam client data, build 26429009 extracted 2026-11-05). Individual records include:
+- Krao Cave: https://aion2.gg/database/dungeons/krao-cave-600002
+- Urugugu Canyon: https://aion2.gg/database/dungeons/urugugu-canyon-600011
+- Fire Temple: https://aion2.gg/database/dungeons/fire-temple-600021
+- Draupnir: https://aion2.gg/database/dungeons/draupnir-600031
+- Vakron Sky Island: https://aion2.gg/database/dungeons/vakron-sky-island-600071
+- Ferocious Horn Den: https://aion2.gg/database/dungeons/ferocious-horn-den-600091
+- Deus Research Base: https://aion2.gg/database/dungeons/deus-research-base-600053
+- Shattered Arkanis: https://aion2.gg/database/dungeons/shattered-arkanis-600063
+- Abyssal Forge: Ludra: https://aion2.gg/database/dungeons/abyssal-forge-ludra-600082
+- Depository of Fates: https://aion2.gg/database/dungeons/depository-of-fates-easy-910041
+
+The `31 8D` / `33 8D` records describe actual gathering-node interactions. The runtime now checks the active map context before publishing “Збирає ресурси”; that activity is suppressed while inside an instance/dungeon, so opening/collecting dungeon rewards does not mislabel the whole Discord status. Crafting activity remains independent.
+
+Discord state text is now formatted on two lines: class and character nickname on the first, remaining optional character details (including Combat Power) on the second. The desktop preview uses the same formatter as the Discord IPC payload.
+
+## Implementation and validation status
+
+- Added nullable map content code to the session model and parsed it from map-load records at body offset 43.
+- Added a verified map-name catalogue; unknown IDs are omitted from Rich Presence.
+- Suppressed gathering activity in detected instances and cleared activity when the map context changes.
+- Split Discord character state after the nickname and reused the same formatter in the local preview.
+- Added synthetic tests for map-load content parsing, known dungeon names, unknown-ID suppression, and instance/Altgard classification.
+- Synthetic CI and a live Global EU gameplay check are required before claiming the behavior is fully verified. In particular, test entering an expedition, collecting the Odyle reward, and returning to open world.

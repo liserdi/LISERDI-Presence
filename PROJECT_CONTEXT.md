@@ -214,7 +214,7 @@ Npcap при цьому все одно встановлюється окрем�
 3. **Перевірити автооновлення end-to-end**, включно з SHA-256, заміною файлу та rollback.
 4. **Дослідити framework-dependent .NET 10 Desktop Runtime x64 deployment**, оцінити реальне зменшення EXE та реалізувати коректну перевірку Runtime/інсталяцію.
 5. Перевірити перемикання між різними героями/альтами на Global EU та чи старий API-відгук не може перезаписати нову активну сесію.
-6. Перевірити map ID / dungeon ID та party-size у реальній грі. Не вигадувати зрозумілу назву локації, поки немає підтвердженого словника.
+6. Перевірити в реальній грі новий map-name catalogue, content-code classification, party-size та придушення Gathering в інстансах. Невідомий map ID не показувати гравцю.
 7. Поступово звірити README.md та старі документи у docs/ із поточним кодом і PROJECT_LOG.md. У документації вже є застарілі твердження: PRODUCT_SCOPE.md і TECHNICAL_DIRECTION.md описують ранню версію та містять рішення, що не відповідають поточній реалізації; README.md має застарілу примітку щодо character level. Не використовувати їх як єдине джерело правди.
 8. Після кожного етапу перевіряти CI й тестувати саме змінений сценарій на реальній Windows, коли це потрібно.
 
@@ -262,3 +262,13 @@ Npcap при цьому все одно встановлюється окрем�
 - Fixed by closing the output stream in an inner await-using scope before moving the file.
 - Partial and completed staged EXE names now include a GUID; FileMode.CreateNew and non-overwriting File.Move prevent collisions across concurrent instances or already running updater helper files.
 - SHA-256 and expected-size validation remain unchanged. New CI and a real Windows update test are required before considering the issue fully resolved.
+
+
+## Оновлення назв локацій та Discord-картки — 12.12.2026
+
+- Map-load `21 36` тепер зберігає і map ID, і content code (u8 на body offset 43). Розрізняємо open world, expedition, sealed dungeon, інші instances та stronghold; Altgard (map 1110 через Rift) не класифікуємо як dungeon.
+- Додано власний перевірений каталог map ID → назва. Невідомі локації не показують сирий ID.
+- Статус Gathering не публікується в Discord у dungeon/instance контексті; зміна карти скидає попередній transient activity. Crafting залишається окремим статусом.
+- Rich Presence state розбитий на два рядки: клас + нікнейм; далі інші ввімкнені поля (бойова сила тощо). Preview використовує ту саму функцію форматування.
+- Додані тести парсингу map content code, каталогу, невідомих ID та класифікації Altgard/instance.
+- CI та живий тест Global EU ще очікуються. У реальній грі перевірити expedition, збір Odyle/reward, повернення у відкритий світ і звичайне resource gathering.

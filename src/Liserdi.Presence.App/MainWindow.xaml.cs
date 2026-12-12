@@ -380,58 +380,7 @@ public partial class MainWindow : Window
             : Visibility.Visible;
 
         PreviewClassText.Text = identity.ClassNameUk;
-        var parts = new List<string>
-        {
-            $"Клас: {identity.ClassNameUk}"
-        };
-
-        if (_settings.ShowCharacterName && !string.IsNullOrWhiteSpace(identity.CharacterName))
-        {
-            parts.Add(identity.CharacterName);
-        }
-
-        if (_settings.ShowServer && !string.IsNullOrWhiteSpace(_snapshot.ApiData?.ServerName))
-        {
-            parts.Add($"Сервер: {_snapshot.ApiData.ServerName}");
-        }
-
-        if (_settings.ShowRegion && LocalizeRegion(identity.Region) is { } region)
-        {
-            parts.Add($"Регіон: {region}");
-        }
-
-        if (_settings.ShowCharacterLevel && _snapshot.ApiData?.CharacterLevel is int characterLevel && characterLevel > 0)
-        {
-            parts.Add($"Рівень: {characterLevel}");
-        }
-
-        if (_settings.ShowCombatPower && _snapshot.ApiData?.CombatPower is long combatPower && combatPower > 0)
-        {
-            parts.Add($"Бойова сила: {combatPower:N0}");
-        }
-
-        if (_settings.ShowFaction && LocalizeFaction(_snapshot.ApiData?.FactionName) is { } faction)
-        {
-            parts.Add($"Фракція: {faction}");
-        }
-
-        if (_settings.ShowItemLevel && _snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
-        {
-            parts.Add($"Рівень спорядження: {itemLevel:N0}");
-        }
-
-        if (_settings.ShowLocation && _snapshot.LocationLabelUk is { } location)
-        {
-            parts.Add(location);
-        }
-
-        if (_settings.ShowPartySize && _snapshot.PartySize is int partySize && partySize > 0)
-        {
-            parts.Add($"Група: {partySize}");
-        }
-
-        var stateText = string.Join(" · ", parts);
-        PreviewStateText.Text = stateText.Length <= 128 ? stateText : stateText[..127] + "…";
+        PreviewStateText.Text = PresenceTextFormatter.BuildStateText(_snapshot, _settings);
         var elapsed = DateTimeOffset.UtcNow - identity.DetectedAtUtc;
         if (elapsed < TimeSpan.Zero)
         {

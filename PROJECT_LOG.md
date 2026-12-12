@@ -332,3 +332,13 @@ Project: src/Liserdi.Presence.Aion2.
 - Published `v0.4.75`: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.75.
 - Executable size: 75,689,726 bytes. SHA-256: `49b79fae9bab8ed7bba32273dcde3fa00c369fb44bd112a348a8e16fcc4679bb`.
 - The live Windows self-update flow still requires manual confirmation on the user's PC. The currently installed pre-v0.4.75 executable contains the old updater behavior for this one transition; after v0.4.75 is installed, subsequent update downloads require confirmation first.
+
+
+## Readable AION 2 locations and Discord card layout — 2026-12-12
+
+- Extended the `21 36` map-load parser to retain the verified content byte at body offset 43, alongside the map ID. Content codes distinguish open world, sealed dungeons, expeditions, other instances and strongholds; Altgard map 1110 is kept as an explicit open-world exception for content code 30.
+- Added a hand-maintained `Aion2MapCatalog` for verified map IDs and readable Global location names. The public-facing location label now uses the name only; if the ID is unknown, the location row is omitted instead of showing a number.
+- Runtime now clears transient activity when map context changes and suppresses the Gathering activity while the character is in an instance/dungeon. This prevents Odyle/reward collection inside expeditions from replacing the Discord activity with “Збирає ресурси”. Crafting activity remains available.
+- Added a shared Discord state formatter: line 1 contains class and character nickname; line 2 contains the remaining enabled fields, including Combat Power. The in-app preview uses the same formatter to avoid preview/payload drift.
+- Added synthetic tests for map-load content parsing, catalogue lookups, unknown map IDs, instance detection and the Altgard Rift exception.
+- CI and a live Global EU test remain pending for this commit. The manual test must cover an expedition, Odyle reward collection, return to open world, and confirmation that real resource gathering still displays correctly outside instances.

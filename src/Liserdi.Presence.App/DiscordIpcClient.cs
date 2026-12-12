@@ -155,60 +155,12 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
             ?? throw new InvalidOperationException("Немає підтвердженого персонажа AION 2.");
         var apiData = snapshot.ApiData;
         var selectedClass = Aion2ClassCatalog.Find(identity.ClassId);
-        var stateParts = new List<string>
-        {
-            $"Клас: {identity.ClassNameUk}"
-        };
-
-        if (settings.ShowCharacterName && !string.IsNullOrWhiteSpace(identity.CharacterName))
-        {
-            stateParts.Add(identity.CharacterName);
-        }
-
-        if (settings.ShowServer && !string.IsNullOrWhiteSpace(apiData?.ServerName))
-        {
-            stateParts.Add($"Сервер: {apiData.ServerName}");
-        }
-
-        if (settings.ShowRegion && LocalizeRegion(identity.Region) is { } region)
-        {
-            stateParts.Add($"Регіон: {region}");
-        }
-
-        if (settings.ShowCharacterLevel && apiData?.CharacterLevel is int characterLevel && characterLevel > 0)
-        {
-            stateParts.Add($"Рівень: {characterLevel}");
-        }
-
-        if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
-        {
-            stateParts.Add($"Бойова сила: {combatPower:N0}");
-        }
-
-        if (settings.ShowFaction && LocalizeFaction(apiData?.FactionName) is { } faction)
-        {
-            stateParts.Add($"Фракція: {faction}");
-        }
-
-        if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
-        {
-            stateParts.Add($"Рівень спорядження: {itemLevel:N0}");
-        }
-
-        if (settings.ShowLocation && snapshot.LocationLabelUk is { } location)
-        {
-            stateParts.Add(location);
-        }
-
-        if (settings.ShowPartySize && snapshot.PartySize is int partySize && partySize > 0)
-        {
-            stateParts.Add($"Група: {partySize}");
-        }
+        var stateText = PresenceTextFormatter.BuildStateText(snapshot, settings);
 
         var activity = new Dictionary<string, object?>
         {
             ["type"] = 0,
-            ["state"] = LimitDiscordText(string.Join(" · ", stateParts))
+            ["state"] = stateText
         };
 
         if (snapshot.ActivePlayerActivity is { } playerActivity)
