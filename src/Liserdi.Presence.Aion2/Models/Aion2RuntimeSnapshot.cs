@@ -37,7 +37,7 @@ public sealed record Aion2RuntimeSnapshot(
 
     public long? EffectiveCombatPower => CombatPower ?? ApiData?.CombatPower;
 
-    public int? EffectiveItemLevel => ApiData?.ItemLevel ?? ItemLevel;
+    public int? EffectiveItemLevel => ItemLevel ?? ApiData?.ItemLevel;
 
     public string? LocationNameUk =>
         CurrentMapId is int mapId ? Aion2MapCatalog.GetNameUk(mapId) : null;

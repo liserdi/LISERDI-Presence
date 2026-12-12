@@ -30,7 +30,6 @@ public sealed class PresenceTextFormatterTests
         Assert.DoesNotContain("БС", details);
         Assert.DoesNotContain("IL", details);
         Assert.Contains("Сервер Daminu", details);
-        Assert.DoesNotContain("Печера Крао", details);
     }
 
     [Fact]
@@ -128,6 +127,20 @@ public sealed class PresenceTextFormatterTests
 
         Assert.Equal(78_310, snapshot.EffectiveCombatPower);
         Assert.Equal("Крафтить · CP 78К", PresenceTextFormatter.BuildStateText(snapshot, settings));
+    }
+
+    [Fact]
+    public void SessionItemLevelOverridesPublicProfileFallback()
+    {
+        var snapshot = CreateSnapshot() with
+        {
+            ItemLevel = 1_597,
+            ApiData = CreateSnapshot().ApiData! with { ItemLevel = 1_450 }
+        };
+        var settings = new PresenceSettings(ShowItemLevel: true);
+
+        Assert.Equal(1_597, snapshot.EffectiveItemLevel);
+        Assert.Equal("Крафтить · GS 1.6К", PresenceTextFormatter.BuildStateText(snapshot, settings));
     }
 
     [Fact]

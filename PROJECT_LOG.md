@@ -408,3 +408,9 @@ Project: src/Liserdi.Presence.Aion2.
 - Expanded hidden Npcap diagnostics with counts and last values for CP and Item Level updates.
 - Added tests for CP/Item Level frame decoding, pre-identity stat replay for a Cleric, tracker diagnostics, compact Discord row placement and network-CP precedence.
 - Windows CI and a live in-game Cleric test are still required before considering the issue fully verified.
+
+## Follow-up validation correction — 2026-12-12
+
+- CI #109 compiled the direct CP/Item Level decoder and passed all 61 AION 2 adapter tests. One Windows App formatter test failed because it still asserted that the location must be absent from the upper row; updated that stale assertion for the new layout.
+- Corrected effective Item Level precedence so the freshly decoded game-session value overrides the public-profile fallback, matching the Combat Power behavior.
+- Added a regression test proving direct Item Level takes priority over a different profile value. CI must pass before publishing the executable.
