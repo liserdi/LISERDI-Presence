@@ -276,3 +276,11 @@ Project: src/Liserdi.Presence.Aion2.
 - Added synthetic decoder tests for top-level and embedded activity records, end/expiry behavior, refused gathering and malformed crafting data.
 - A map/zone name catalogue and continuous walking-location detection remain separate follow-up work. The current decoder still has only a map ID.
 - CI validation and a live Global EU test are required before treating these new activity indicators as confirmed in real gameplay.
+
+
+## Activity parser test-fixture correction — 2026-12-12
+
+- CI run #71 compiled with zero warnings and zero errors, then caught two failing crafting tests.
+- The parser correctly expected the documented reserved zero byte inside each 10-byte crafting race step; the synthetic fixture had omitted that byte.
+- Corrected the fixture to match the documented wire layout. This is a test-data correction, not a change to production packet parsing.
+- Run #71 did not publish a release. Re-run CI before distributing the activity feature.

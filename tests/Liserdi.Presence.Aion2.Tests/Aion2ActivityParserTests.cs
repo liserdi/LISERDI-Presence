@@ -117,6 +117,7 @@ public sealed class Aion2ActivityParserTests
         body.Add(0);
         body.Add(1);
         body.Add(0);
+        body.Add(0);
         WriteUInt32(body, 100);
         WriteUInt32(body, 100);
         body.Add(0);
