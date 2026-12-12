@@ -5,31 +5,36 @@ namespace Liserdi.Presence.App;
 internal static class PresenceTextFormatter
 {
     /// <summary>
-    /// Discord displays the state field on one line. Keep the most useful identity
-    /// details first so the class, nickname and Combat Power survive narrow layouts.
+    /// Discord renders details as the second line of the activity card.
+    /// Keep character identity and key stats here, in a predictable order.
     /// </summary>
-    public static string BuildStateText(Aion2RuntimeSnapshot snapshot, PresenceSettings settings)
+    public static string BuildDetailsText(Aion2RuntimeSnapshot snapshot, PresenceSettings settings)
     {
         var identity = snapshot.Identity;
         if (identity is null) return string.Empty;
 
-        var parts = new List<string> { identity.ClassNameUk };
+        var parts = new List<string>();
 
         if (settings.ShowCharacterName && !string.IsNullOrWhiteSpace(identity.CharacterName))
             parts.Add(identity.CharacterName);
 
+        if (!string.IsNullOrWhiteSpace(identity.ClassNameUk))
+            parts.Add(identity.ClassNameUk);
+
         var apiData = snapshot.ApiData;
+
+        if (settings.ShowCharacterLevel && apiData?.CharacterLevel is int characterLevel && characterLevel > 0)
+            parts.Add($"Рів. {characterLevel}");
+
         if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
             parts.Add($"БС {combatPower:N0}");
 
+        // Secondary metadata follows the character's core identity and stats.
         if (settings.ShowServer && !string.IsNullOrWhiteSpace(apiData?.ServerName))
             parts.Add($"Сервер {apiData.ServerName}");
 
         if (settings.ShowRegion && LocalizeRegion(identity.Region) is { } region)
             parts.Add(region);
-
-        if (settings.ShowCharacterLevel && apiData?.CharacterLevel is int characterLevel && characterLevel > 0)
-            parts.Add($"Рів. {characterLevel}");
 
         if (settings.ShowFaction && LocalizeFaction(apiData?.FactionName) is { } faction)
             parts.Add(faction);
@@ -37,8 +42,25 @@ internal static class PresenceTextFormatter
         if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
             parts.Add($"IL {itemLevel:N0}");
 
-        if (settings.ShowLocation && snapshot.LocationLabelUk is { } location)
-            parts.Add(location);
+        return LimitDiscordText(string.Join(" · ", parts));
+    }
+
+    /// <summary>
+    /// Discord renders state as the third line. Keep the current action first,
+    /// followed by the readable map/location and optional party count.
+    /// </summary>
+    public static string BuildStateText(Aion2RuntimeSnapshot snapshot, PresenceSettings settings)
+    {
+        var parts = new List<string>();
+
+        if (snapshot.ActivePlayerActivity is { } activity &&
+            !string.IsNullOrWhiteSpace(activity.DisplayNameUk))
+        {
+            parts.Add(activity.DisplayNameUk);
+        }
+
+        if (settings.ShowLocation && !string.IsNullOrWhiteSpace(snapshot.LocationLabelUk))
+            parts.Add(snapshot.LocationLabelUk);
 
         if (settings.ShowPartySize && snapshot.PartySize is int partySize && partySize > 0)
             parts.Add($"Група {partySize}");
@@ -78,8 +100,11 @@ internal static class PresenceTextFormatter
         if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
             parts.Add($"Рівень спорядження: {itemLevel:N0}");
 
+        if (snapshot.ActivePlayerActivity is { } activity)
+            parts.Add($"Дія: {activity.DisplayNameUk}");
+
         if (settings.ShowLocation && snapshot.LocationLabelUk is { } location)
-            parts.Add(location);
+            parts.Add($"Локація: {location}");
 
         if (settings.ShowPartySize && snapshot.PartySize is int partySize && partySize > 0)
             parts.Add($"Група: {partySize}");
