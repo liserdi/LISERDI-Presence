@@ -1,96 +1,69 @@
 # LISERDI Presence
 
-A local-first Windows companion for AION 2. It combines passive local session observation through Npcap with read-only public character data from NCSOFT's website. The app does not automate gameplay.
+Windows companion application for AION 2. It detects the active game session locally and publishes a configurable Discord Rich Presence.
 
-## Current development build: 0.4.0
+## Current build
 
-- Automatically detects the local AION 2 character name, class and server identity from the game's server-to-client session stream.
-- Reads the current map identifier and party size from supported session messages.
-- Uses the detected class to select an existing official AION 2 class emblem for Discord Rich Presence where an emblem URL has been verified.
-- Uses NCSOFT's public character website endpoints to retrieve profile, stats, titles, rankings, equipment, skins, pets/wings, skills and Daevanion board data.
-- Keeps the complete character-info and equipment JSON responses available in the app's Full API Data tab. Individual Daevanion boards can be loaded on demand.
-- Shows a Ukrainian WPF dashboard with separate sections for the character, profile, equipment, skills, Daevanion and raw API JSON.
-- Replaces the old manual class selector and session timer with automatic session data.
-- Clears the Discord activity when the AION 2 process closes or the app exits.
-
-**Validation status:** CI build, tests and self-contained Windows x64 publishing pass. The packet parser has synthetic tests; automatic detection still requires validation on a live AION 2 Global EU session. Treat this as a development build, not a guarantee that every optional field is available on every game update.
+- Windows 10/11 x64, .NET 10 self-contained executable.
+- AION 2 Global session detection through passive Npcap capture.
+- Read-only enrichment from NCSOFT's public character website.
+- Ukrainian Discord Rich Presence with a stable session timestamp.
+- System tray, optional Windows startup, update check and SHA-256-verified in-app update.
+- Settings are stored locally under %LOCALAPPDATA%\LISERDI\Presence.
+- Source repository is private. Public release binaries are published in the LISERDI-Presence-Releases repository.
 
 ## Installation
 
-### 1. Install Npcap separately
+1. Install Npcap separately from https://npcap.com/#download.
+2. Download the latest LISERDI-Presence.exe from https://github.com/liserdi/LISERDI-Presence-Releases/releases.
+3. Run the EXE. It is self-contained and does not require a separately installed .NET Desktop Runtime.
+4. Keep Discord Desktop open.
+5. Open Settings and enter the Discord Application ID from https://discord.com/developers/applications.
 
-Npcap is a separate Windows driver and is not bundled with LISERDI Presence.
+Npcap is not bundled with the application. During Npcap installation, keep the WinPcap API-compatible option enabled for the current SharpPcap integration. If Npcap is restricted to administrators, Windows may request elevation when opening a capture device.
 
-1. Download Npcap from the [official Npcap download page](https://npcap.com/#download).
-2. During installation, keep **Install Npcap in WinPcap API-compatible Mode** enabled. This is the compatibility mode used by the capture library. In current Npcap versions it is normally enabled by default.
-3. Complete the installer. Restart Windows if the installer asks you to.
-4. If you selected **Restrict Npcap driver's access to Administrators only**, Windows may request elevation when an application opens a capture interface. Approve the Npcap helper's UAC prompt when shown.
+## Main window
 
-Npcap is required for automatic AION 2 session detection. If it is missing, LISERDI Presence shows a Ukrainian diagnostic message instead of silently switching to manual class selection.
+There are only two main sections:
 
-### 2. Configure Discord
+- Preview — a local rendering of the activity and fields that will be sent to Discord.
+- Settings — Discord connection, optional visible fields, Windows startup, updates and technical diagnostics.
 
-1. Open the [Discord Developer Portal](https://discord.com/developers/applications).
-2. Create an application and set its name to **AION 2**. Discord uses this application name as the activity title.
-3. Copy the **Application ID** from General Information.
-4. Paste the ID into LISERDI Presence and save the settings.
-5. Keep Discord Desktop running, then launch AION 2.
+The two status indicators confirm the AION 2 process and the Discord IPC connection only after each has remained stable for several seconds. Technical capture/API details are kept in the collapsed diagnostics section.
 
-Only the public Application ID and Rich Presence display preferences are stored locally in the Windows user profile under %LOCALAPPDATA%/LISERDI/Presence/settings.json. Do not enter a Client Secret, access token, Discord token or password.
+Closing the window hides the application in the notification area. Use Exit from the tray menu to stop capture and clear Discord Presence.
 
-## Data sources and current field coverage
+## Settings currently supported
 
-**Npcap session stream**
-- Active character name, class and server ID.
-- Region inferred from the validated Global server-ID format.
-- Current map ID and whether it falls in the known instanced-dungeon ID range.
-- Current party size when a validated party-roster message is received.
-- The active character's Gear Score from the roster only when character name, server ID and class all match the current identity.
+- Character name — detected from the local AION 2 session.
+- Server — server name from the public NCSOFT character profile; not sent if unavailable.
+- Location (map ID) — the current map/dungeon identifier decoded from the game session. It is not yet a verified localized place name.
+- Combat Power — from the NCSOFT public character profile.
+- Item Level — from the NCSOFT profile, with a party-roster Gear Score fallback only when the row matches the active character.
+- Faction — from the NCSOFT public character profile, localized to Ukrainian.
+- Party size — the number of players from a recognized party-roster message. The current decoder does not provide a verified maximum group capacity.
 
-**NCSOFT public character endpoints**
-- Character profile, class, faction, server, level, Combat Power and public stats.
-- Titles, rankings and Daevanion board summaries.
-- Equipment, skins, pets/wings and skill data.
-- Full raw JSON is preserved in memory for the current character and shown in the app. Daevanion detail boards are requested sequentially on demand.
+The game name, detected class, class emblem (where an official asset URL has been verified), and session timer are always included. Missing or unconfirmed optional values are omitted.
 
-The public NCSOFT endpoints are reverse-engineered website endpoints, not a guaranteed stable public developer API. The profile is a public snapshot and can be delayed; it is not used to determine which character is active. The active identity comes from the local game session.
+## Data-source limits
 
-**Not yet decoded or published:** a verified Ukrainian location name (only the numeric map ID is currently shown), gathering and crafting state. Item Level is read primarily from the NCSOFT stat list. The roster Gear Score is only a fallback when an exact name + server + class match for the active character is present; otherwise the fallback is omitted. Their checkboxes are reserved in settings; unavailable values are omitted rather than guessed. Brawler's class emblem URL is also not yet verified.
+Npcap provides access to network packets from selected local interfaces, packet filters and capture statistics. It does not expose arbitrary game variables by itself. LISERDI Presence decodes only supported AION 2 message formats and keeps packet payloads in memory; raw capture files are not recorded.
 
-## Discord presence
+The NCSOFT website endpoints used by this version are reverse-engineered, read-only website endpoints, not a documented or guaranteed stable developer API. Only typed fields needed for Presence are retained.
 
-The default presence includes AION 2, the detected Ukrainian class name and the matching verified class emblem. Each optional field is controlled by an independent checkbox. Currently supported optional values include character name, server, Combat Power, Item Level (NCSOFT stat list, with matched roster Gear Score fallback), faction, map ID and party size. Descriptive values without a verified Ukrainian label are not sent.
-
-Discord communication uses its local IPC interface. No OAuth permissions, Discord tokens, messages, friends, servers or account details are requested. No session duration, timestamp, PID or character level is sent to Discord.
+Not yet supported or not validated: character level, readable map/zone names, live character coordinates, gathering/crafting activities, party capacity/force structure, equipment inventory, skill lists, TW/KR packet decoding, and manual client/region selection. These should not be advertised as available settings until the source data and parser are verified.
 
 ## Privacy and safety
 
-- Npcap capture is passive and read-only. LISERDI Presence does not send, inject, replay or modify game packets.
-- Raw packet capture files are not recorded or saved.
-- Captured traffic and decoded character data are not uploaded by LISERDI Presence.
-- No process-memory inspection, client injection, hooks, game-file modification, gameplay automation or anti-cheat bypass is used.
-- API responses are fetched directly from public NCSOFT website endpoints and kept locally in memory for the current app session.
-- NCSOFT has not explicitly endorsed this passive-capture use. Existing community tools using Npcap do not prove official permission or guarantee that no account will be sanctioned. Use it with that uncertainty understood.
+- Capture is passive. The app does not send, inject, replay or modify game packets.
+- No process-memory reading, injection, hooks, game-file modification, gameplay automation or anti-cheat bypass.
+- Raw game packets and decoded character identity are not uploaded.
+- Discord communication uses local IPC and the public Application ID only. No Discord account token, OAuth token or password is requested.
+- Update checks contact the public GitHub Releases API over HTTPS and download the published EXE. The downloaded file is checked against its SHA-256 digest before replacement.
+- NCSOFT has not explicitly endorsed this tool. Passive capture use is not a guarantee against account sanctions.
 
-## Build locally
+## Build
 
 Requirements: Windows 10/11 x64 and .NET 10 SDK.
 
-Run these commands in PowerShell:
-
-    dotnet restore LISERDI.Presence.sln
-    dotnet build LISERDI.Presence.sln --configuration Release
-    dotnet test LISERDI.Presence.sln --configuration Release
-    ./scripts/publish-win.ps1
-
-The release executable is self-contained and does not require a separately installed .NET runtime. It is not code-signed, so Windows SmartScreen may show an unknown-publisher warning.
-
-## Project structure
-
-- src/Liserdi.Presence.Core — game-agnostic models and services.
-- src/Liserdi.Presence.Aion2 — isolated AION 2 Npcap capture, protocol decoder and public API client.
-- src/Liserdi.Presence.App — Windows WPF application, local settings and Discord IPC.
-- tests/Liserdi.Presence.Core.Tests — Core unit tests.
-- tests/Liserdi.Presence.Aion2.Tests — protocol and API tests.
-- scripts/publish-win.ps1 — self-contained Windows x64 publishing.
-- PROJECT_LOG.md — single shared project status and handoff log.
+Run Restore, Build, Test and scripts/publish-win.ps1 from PowerShell. The release EXE is self-contained and currently unsigned. Windows SmartScreen may show an unknown-publisher warning.

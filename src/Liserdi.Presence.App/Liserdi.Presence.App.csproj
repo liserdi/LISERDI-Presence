@@ -12,8 +12,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\LiserdiPresence.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="Assets\LiserdiPresence.ico" />
     <ProjectReference Include="..\Liserdi.Presence.Core\Liserdi.Presence.Core.csproj" />
     <ProjectReference Include="..\Liserdi.Presence.Aion2\Liserdi.Presence.Aion2.csproj" />
   </ItemGroup>

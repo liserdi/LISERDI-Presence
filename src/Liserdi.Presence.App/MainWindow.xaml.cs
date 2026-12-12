@@ -1,8 +1,12 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Threading;
+using Forms = System.Windows.Forms;
+using DrawingIcon = System.Drawing.Icon;
 using Liserdi.Presence.Aion2.Models;
 using Liserdi.Presence.Aion2.Services;
 using Liserdi.Presence.Core.Models;
@@ -12,23 +16,28 @@ namespace Liserdi.Presence.App;
 
 public partial class MainWindow : Window
 {
+    private static readonly TimeSpan ReadyConfirmationDelay = TimeSpan.FromSeconds(6);
     private readonly Aion2RuntimeService _runtime = new();
     private readonly IGameProcessDetector _gameDetector = new ProcessGameDetector();
     private readonly DiscordPresenceService _discord = new();
     private readonly DispatcherTimer _discordTimer;
     private readonly CancellationTokenSource _lifetime = new();
-    private readonly System.Windows.Forms.NotifyIcon _trayIcon;
+    private readonly Forms.NotifyIcon _trayIcon;
     private readonly bool _startInTray;
     private PresenceSettings _settings;
     private Aion2RuntimeSnapshot _snapshot = Aion2RuntimeSnapshot.Initial;
     private bool _discordRefreshInProgress;
     private DateTimeOffset? _gameNotRunningSinceUtc;
+    private DateTimeOffset? _gameProcessDetectedAtUtc;
+    private DateTimeOffset? _discordConnectedSinceUtc;
     private AppUpdateRelease? _availableUpdate;
     private string? _downloadedUpdatePath;
     private bool _updateCheckInProgress;
     private bool _isClosing;
     private bool _allowClose;
     private bool _trayNoticeShown;
+    private bool _initializingControls;
+    private string? _previewClassImageUrl;
 
     public MainWindow(bool startInTray = false)
     {
@@ -67,7 +76,7 @@ public partial class MainWindow : Window
             HideToTray(showNotification: true);
         };
 
-        global::System.Windows.Application.Current.SessionEnding += (_, _) =>
+        Application.Current.SessionEnding += (_, _) =>
         {
             _allowClose = true;
             _trayIcon.Visible = false;
@@ -77,22 +86,28 @@ public partial class MainWindow : Window
         {
             Interval = TimeSpan.FromSeconds(3)
         };
-        _discordTimer.Tick += async (_, _) => await RefreshDiscordAsync();
+        _discordTimer.Tick += async (_, _) =>
+        {
+            await RefreshDiscordAsync();
+            UpdatePreview();
+        };
 
         _runtime.SnapshotChanged += OnRuntimeSnapshotChanged;
 
         Loaded += (_, _) =>
         {
-            VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}  ·  локальна обробка  ·  Npcap встановлюється окремо";
+            VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}  ·  Npcap встановлюється окремо";
+
             try
             {
                 WindowsStartupService.SetEnabled(_settings.StartWithWindows);
             }
             catch (Exception exception)
             {
-                ApiStatusText.Text = $"Не вдалося синхронізувати автозапуск: {exception.Message}";
+                StartupStatusText.Text = $"Не вдалося перевірити автозапуск: {exception.Message}";
             }
 
+            RefreshStartupStatus();
             ApplySnapshot(_runtime.CurrentSnapshot);
             _runtime.Start();
             _discordTimer.Start();
@@ -119,21 +134,26 @@ public partial class MainWindow : Window
         };
     }
 
-    private System.Windows.Forms.NotifyIcon CreateTrayIcon()
+    private Forms.NotifyIcon CreateTrayIcon()
     {
-        var contextMenu = new System.Windows.Forms.ContextMenuStrip();
+        var contextMenu = new Forms.ContextMenuStrip();
 
         var openItem = contextMenu.Items.Add("Відкрити LISERDI Presence");
         openItem.Click += (_, _) => RestoreFromTray();
 
-        contextMenu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+        contextMenu.Items.Add(new Forms.ToolStripSeparator());
 
         var exitItem = contextMenu.Items.Add("Вийти");
         exitItem.Click += (_, _) => ExitApplication();
 
-        var icon = new System.Windows.Forms.NotifyIcon
+        var iconPath = Environment.ProcessPath;
+        var appIcon = !string.IsNullOrWhiteSpace(iconPath) && File.Exists(iconPath)
+            ? DrawingIcon.ExtractAssociatedIcon(iconPath) ?? System.Drawing.SystemIcons.Application
+            : System.Drawing.SystemIcons.Application;
+
+        var icon = new Forms.NotifyIcon
         {
-            Icon = System.Drawing.SystemIcons.Application,
+            Icon = appIcon,
             Text = "LISERDI Presence",
             ContextMenuStrip = contextMenu,
             Visible = true
@@ -141,7 +161,7 @@ public partial class MainWindow : Window
 
         icon.MouseClick += (_, eventArgs) =>
         {
-            if (eventArgs.Button == System.Windows.Forms.MouseButtons.Left)
+            if (eventArgs.Button == Forms.MouseButtons.Left)
             {
                 RestoreFromTray();
             }
@@ -216,35 +236,9 @@ public partial class MainWindow : Window
         }
 
         _snapshot = snapshot;
-        var identity = snapshot.Identity;
-        var apiData = snapshot.ApiData;
-
         CaptureStateText.Text = snapshot.CaptureStatus.Message;
         ApiStatusText.Text = snapshot.ApiMessage;
-
-        CharacterNameText.Text = identity?.CharacterName ?? "Не визначено";
-        ClassNameText.Text = identity is null
-            ? "Клас: —"
-            : $"Клас: {identity.ClassNameUk}";
-
-        ServerNameText.Text = identity is null
-            ? "Сервер: —"
-            : $"Сервер: {apiData?.ServerName ?? identity.ServerId} · {RegionName(identity.Region)}";
-
-        FactionText.Text = $"Фракція: {LocalizeFaction(apiData?.FactionName) ?? "—"}";
-        CombatPowerText.Text = apiData?.CombatPower is long combatPower
-            ? $"Бойова сила: {combatPower:N0}"
-            : "Бойова сила: —";
-        ItemLevelText.Text = snapshot.EffectiveItemLevel is int itemLevel
-            ? $"Рівень спорядження: {itemLevel:N0}"
-            : "Рівень спорядження: —";
-        LocationText.Text = snapshot.LocationLabelUk is { } location
-            ? location
-            : "Локація: —";
-        PartySizeText.Text = snapshot.PartySize is int partySize
-            ? $"Учасників групи: {partySize}"
-            : "Учасників групи: —";
-
+        UpdatePreview();
     }
 
     private async Task RefreshDiscordAsync()
@@ -257,20 +251,43 @@ public partial class MainWindow : Window
         _discordRefreshInProgress = true;
         try
         {
-            var processSnapshot = _gameDetector.GetSnapshot(
-                GameDefinition.Aion2,
-                DateTimeOffset.UtcNow);
+            var now = DateTimeOffset.UtcNow;
+            var processSnapshot = _gameDetector.GetSnapshot(GameDefinition.Aion2, now);
+
             if (processSnapshot.IsRunning)
             {
                 _gameNotRunningSinceUtc = null;
+                _gameProcessDetectedAtUtc ??= now;
+                var stable = now - _gameProcessDetectedAtUtc.Value >= ReadyConfirmationDelay;
+                SetHealthIndicator(
+                    GameClientStatusIcon,
+                    GameClientStatusText,
+                    stable,
+                    stable ? "Клієнт запущено" : "Перевіряю клієнт AION 2…");
             }
-            else if (_snapshot.Identity is not null)
+            else
             {
-                _gameNotRunningSinceUtc ??= DateTimeOffset.UtcNow;
-                if (DateTimeOffset.UtcNow - _gameNotRunningSinceUtc.Value >= TimeSpan.FromSeconds(15))
+                _gameProcessDetectedAtUtc = null;
+                SetHealthIndicator(
+                    GameClientStatusIcon,
+                    GameClientStatusText,
+                    ready: false,
+                    "Очікую клієнт AION 2",
+                    neutral: true);
+
+                if (_snapshot.Identity is not null)
                 {
-                    _runtime.ClearActiveCharacter("AION 2 закрито. Очікую наступний запуск.");
-                    _snapshot = _runtime.CurrentSnapshot;
+                    _gameNotRunningSinceUtc ??= now;
+                    if (now - _gameNotRunningSinceUtc.Value >= TimeSpan.FromSeconds(15))
+                    {
+                        _runtime.ClearActiveCharacter("Клієнт AION 2 закрито. Очікую наступний запуск.");
+                        _snapshot = _runtime.CurrentSnapshot;
+                        _gameNotRunningSinceUtc = null;
+                        UpdatePreview();
+                    }
+                }
+                else
+                {
                     _gameNotRunningSinceUtc = null;
                 }
             }
@@ -280,7 +297,33 @@ public partial class MainWindow : Window
                 _snapshot,
                 _settings,
                 _lifetime.Token);
-            DiscordStatusText.Text = _discord.Status;
+
+            if (_discord.IsConnected)
+            {
+                _discordConnectedSinceUtc ??= now;
+                var stable = now - _discordConnectedSinceUtc.Value >= ReadyConfirmationDelay;
+                var message = stable
+                    ? _snapshot.Identity is null
+                        ? "Підключено · очікую ігрову сесію AION 2"
+                        : "Присутність активна"
+                    : "Перевіряю підключення…";
+
+                SetHealthIndicator(
+                    DiscordStatusIcon,
+                    DiscordStatusText,
+                    stable,
+                    message);
+            }
+            else
+            {
+                _discordConnectedSinceUtc = null;
+                SetHealthIndicator(
+                    DiscordStatusIcon,
+                    DiscordStatusText,
+                    ready: false,
+                    _discord.Status,
+                    neutral: _settings.DiscordApplicationId.Length == 0);
+            }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
@@ -288,11 +331,161 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            DiscordStatusText.Text = $"Помилка Discord: {exception.Message}";
+            _discordConnectedSinceUtc = null;
+            SetHealthIndicator(
+                DiscordStatusIcon,
+                DiscordStatusText,
+                ready: false,
+                $"Помилка Discord: {exception.Message}",
+                error: true);
         }
         finally
         {
             _discordRefreshInProgress = false;
+        }
+    }
+
+    private void UpdatePreview()
+    {
+        if (_isClosing)
+        {
+            return;
+        }
+
+        var identity = _snapshot.Identity;
+        if (identity is null)
+        {
+            PreviewClassText.Text = "Клас визначиться автоматично";
+            PreviewStateText.Text = "Очікую на дані ігрової сесії.";
+            PreviewSessionTimeText.Text = "Таймер з’явиться після визначення сесії.";
+            PreviewStatusText.Text = "Запусти AION 2 та увійди у світ гри.";
+            PreviewFieldsText.Text = GetEnabledFieldsDescription();
+            SetPreviewImage(null);
+            return;
+        }
+
+        PreviewClassText.Text = identity.ClassNameUk;
+        var parts = new List<string>
+        {
+            $"Клас: {identity.ClassNameUk}"
+        };
+
+        if (_settings.ShowCharacterName && !string.IsNullOrWhiteSpace(identity.CharacterName))
+        {
+            parts.Add(identity.CharacterName);
+        }
+
+        if (_settings.ShowServer && !string.IsNullOrWhiteSpace(_snapshot.ApiData?.ServerName))
+        {
+            parts.Add($"Сервер: {_snapshot.ApiData.ServerName}");
+        }
+
+        if (_settings.ShowCombatPower && _snapshot.ApiData?.CombatPower is long combatPower && combatPower > 0)
+        {
+            parts.Add($"Бойова сила: {combatPower:N0}");
+        }
+
+        if (_settings.ShowFaction && LocalizeFaction(_snapshot.ApiData?.FactionName) is { } faction)
+        {
+            parts.Add($"Фракція: {faction}");
+        }
+
+        if (_settings.ShowItemLevel && _snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
+        {
+            parts.Add($"Рівень спорядження: {itemLevel:N0}");
+        }
+
+        if (_settings.ShowLocation && _snapshot.LocationLabelUk is { } location)
+        {
+            parts.Add(location);
+        }
+
+        if (_settings.ShowPartySize && _snapshot.PartySize is int partySize && partySize > 0)
+        {
+            parts.Add($"Група: {partySize}");
+        }
+
+        var stateText = string.Join(" · ", parts);
+        PreviewStateText.Text = stateText.Length <= 128 ? stateText : stateText[..127] + "…";
+        var elapsed = DateTimeOffset.UtcNow - identity.DetectedAtUtc;
+        if (elapsed < TimeSpan.Zero)
+        {
+            elapsed = TimeSpan.Zero;
+        }
+
+        var totalHours = (int)Math.Floor(elapsed.TotalHours);
+        PreviewSessionTimeText.Text =
+            $"Тривалість сесії: {totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+        PreviewStatusText.Text = "Це поточні дані, які надсилаються у Discord з урахуванням вибраних полів.";
+        PreviewFieldsText.Text = GetEnabledFieldsDescription();
+        SetPreviewImage(identity.ClassId);
+    }
+
+    private string GetEnabledFieldsDescription()
+    {
+        var enabled = new List<string>();
+        if (_settings.ShowCharacterName) enabled.Add("ім’я");
+        if (_settings.ShowServer) enabled.Add("сервер");
+        if (_settings.ShowLocation) enabled.Add("локація");
+        if (_settings.ShowCombatPower) enabled.Add("бойова сила");
+        if (_settings.ShowItemLevel) enabled.Add("рівень спорядження");
+        if (_settings.ShowFaction) enabled.Add("фракція");
+        if (_settings.ShowPartySize) enabled.Add("розмір групи");
+
+        return enabled.Count == 0
+            ? "Клас та таймер сесії. Додаткові поля вимкнено."
+            : string.Join(", ", enabled) + ".";
+    }
+
+    private void SetPreviewImage(string? classId)
+    {
+        var selectedClass = Aion2ClassCatalog.Find(classId);
+        var assetUrl = selectedClass?.AssetUrl;
+
+        if (string.IsNullOrWhiteSpace(assetUrl))
+        {
+            _previewClassImageUrl = null;
+            PreviewClassImage.Source = new BitmapImage(
+                new Uri("pack://application:,,,/Assets/LiserdiPresence.ico", UriKind.Absolute));
+            return;
+        }
+
+        if (string.Equals(_previewClassImageUrl, assetUrl, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _previewClassImageUrl = assetUrl;
+        try
+        {
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnDemand;
+            image.DecodePixelWidth = 96;
+            image.UriSource = new Uri(assetUrl, UriKind.Absolute);
+            image.DownloadFailed += (_, _) =>
+            {
+                _ = Dispatcher.BeginInvoke(() =>
+                {
+                    if (string.Equals(_previewClassImageUrl, assetUrl, StringComparison.Ordinal))
+                    {
+                        PreviewClassImage.Source = new BitmapImage(
+                            new Uri("pack://application:,,,/Assets/LiserdiPresence.ico", UriKind.Absolute));
+                    }
+                });
+            };
+            image.EndInit();
+            PreviewClassImage.Source = image;
+        }
+        catch (UriFormatException)
+        {
+            PreviewClassImage.Source = new BitmapImage(
+                new Uri("pack://application:,,,/Assets/LiserdiPresence.ico", UriKind.Absolute));
+        }
+        catch (InvalidOperationException)
+        {
+            PreviewClassImage.Source = new BitmapImage(
+                new Uri("pack://application:,,,/Assets/LiserdiPresence.ico", UriKind.Absolute));
         }
     }
 
@@ -348,7 +541,7 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
-            // Application is closing.
+            // The application is closing.
         }
         catch (Exception exception)
         {
@@ -389,39 +582,11 @@ public partial class MainWindow : Window
             SelfUpdateInstaller.Launch(_downloadedUpdatePath);
             _allowClose = true;
             _trayIcon.Visible = false;
-            global::System.Windows.Application.Current.Shutdown();
+            Application.Current.Shutdown();
         }
         catch (Exception exception)
         {
             UpdateStatusText.Text = $"Не вдалося запустити встановлення: {exception.Message}";
-        }
-    }
-
-    private async void RefreshDiscord_Click(object sender, RoutedEventArgs e)
-    {
-        await RefreshDiscordAsync();
-    }
-
-    private async void RefreshApi_Click(object sender, RoutedEventArgs e)
-    {
-        if (_snapshot.Identity is null)
-        {
-            ApiStatusText.Text = "Спершу потрібно визначити активного персонажа.";
-            return;
-        }
-
-        ApiStatusText.Text = "Оновлюю додаткові дані персонажа…";
-        try
-        {
-            await _runtime.RefreshApiAsync(_lifetime.Token);
-        }
-        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
-        {
-            // The window is closing.
-        }
-        catch (Exception exception)
-        {
-            ApiStatusText.Text = $"Не вдалося оновити дані персонажа: {exception.Message}";
         }
     }
 
@@ -444,23 +609,14 @@ public partial class MainWindow : Window
             ShowCombatPower: ShowCombatPowerCheckBox.IsChecked == true,
             ShowItemLevel: ShowItemLevelCheckBox.IsChecked == true,
             ShowFaction: ShowFactionCheckBox.IsChecked == true,
+            ShowPartySize: ShowPartySizeCheckBox.IsChecked == true,
             StartWithWindows: StartWithWindowsCheckBox.IsChecked == true);
 
         try
         {
             await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
             _settings = updated;
-
-            try
-            {
-                WindowsStartupService.SetEnabled(updated.StartWithWindows);
-            }
-            catch (Exception exception)
-            {
-                ApiStatusText.Text = $"Налаштування збережено, але автозапуск не оновлено: {exception.Message}";
-                return;
-            }
-
+            UpdatePreview();
             ApiStatusText.Text = "Налаштування збережено локально.";
             await RefreshDiscordAsync();
         }
@@ -474,15 +630,71 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void StartWithWindows_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializingControls || _isClosing)
+        {
+            return;
+        }
+
+        var enabled = StartWithWindowsCheckBox.IsChecked == true;
+        var previous = _settings.StartWithWindows;
+        var updated = _settings with { StartWithWindows = enabled };
+
+        try
+        {
+            WindowsStartupService.SetEnabled(enabled);
+            await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
+            _settings = updated;
+            RefreshStartupStatus();
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The window is closing.
+        }
+        catch (Exception exception)
+        {
+            try
+            {
+                WindowsStartupService.SetEnabled(previous);
+            }
+            catch
+            {
+                // The diagnostic below reports the current registry state.
+            }
+
+            _initializingControls = true;
+            StartWithWindowsCheckBox.IsChecked = previous;
+            _initializingControls = false;
+            StartupStatusText.Text = $"Не вдалося змінити автозапуск: {exception.Message}";
+            RefreshStartupStatus(appendError: exception.Message);
+        }
+    }
+
     private void ApplySettingsToControls()
     {
+        _initializingControls = true;
         ShowCharacterNameCheckBox.IsChecked = _settings.ShowCharacterName;
         ShowServerCheckBox.IsChecked = _settings.ShowServer;
         ShowLocationCheckBox.IsChecked = _settings.ShowLocation;
         ShowCombatPowerCheckBox.IsChecked = _settings.ShowCombatPower;
         ShowItemLevelCheckBox.IsChecked = _settings.ShowItemLevel;
         ShowFactionCheckBox.IsChecked = _settings.ShowFaction;
+        ShowPartySizeCheckBox.IsChecked = _settings.ShowPartySize;
         StartWithWindowsCheckBox.IsChecked = _settings.StartWithWindows;
+        _initializingControls = false;
+    }
+
+    private void RefreshStartupStatus(string? appendError = null)
+    {
+        var status = WindowsStartupService.GetStatus();
+        StartupStatusText.Text = status.Message;
+        StartupDiagnosticText.Text = status.Details;
+
+        if (!string.IsNullOrWhiteSpace(appendError))
+        {
+            StartupDiagnosticText.Text += Environment.NewLine + $"Остання помилка: {appendError}";
+        }
     }
 
     private void OpenDeveloperPortal(object sender, RequestNavigateEventArgs e)
@@ -491,15 +703,28 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private static string RegionName(string region) => region switch
+    private static void SetHealthIndicator(
+        System.Windows.Controls.TextBlock icon,
+        System.Windows.Controls.TextBlock message,
+        bool ready,
+        string text,
+        bool neutral = false,
+        bool error = false)
     {
-        "eu" => "Європа",
-        "nae" => "Північна Америка · Схід",
-        "naw" => "Північна Америка · Захід",
-        "la" => "Латинська Америка",
-        "as" => "Азія",
-        _ => "Регіон не визначено"
-    };
+        icon.Text = ready ? "✓" : error ? "!" : neutral ? "○" : "…";
+        icon.Foreground = ready
+            ? new SolidColorBrush(Color.FromRgb(39, 160, 105))
+            : error
+                ? new SolidColorBrush(Color.FromRgb(196, 67, 67))
+                : neutral
+                    ? new SolidColorBrush(Color.FromRgb(133, 143, 158))
+                    : new SolidColorBrush(Color.FromRgb(196, 143, 48));
+
+        message.Text = text;
+        message.Foreground = error
+            ? new SolidColorBrush(Color.FromRgb(196, 67, 67))
+            : new SolidColorBrush(Color.FromRgb(44, 49, 59));
+    }
 
     private static string? LocalizeFaction(string? source) => source?.Trim() switch
     {

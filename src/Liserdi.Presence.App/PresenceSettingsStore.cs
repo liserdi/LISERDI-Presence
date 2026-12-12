@@ -12,6 +12,7 @@ internal sealed record PresenceSettings(
     bool ShowCombatPower = false,
     bool ShowItemLevel = false,
     bool ShowFaction = false,
+    bool ShowPartySize = false,
     bool StartWithWindows = false)
 {
     public static PresenceSettings Empty { get; } = new(string.Empty);

@@ -2,8 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="LISERDI Presence"
-        Width="1240" Height="860"
-        MinWidth="1020" MinHeight="720"
+        Icon="Assets/LiserdiPresence.ico"
+        Width="1120" Height="780"
+        MinWidth="900" MinHeight="650"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBrush}"
         Foreground="{StaticResource PrimaryTextBrush}"
@@ -11,7 +12,7 @@
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display">
-    <Grid Margin="28,22,28,18">
+    <Grid Margin="26,20,26,18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -25,104 +26,88 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Border Width="46" Height="46"
-                    CornerRadius="14"
-                    Background="{StaticResource AccentBrush}"
-                    VerticalAlignment="Center">
-                <TextBlock Text="L"
-                           Foreground="White"
-                           FontSize="25"
-                           FontWeight="Bold"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
+            <Border Width="52" Height="52"
+                    CornerRadius="15"
+                    Background="{StaticResource AccentSoftBrush}"
+                    VerticalAlignment="Center"
+                    Padding="5">
+                <Image Source="Assets/LiserdiPresence.ico" Stretch="Uniform" />
             </Border>
-            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1"
+                        Margin="15,0,0,0"
+                        VerticalAlignment="Center">
                 <TextBlock Text="LISERDI Presence"
-                           FontSize="27"
+                           FontSize="26"
+                           FontWeight="SemiBold" />
+                <TextBlock Text="AION 2"
+                           FontSize="13"
                            FontWeight="SemiBold"
-                           Foreground="{StaticResource PrimaryTextBrush}" />
-                <TextBlock Text="AION 2  ·  автоматичний супровід персонажа  ·  локальна обробка"
-                           FontSize="12"
                            Foreground="{StaticResource SecondaryTextBrush}"
-                           Margin="0,3,0,0" />
+                           Margin="0,2,0,0" />
             </StackPanel>
-            <Border Grid.Column="2"
-                    Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    Padding="12,8"
-                    VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="7" Height="7"
-                             Fill="#2EAD77"
-                             VerticalAlignment="Center"
-                             Margin="0,0,8,0" />
-                    <TextBlock Text="ПРИВАТНО · LOCAL-FIRST"
-                               FontSize="10"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource SecondaryTextBrush}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
-            </Border>
+            <TextBlock Grid.Column="2"
+                       Text="LOCAL-FIRST"
+                       FontSize="10"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource MutedBrush}"
+                       VerticalAlignment="Center" />
         </Grid>
 
         <Border Grid.Row="1"
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="1"
-                CornerRadius="15"
-                Padding="18"
-                Margin="0,0,0,18">
+                CornerRadius="14"
+                Padding="16"
+                Margin="0,0,0,16">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="2.2*" />
-                    <ColumnDefinition Width="1.15*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1" />
+                    <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="ЗАХОПЛЕННЯ ІГРОВОЇ СЕСІЇ"
+                <StackPanel>
+                    <TextBlock Text="КЛІЄНТ AION 2"
                                FontSize="10"
                                FontWeight="Bold"
                                Foreground="{StaticResource MutedBrush}" />
-                    <TextBlock x:Name="CaptureStateText"
-                               Text="Npcap ще не запущено."
-                               FontSize="14"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource PrimaryTextBrush}"
-                               Margin="0,6,12,0"
-                               TextWrapping="Wrap" />
-                    <TextBlock x:Name="ApiStatusText"
-                               Text="Очікую на активного персонажа."
-                               FontSize="12"
-                               Foreground="{StaticResource SecondaryTextBrush}"
-                               Margin="0,4,12,0"
-                               TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                        <TextBlock x:Name="GameClientStatusIcon"
+                                   Text="○"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource MutedBrush}"
+                                   Margin="0,0,9,0" />
+                        <TextBlock x:Name="GameClientStatusText"
+                                   Text="Очікую клієнт AION 2"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
                 </StackPanel>
                 <Border Grid.Column="1"
-                        BorderBrush="{StaticResource BorderBrush}"
-                        BorderThickness="1,0,0,0"
-                        Padding="18,0,10,0"
-                        Margin="0,0,12,0">
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="DISCORD"
-                                   FontSize="10"
+                        Background="{StaticResource BorderBrush}"
+                        Margin="18,2" />
+                <StackPanel Grid.Column="2" Margin="18,0,0,0">
+                    <TextBlock Text="DISCORD DESKTOP"
+                               FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="{StaticResource MutedBrush}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                        <TextBlock x:Name="DiscordStatusIcon"
+                                   Text="○"
+                                   FontSize="17"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource MutedBrush}" />
+                                   Foreground="{StaticResource MutedBrush}"
+                                   Margin="0,0,9,0" />
                         <TextBlock x:Name="DiscordStatusText"
-                                   Text="Discord не підключено."
-                                   FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
-                                   Margin="0,6,0,0"
+                                   Text="Очікую Discord Desktop"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
                                    TextWrapping="Wrap" />
                     </StackPanel>
-                </Border>
-                <Button Grid.Column="2"
-                        Content="Оновити Discord"
-                        Click="RefreshDiscord_Click"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        Padding="17,10"
-                        VerticalAlignment="Center" />
+                </StackPanel>
             </Grid>
         </Border>
 
@@ -130,420 +115,364 @@
                     Background="{StaticResource SurfaceBrush}"
                     BorderBrush="{StaticResource BorderBrush}"
                     BorderThickness="1"
-                    TabStripPlacement="Left">
-
-            <TabItem Header="Присутність">
+                    TabStripPlacement="Top">
+            <TabItem Header="Прев’ю">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="26">
-                        <StackPanel Margin="0,0,0,18">
-                            <TextBlock Text="Поточна присутність"
-                                       FontSize="22"
-                                       FontWeight="SemiBold" />
-                            <TextBlock Text="Поточний персонаж і дані, доступні для Discord Rich Presence."
-                                       FontSize="12"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                       Margin="0,5,0,0" />
-                        </StackPanel>
+                    <StackPanel Margin="24">
+                        <TextBlock Text="Так виглядатиме твоя активність у Discord"
+                                   FontSize="21"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Попередній перегляд оновлюється автоматично, коли програма отримує нові дані."
+                                   FontSize="12"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Margin="0,5,0,18"
+                                   TextWrapping="Wrap" />
 
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1.5*" />
-                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="1.55*" />
+                                <ColumnDefinition Width="18" />
                                 <ColumnDefinition Width="1*" />
                             </Grid.ColumnDefinitions>
 
                             <Border Grid.Column="0"
-                                    Background="{StaticResource SurfaceBrush}"
-                                    BorderBrush="{StaticResource BorderBrush}"
+                                    Background="#2B2D31"
+                                    BorderBrush="#202127"
                                     BorderThickness="1"
                                     CornerRadius="14"
                                     Padding="20">
                                 <StackPanel>
-                                    <TextBlock Text="АКТИВНИЙ ПЕРСОНАЖ"
+                                    <TextBlock Text="ЗАРАЗ ГРАЄ"
                                                FontSize="10"
                                                FontWeight="Bold"
-                                               Foreground="{StaticResource MutedBrush}" />
-                                    <TextBlock x:Name="CharacterNameText"
-                                               Text="Не визначено"
-                                               FontSize="28"
-                                               FontWeight="SemiBold"
-                                               Margin="0,9,0,0"
-                                               TextWrapping="Wrap" />
-                                    <Border Background="{StaticResource AccentSoftBrush}"
-                                            CornerRadius="8"
-                                            Padding="10,5"
-                                            HorizontalAlignment="Left"
-                                            Margin="0,8,0,18">
-                                        <TextBlock x:Name="ClassNameText"
-                                                   Text="Клас: —"
-                                                   FontSize="13"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{StaticResource AccentBrush}" />
-                                    </Border>
-
-                                    <Grid>
+                                               Foreground="#B5BAC1" />
+                                    <Grid Margin="0,13,0,0">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="76" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,12,15">
-                                            <TextBlock Text="СЕРВЕР"
-                                                       FontSize="9" FontWeight="Bold"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock x:Name="ServerNameText"
-                                                       Text="Сервер: —"
-                                                       FontSize="13" FontWeight="Medium"
-                                                       Margin="0,4,0,0"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,15">
-                                            <TextBlock Text="ФРАКЦІЯ"
-                                                       FontSize="9" FontWeight="Bold"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock x:Name="FactionText"
-                                                       Text="Фракція: —"
+                                        <Border Width="64"
+                                                Height="64"
+                                                CornerRadius="12"
+                                                Background="#3A3D44"
+                                                Padding="3"
+                                                VerticalAlignment="Top">
+                                            <Image x:Name="PreviewClassImage"
+                                                   Source="Assets/LiserdiPresence.ico"
+                                                   Stretch="Uniform"
+                                                   Width="58"
+                                                   Height="58" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                            <TextBlock Text="AION 2"
+                                                       FontSize="17"
+                                                       FontWeight="Bold"
+                                                       Foreground="White" />
+                                            <TextBlock x:Name="PreviewActivityText"
+                                                       Text="Грає в AION 2"
+                                                       FontSize="12"
+                                                       Foreground="#DBDEE3"
+                                                       Margin="0,3,0,0" />
+                                            <TextBlock x:Name="PreviewClassText"
+                                                       Text="Клас визначиться автоматично"
                                                        FontSize="13"
-                                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                                       Margin="0,4,0,0"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,12,15">
-                                            <TextBlock Text="БОЙОВА СИЛА"
-                                                       FontSize="9" FontWeight="Bold"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock x:Name="CombatPowerText"
-                                                       Text="Бойова сила: —"
-                                                       FontSize="13" FontWeight="Medium"
-                                                       Margin="0,4,0,0" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,15">
-                                            <TextBlock Text="РІВЕНЬ СПОРЯДЖЕННЯ"
-                                                       FontSize="9" FontWeight="Bold"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock x:Name="ItemLevelText"
-                                                       Text="Рівень спорядження: —"
-                                                       FontSize="13" FontWeight="Medium"
-                                                       Margin="0,4,0,0"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,12,0">
-                                            <TextBlock Text="ГРУПА"
-                                                       FontSize="9" FontWeight="Bold"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock x:Name="PartySizeText"
-                                                       Text="Учасників групи: —"
-                                                       FontSize="13"
-                                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                                       Margin="0,4,0,0" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="2" Grid.Column="1">
-                                            <TextBlock Text="ПОТОЧНА ЛОКАЦІЯ"
-                                                       FontSize="9" FontWeight="Bold"
-                                                       Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock x:Name="LocationText"
-                                                       Text="Локація: —"
-                                                       FontSize="13"
-                                                       Margin="0,4,0,0"
-                                                       TextWrapping="Wrap" />
+                                                       FontWeight="SemiBold"
+                                                       Foreground="White"
+                                                       Margin="0,11,0,0" />
                                         </StackPanel>
                                     </Grid>
+                                    <TextBlock x:Name="PreviewStateText"
+                                               Text="Очікую на дані ігрової сесії."
+                                               FontSize="12"
+                                               Foreground="#DBDEE3"
+                                               TextWrapping="Wrap"
+                                               Margin="0,15,0,0" />
+                                    <TextBlock x:Name="PreviewSessionTimeText"
+                                               Text="Таймер з’явиться після визначення сесії."
+                                               FontSize="11"
+                                               Foreground="#B5BAC1"
+                                               Margin="0,13,0,0" />
+                                    <TextBlock x:Name="PreviewStatusText"
+                                               Text="Запусти AION 2, щоб побачити фактичні дані."
+                                               FontSize="11"
+                                               Foreground="#949BA4"
+                                               TextWrapping="Wrap"
+                                               Margin="0,12,0,0" />
                                 </StackPanel>
                             </Border>
 
-                            <StackPanel Grid.Column="2">
-                                <Border Background="{StaticResource SurfaceBrush}"
-                                        BorderBrush="{StaticResource BorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="14"
-                                        Padding="18">
-                                    <StackPanel>
-                                        <TextBlock Text="ДЖЕРЕЛА ДАНИХ"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
-                                                   Foreground="{StaticResource MutedBrush}" />
-                                        <Border Background="{StaticResource AccentSoftBrush}"
-                                                CornerRadius="10"
-                                                Padding="12"
-                                                Margin="0,13,0,0">
-                                            <StackPanel>
-                                                <TextBlock Text="Npcap"
-                                                           FontSize="15"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{StaticResource PrimaryTextBrush}" />
-                                                <TextBlock Text="Пасивне читання мережевого потоку AION 2."
-                                                           FontSize="12"
-                                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                                           Margin="0,4,0,0"
-                                                           TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Background="{StaticResource SurfaceSubtleBrush}"
-                                                BorderBrush="{StaticResource BorderBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="10"
-                                                Padding="12"
-                                                Margin="0,10,0,0">
-                                            <StackPanel>
-                                                <TextBlock Text="API NCSOFT"
-                                                           FontSize="15"
-                                                           FontWeight="SemiBold" />
-                                                <TextBlock Text="Додаткові підтверджені дані персонажа для Discord: сервер, фракція, бойова сила та інші доступні поля."
-                                                           FontSize="12"
-                                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                                           Margin="0,4,0,0"
-                                                           TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Border>
-                                        <Button Content="Оновити дані персонажа"
-                                                Click="RefreshApi_Click"
-                                                Margin="0,14,0,0"
-                                                HorizontalAlignment="Stretch" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
+                            <Border Grid.Column="2"
+                                    Background="{StaticResource SurfaceSubtleBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14"
+                                    Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="ЩО ПОБАЧАТЬ ДРУЗІ"
+                                               FontSize="10"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="Завжди"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               Margin="0,12,0,5" />
+                                    <TextBlock Text="AION 2, класова іконка та таймер сесії."
+                                               FontSize="12"
+                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="Додатково"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               Margin="0,16,0,5" />
+                                    <TextBlock x:Name="PreviewFieldsText"
+                                               Text="Додаткові поля можна вибрати в налаштуваннях."
+                                               FontSize="12"
+                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="Порожні або непідтверджені значення не надсилаються."
+                                               FontSize="11"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,18,0,0" />
+                                </StackPanel>
+                            </Border>
                         </Grid>
-
-                        <Border Background="#F7F8FC"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                Padding="16"
-                                Margin="0,16,0,0">
-                            <StackPanel>
-                                <TextBlock Text="ПРО ДАНІ ТА ПРИВАТНІСТЬ"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}" />
-                                <TextBlock Text="Профіль NCSOFT є публічним знімком і може оновлюватися із затримкою. Поточна локація, група та активності визначаються з ігрового потоку, а не вгадуються за профілем."
-                                           FontSize="12"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,7,0,0" />
-                                <TextBlock Text="Детальні відповіді API зберігаються локально. У Discord надсилаються лише AION 2, клас та вибрані доступні поля."
-                                           FontSize="12"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,5,0,0" />
-                            </StackPanel>
-                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
-            
-
-            
-
-            
-
-            
-
             <TabItem Header="Налаштування">
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="26">
-                        <StackPanel Margin="0,0,0,18">
-                            <TextBlock Text="Налаштування"
-                                       FontSize="22" FontWeight="SemiBold" />
-                            <TextBlock Text="Керуй тим, як LISERDI Presence підключається до Discord і що показує друзям."
-                                       FontSize="12"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
-                                       Margin="0,5,0,0" />
-                        </StackPanel>
+                    <StackPanel Margin="24">
+                        <TextBlock Text="Налаштування"
+                                   FontSize="21"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="Тут налаштовується підключення до Discord і те, які дані показуються у профілі."
+                                   FontSize="12"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,5,0,18" />
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="16" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="16" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                        <Border Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="13"
+                                Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="ПІДКЛЮЧЕННЯ DISCORD"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="Application ID"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Margin="0,9,0,5" />
+                                <TextBox x:Name="ApplicationIdTextBox"
+                                         Height="40"
+                                         VerticalContentAlignment="Center"
+                                         MaxLength="20" />
+                                <TextBlock FontSize="11"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           Margin="0,7,0,0"
+                                           TextWrapping="Wrap">
+                                    <Run Text="Потрібен лише Application ID. Його можна скопіювати в " />
+                                    <Hyperlink NavigateUri="https://discord.com/developers/applications"
+                                               RequestNavigate="OpenDeveloperPortal">Discord Developer Portal</Hyperlink>
+                                    <Run Text=". Client Secret і токени не потрібні." />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
 
-                            <Border Grid.Row="0" Grid.Column="0"
-                                    Background="{StaticResource SurfaceBrush}"
-                                    BorderBrush="{StaticResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="13"
-                                    Padding="18">
-                                <StackPanel>
-                                    <TextBlock Text="DISCORD RICH PRESENCE"
-                                               FontSize="10" FontWeight="Bold"
-                                               Foreground="{StaticResource MutedBrush}" />
-                                    <TextBlock Text="Підключення до Discord Desktop"
-                                               FontSize="16" FontWeight="SemiBold"
-                                               Margin="0,8,0,0" />
-                                    <TextBlock Text="Потрібен лише Application ID. Client Secret, токени та паролі не використовуються."
-                                               FontSize="12"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               TextWrapping="Wrap"
-                                               Margin="0,5,0,14" />
-                                    <TextBlock Text="APPLICATION ID"
-                                               FontSize="10" FontWeight="Bold"
-                                               Foreground="{StaticResource MutedBrush}"
-                                               Margin="0,0,0,7" />
-                                    <TextBox x:Name="ApplicationIdTextBox"
-                                             Height="44"
-                                             Padding="12,9"
-                                             VerticalContentAlignment="Center"
-                                             FontSize="14" />
-                                    <TextBlock Margin="0,12,0,0" TextWrapping="Wrap">
-                                        <Hyperlink NavigateUri="https://discord.com/developers/applications"
-                                                   RequestNavigate="OpenDeveloperPortal">Відкрити Discord Developer Portal</Hyperlink>
-                                    </TextBlock>
-                                </StackPanel>
-                            </Border>
-
-                            <Border Grid.Row="0" Grid.Column="2"
-                                    Background="{StaticResource SurfaceBrush}"
-                                    BorderBrush="{StaticResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="13"
-                                    Padding="18">
-                                <StackPanel>
-                                    <TextBlock Text="МЕРЕЖЕВЕ ВИЗНАЧЕННЯ"
-                                               FontSize="10" FontWeight="Bold"
-                                               Foreground="{StaticResource MutedBrush}" />
-                                    <TextBlock Text="Npcap"
-                                               FontSize="16" FontWeight="SemiBold"
-                                               Margin="0,8,0,0" />
-                                    <TextBlock Text="Драйвер встановлюється окремо. У майстрі Npcap залиш увімкненим режим сумісності WinPcap API — Install Npcap in WinPcap API-compatible Mode."
-                                               FontSize="12"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               TextWrapping="Wrap"
-                                               Margin="0,5,0,10" />
-                                    <TextBlock Text="Якщо вибрано обмеження доступу лише для адміністраторів, підтверджуй запит UAC під час відкриття мережевих інтерфейсів."
-                                               FontSize="12"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               TextWrapping="Wrap" />
-                                    <TextBlock Margin="0,12,0,0" TextWrapping="Wrap">
-                                        <Hyperlink NavigateUri="https://npcap.com/#download"
-                                                   RequestNavigate="OpenDeveloperPortal">Завантажити Npcap з офіційного сайту</Hyperlink>
-                                    </TextBlock>
-                                    <TextBlock Text="Застосунок не зберігає сирі захоплення та не надсилає ігровий трафік назовні."
-                                               FontSize="11"
-                                               Foreground="{StaticResource MutedBrush}"
-                                               TextWrapping="Wrap"
-                                               Margin="0,10,0,0" />
-                                </StackPanel>
-                            </Border>
-
-                            <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
-                                    Background="{StaticResource SurfaceBrush}"
-                                    BorderBrush="{StaticResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="13"
-                                    Padding="18">
-                                <StackPanel>
-                                    <TextBlock Text="ПОЛЯ RICH PRESENCE"
-                                               FontSize="10" FontWeight="Bold"
-                                               Foreground="{StaticResource MutedBrush}" />
-                                    <TextBlock Text="Вибери, що буде видно друзям у Discord."
-                                               FontSize="16" FontWeight="SemiBold"
-                                               Margin="0,7,0,0" />
-                                    <TextBlock Text="Усі перемикачі незалежні. Недоступні або непідтверджені значення не надсилаються."
-                                               FontSize="12"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
-                                               TextWrapping="Wrap"
-                                               Margin="0,4,0,12" />
-                                    <UniformGrid Columns="2">
-                                        <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я персонажа" />
-                                        <CheckBox x:Name="ShowServerCheckBox" Content="Сервер" />
-                                        <CheckBox x:Name="ShowLocationCheckBox" Content="Локація / підземелля" />
-                                        <CheckBox x:Name="ShowCombatPowerCheckBox" Content="Бойова сила" />
-                                        <CheckBox x:Name="ShowItemLevelCheckBox"
-                                                  Content="Рівень спорядження"
-                                                  ToolTip="Основне джерело — статистика NCSOFT ItemLevel. Резервне — Gear Score із групового списку, якщо він збігається з активним персонажем." />
-                                        <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" />
-                                    </UniformGrid>
-                                    <Button Content="Зберегти налаштування"
-                                            Click="SaveSettings_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            HorizontalAlignment="Left"
-                                            Padding="20,10"
-                                            Margin="0,18,0,0" />
-                                    <TextBlock Text="Налаштування зберігаються локально у профілі Windows."
-                                               FontSize="11"
-                                               Foreground="{StaticResource MutedBrush}"
-                                               Margin="0,10,0,0" />
-                                </StackPanel>
-                            </Border>
-                        </Grid>
                         <Border Background="{StaticResource SurfaceBrush}"
                                 BorderBrush="{StaticResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="13"
                                 Padding="18"
-                                Margin="0,16,0,0">
+                                Margin="0,14,0,0">
                             <StackPanel>
-                                <TextBlock Text="ОНОВЛЕННЯ ЗАСТОСУНКУ"
+                                <TextBlock Text="ВИДИМІСТЬ У DISCORD"
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource MutedBrush}" />
-                                <TextBlock Text="Автоматична перевірка нових версій"
-                                           FontSize="16"
+                                <TextBlock Text="Увімкни лише ті поля, якими хочеш ділитися."
+                                           FontSize="14"
                                            FontWeight="SemiBold"
+                                           Margin="0,8,0,4" />
+                                <TextBlock Text="Клас, назва гри, класова іконка й таймер сесії додаються автоматично."
+                                           FontSize="11"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,12" />
+                                <UniformGrid Columns="2">
+                                    <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я персонажа" />
+                                    <CheckBox x:Name="ShowServerCheckBox" Content="Сервер" />
+                                    <CheckBox x:Name="ShowLocationCheckBox" Content="Локація (ID карти)" />
+                                    <CheckBox x:Name="ShowCombatPowerCheckBox" Content="Бойова сила" />
+                                    <CheckBox x:Name="ShowItemLevelCheckBox"
+                                              Content="Рівень спорядження"
+                                              ToolTip="NCSOFT ItemLevel; запасне джерело — Gear Score з групового списку за точного збігу персонажа." />
+                                    <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" />
+                                    <CheckBox x:Name="ShowPartySizeCheckBox"
+                                              Content="Кількість гравців у групі"
+                                              ToolTip="Показує кількість учасників з розпізнаного повідомлення групи. Максимальна кількість місць наразі невідома." />
+                                </UniformGrid>
+                                <Button Content="Зберегти налаштування"
+                                        Click="SaveSettings_Click"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        HorizontalAlignment="Left"
+                                        Padding="20,10"
+                                        Margin="0,17,0,0" />
+                                <TextBlock Text="Налаштування зберігаються локально на цьому комп’ютері."
+                                           FontSize="11"
+                                           Foreground="{StaticResource MutedBrush}"
+                                           Margin="0,9,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="13"
+                                Padding="18"
+                                Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="АВТОЗАПУСК WINDOWS"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <CheckBox x:Name="StartWithWindowsCheckBox"
+                                          Content="Запускати LISERDI Presence разом із Windows"
+                                          Checked="StartWithWindows_Changed"
+                                          Unchecked="StartWithWindows_Changed"
+                                          Margin="0,12,0,0" />
+                                <TextBlock x:Name="StartupStatusText"
+                                           Text="Перевіряю налаштування автозапуску…"
+                                           FontSize="12"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0" />
+                                <TextBlock Text="Параметр зберігається одразу після перемикання. Після входу у Windows програма відкривається приховано в треї."
+                                           FontSize="11"
+                                           Foreground="{StaticResource MutedBrush}"
+                                           TextWrapping="Wrap"
                                            Margin="0,7,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="13"
+                                Padding="18"
+                                Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="ОНОВЛЕННЯ"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="Перевірка та завантаження нових версій"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Margin="0,8,0,0" />
                                 <TextBlock x:Name="UpdateStatusText"
                                            Text="Перевіряю наявність оновлень…"
                                            FontSize="12"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
-                                           Margin="0,5,0,12" />
+                                           Margin="0,6,0,12" />
                                 <ProgressBar x:Name="UpdateProgressBar"
                                              Height="7"
                                              Minimum="0"
                                              Maximum="100"
                                              Visibility="Collapsed"
                                              Margin="0,0,0,12" />
-                                <StackPanel Orientation="Horizontal">
+                                <WrapPanel>
                                     <Button x:Name="CheckUpdatesButton"
                                             Content="Перевірити оновлення"
                                             Click="CheckUpdates_Click"
-                                            Padding="16,9" />
+                                            Padding="16,9"
+                                            Margin="0,0,9,0" />
                                     <Button x:Name="RestartUpdateButton"
                                             Content="Перезапустити та оновити"
                                             Click="RestartAndUpdate_Click"
                                             Style="{StaticResource PrimaryButtonStyle}"
                                             Padding="16,9"
-                                            Margin="10,0,0,0"
                                             Visibility="Collapsed"
                                             IsEnabled="False" />
-                                </StackPanel>
+                                </WrapPanel>
                             </StackPanel>
                         </Border>
+
                         <Border Background="{StaticResource SurfaceBrush}"
                                 BorderBrush="{StaticResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="13"
                                 Padding="18"
-                                Margin="0,16,0,0">
+                                Margin="0,14,0,0">
                             <StackPanel>
-                                <TextBlock Text="ЗАПУСК WINDOWS"
+                                <TextBlock Text="NPCAP"
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource MutedBrush}" />
-                                <CheckBox x:Name="StartWithWindowsCheckBox"
-                                          Content="Запускати LISERDI Presence разом із Windows"
-                                          Margin="0,12,0,4" />
-                                <TextBlock Text="Після входу в систему програма запускатиметься непомітно в треї. Закриття вікна також ховає програму — для повного виходу обери «Вийти» в меню іконки біля годинника."
+                                <TextBlock Text="Для автоматичного визначення даних ігрової сесії потрібен окремо встановлений Npcap."
                                            FontSize="12"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
-                                           Margin="0,4,0,0" />
+                                           Margin="0,8,0,0" />
+                                <TextBlock FontSize="12" Margin="0,9,0,0">
+                                    <Hyperlink NavigateUri="https://npcap.com/#download"
+                                               RequestNavigate="OpenDeveloperPortal">Завантажити Npcap з офіційного сайту</Hyperlink>
+                                </TextBlock>
+                                <TextBlock Text="LISERDI Presence не записує файли захоплення, не змінює мережеві пакети та не надсилає ігровий трафік."
+                                           FontSize="11"
+                                           Foreground="{StaticResource MutedBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
+
+                        <Expander Header="Технічна діагностика"
+                                  IsExpanded="False"
+                                  Margin="0,14,0,0">
+                            <Border Background="{StaticResource SurfaceSubtleBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="14"
+                                    Margin="0,8,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Npcap і мережевий потік"
+                                               FontSize="12"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock x:Name="CaptureStateText"
+                                               Text="Npcap ще не запущено."
+                                               FontSize="11"
+                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,12" />
+                                    <TextBlock Text="Профіль NCSOFT"
+                                               FontSize="12"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock x:Name="ApiStatusText"
+                                               Text="Очікується перше визначення сесії."
+                                               FontSize="11"
+                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,12" />
+                                    <TextBlock Text="Автозапуск Windows"
+                                               FontSize="12"
+                                               FontWeight="SemiBold" />
+                                    <TextBlock x:Name="StartupDiagnosticText"
+                                               Text="Запис автозапуску ще не перевірено."
+                                               FontSize="11"
+                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Expander>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -551,8 +480,8 @@
 
         <TextBlock x:Name="VersionText"
                    Grid.Row="3"
-                   Text="v0.4.0  ·  локальна обробка  ·  Npcap встановлюється окремо"
-                   FontSize="11"
+                   Text="LISERDI Presence"
+                   FontSize="10"
                    Foreground="{StaticResource MutedBrush}"
                    HorizontalAlignment="Right"
                    Margin="0,10,2,0" />

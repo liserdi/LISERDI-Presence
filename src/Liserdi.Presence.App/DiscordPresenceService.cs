@@ -15,6 +15,8 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
 
     public string Status { get; private set; } = "Потрібен Application ID.";
 
+    public bool IsConnected => _client?.IsConnected == true;
+
     public async Task RefreshAsync(
         string applicationId,
         Aion2RuntimeSnapshot snapshot,
@@ -22,16 +24,6 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         CancellationToken cancellationToken = default)
     {
         var identity = snapshot.Identity;
-        if (identity is null)
-        {
-            _sessionIdentityKey = null;
-            _sessionStartedAtUtc = null;
-            await ClearAndDisconnectAsync(cancellationToken).ConfigureAwait(false);
-            Status = snapshot.CaptureStatus.State == Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Error
-                ? snapshot.CaptureStatus.Message
-                : "Очікую на активного персонажа AION 2.";
-            return;
-        }
 
         if (!PresenceSettingsStore.IsValidApplicationId(applicationId))
         {
@@ -77,6 +69,36 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
                     : "Не бачу Discord Desktop. Запусти Discord — повторю підключення автоматично.";
                 return;
             }
+        }
+
+        if (identity is null)
+        {
+            _sessionIdentityKey = null;
+            _sessionStartedAtUtc = null;
+
+            if (_publishedStateKey is not null && _client is not null)
+            {
+                try
+                {
+                    await _client.ClearPresenceAsync(cancellationToken).ConfigureAwait(false);
+                    _publishedStateKey = null;
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception exception) when (
+                    exception is IOException or TimeoutException or JsonException)
+                {
+                    await DisconnectAsync().ConfigureAwait(false);
+                    _retryAfter = DateTimeOffset.UtcNow.AddSeconds(5);
+                    Status = "Втрачено зв’язок із Discord. Перепідключаюся…";
+                    return;
+                }
+            }
+
+            Status = "Discord підключено · очікую на активну сесію AION 2.";
+            return;
         }
 
         var identityKey = $"{identity.CharacterName}|{identity.ServerId}|{identity.ClassId}";
@@ -136,7 +158,8 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             settings.ShowCombatPower ? apiData?.CombatPower?.ToString() : string.Empty,
             settings.ShowItemLevel ? snapshot.EffectiveItemLevel?.ToString() : string.Empty,
             settings.ShowFaction ? apiData?.FactionName : string.Empty,
-            settings.ShowLocation ? snapshot.CurrentMapId?.ToString() : string.Empty);
+            settings.ShowLocation ? snapshot.CurrentMapId?.ToString() : string.Empty,
+            settings.ShowPartySize ? snapshot.PartySize?.ToString() : string.Empty);
     }
 
     private async Task ClearAndDisconnectAsync(CancellationToken cancellationToken)

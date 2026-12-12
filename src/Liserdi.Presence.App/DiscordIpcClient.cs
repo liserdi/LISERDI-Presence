@@ -148,6 +148,11 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
             stateParts.Add(location);
         }
 
+        if (settings.ShowPartySize && snapshot.PartySize is int partySize && partySize > 0)
+        {
+            stateParts.Add($"Група: {partySize}");
+        }
+
         var activity = new Dictionary<string, object?>
         {
             ["type"] = 0,

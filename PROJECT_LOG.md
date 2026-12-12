@@ -190,3 +190,18 @@ Project: src/Liserdi.Presence.Aion2.
 - Existing settings files remain compatible; the new `StartWithWindows` field defaults to false when absent.
 - System tray support uses the Windows Forms notification icon in the existing Windows Desktop runtime; no third-party tray package was added.
 - CI must confirm the combined WPF/Windows Forms target, and manual Windows testing is still required for minimize, close-to-tray, tray restore/exit, startup registration, and boot-time hidden launch.
+
+
+## UI, status checks, and settings refresh — 2026-12-12
+
+- Simplified the main window to exactly two sections: Preview and Settings. The preview resembles a compact Discord activity card and reflects the real fields enabled in settings.
+- Removed the explanatory tagline below the app title. The header keeps only LISERDI Presence and AION 2.
+- Replaced technical status panels in the main view with two plain-language health indicators: AION 2 client and Discord Desktop. Each receives a green check only after the corresponding process/IPC connection remains stable for six seconds.
+- Kept Npcap counters, capture state and NCSOFT API details in a collapsed technical diagnostics expander. These diagnostics remain available for troubleshooting but are not shown to normal users by default.
+- Added a settings option for party size. This field is sent only when a recognized party-roster count is present; no maximum capacity is inferred.
+- Discord IPC now establishes and maintains its handshake while waiting for AION 2, so the Discord indicator can distinguish a ready Discord client from a missing/closed client before a character is detected.
+- Windows startup now saves immediately when its checkbox changes, verifies the registry write, checks that the registered EXE path exists and matches the current executable, and displays a diagnostic explanation. On startup, the persisted preference is re-applied so moving/replacing the executable can repair the registry path.
+- Added a Fluent UI System Icons gamepad icon to the EXE, window and tray. Icon attribution/license is recorded in docs/THIRD_PARTY_NOTICES.md.
+- Updated README to describe actual current field coverage and to separate supported settings from future parser work.
+- CI run #63 (previous tray/startup baseline) passed. This UI/diagnostic revision requires its own CI build and a manual Windows check. The Windows startup indicator can verify the registry entry and target EXE path, but actual post-reboot launch still needs confirmation on a Windows session.
+- Current supported Discord optional fields: character name, server name, location/map ID, Combat Power, Item Level, faction and party size. Fields that are not decoded or not validated are not offered as working toggles.
