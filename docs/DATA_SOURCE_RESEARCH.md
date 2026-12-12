@@ -144,3 +144,34 @@ Discord renders Rich Presence as three primary lines (application name, details,
 - Kept Discord character state on one compact line (Discord does not render internal line breaks), prioritizing class, nickname and Combat Power; full details are available in the class-image hover tooltip.
 - Added synthetic tests for map-load content parsing, known dungeon names, unknown-ID suppression, and instance/Altgard classification.
 - Synthetic CI and a live Global EU gameplay check are required before claiming the behavior is fully verified. In particular, test entering an expedition, collecting the Odyle reward, and returning to open world.
+
+
+## Ukrainian location labels — 2026-12-12
+
+The English client names remain stored beside a Ukrainian display name in `Aion2MapCatalog`. Rich Presence now uses Ukrainian names for every mapped dungeon and the two mapped open-world zones (Verteron and Altgard). This is an in-app translation maintained by LISERDI Presence; it is not represented as an official NCSOFT Ukrainian localization. The Ukrainian Aion2.gg database currently lists these destination names in English, while its interface/content organization is Ukrainian.
+
+References:
+- Ukrainian Aion2.gg dungeon index, preserving the English destination names: https://aion2.gg/ua/database/dungeons
+- Ukrainian Aion2.gg zone index: https://aion2.gg/ua/database/zones
+- Community Ukrainian localization project (separate game modification; not bundled or copied): https://kaptanreis.itch.io/aion-2-ukrainian-localization
+
+Current LISERDI Presence translations:
+- Krao Cave — Печера Крао
+- Urugugu Canyon — Каньйон Уругугу
+- Fire Temple — Храм Вогню
+- Draupnir — Драупнір
+- Dying Dramata's Nest — Гніздо Вмираючої Драмати
+- Deus Research Base — Дослідницька база Деус
+- Shattered Arkanis — Зруйнований Арканіс
+- Vakron Sky Island — Небесний острів Вакрона
+- Abyssal Forge: Ludra — Плавильня Безодні: Лудра
+- Ferocious Horn Den — Лігво Лютого Рогу
+- Cradle of Nihility — Колиска Небуття
+- Hall of Illusion — Зала Ілюзій
+- Azure Breath Island — Острів Лазурового Подиху
+- Citadel of the Fallen Daeva — Цитадель Полеглого Даева
+- Depository of Fates — Сховище Доль
+- Verteron — Вертерон
+- Altgard — Альтґард
+
+The English names remain available through `GetName`; `GetNameUk` and `GetLocationLabelUk` return the Ukrainian display text. Tests cover both source and display names so a future translation adjustment cannot accidentally change map-ID resolution.

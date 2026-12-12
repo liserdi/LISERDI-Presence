@@ -1,69 +1,88 @@
 namespace Liserdi.Presence.Aion2.Models;
 
 /// <summary>
-/// Small, hand-maintained catalogue of verified Global AION 2 map IDs.
+/// Hand-maintained Global AION 2 map catalogue.
+/// English client names are retained for reference; Ukrainian labels are authored for LISERDI Presence.
 /// Unknown IDs deliberately return no display label instead of leaking raw numbers.
 /// </summary>
 public static class Aion2MapCatalog
 {
-    private static readonly IReadOnlyDictionary<int, string> Names =
-        new Dictionary<int, string>
+    private static readonly IReadOnlyDictionary<int, (string English, string Ukrainian)> Names =
+        new Dictionary<int, (string English, string Ukrainian)>
         {
-            [1010] = "Verteron",
-            [1110] = "Altgard",
-            [600001] = "Krao Cave",
-            [600002] = "Krao Cave",
-            [600004] = "Krao Cave",
-            [600011] = "Urugugu Canyon",
-            [600012] = "Urugugu Canyon",
-            [600013] = "Urugugu Canyon",
-            [600021] = "Fire Temple",
-            [600022] = "Fire Temple",
-            [600023] = "Fire Temple",
-            [600031] = "Draupnir",
-            [600032] = "Draupnir",
-            [600033] = "Draupnir",
-            [600041] = "Dying Dramata's Nest",
-            [600042] = "Dying Dramata's Nest",
-            [610044] = "Dying Dramata's Nest",
-            [600051] = "Deus Research Base",
-            [600052] = "Deus Research Base",
-            [600053] = "Deus Research Base",
-            [600055] = "Deus Research Base",
-            [600058] = "Deus Research Base",
-            [610052] = "Deus Research Base",
-            [600063] = "Shattered Arkanis",
-            [600065] = "Shattered Arkanis",
-            [600068] = "Shattered Arkanis",
-            [610062] = "Shattered Arkanis",
-            [600071] = "Vakron Sky Island",
-            [600072] = "Vakron Sky Island",
-            [600073] = "Vakron Sky Island",
-            [600082] = "Abyssal Forge: Ludra",
-            [600091] = "Ferocious Horn Den",
-            [600092] = "Ferocious Horn Den",
-            [600093] = "Ferocious Horn Den",
-            [600121] = "Cradle of Nihility",
-            [600122] = "Cradle of Nihility",
-            [600123] = "Cradle of Nihility",
-            [600131] = "Hall of Illusion",
-            [600132] = "Hall of Illusion",
-            [600133] = "Hall of Illusion",
-            [600141] = "Azure Breath Island",
-            [600142] = "Azure Breath Island",
-            [600143] = "Azure Breath Island",
-            [600151] = "Citadel of the Fallen Daeva",
-            [600152] = "Citadel of the Fallen Daeva",
-            [600153] = "Citadel of the Fallen Daeva",
-            [910041] = "Depository of Fates"
+            [1010] = ("Verteron", "Вертерон"),
+            [1110] = ("Altgard", "Альтґард"),
+
+            [600001] = ("Krao Cave", "Печера Крао"),
+            [600002] = ("Krao Cave", "Печера Крао"),
+            [600004] = ("Krao Cave", "Печера Крао"),
+
+            [600011] = ("Urugugu Canyon", "Каньйон Уругугу"),
+            [600012] = ("Urugugu Canyon", "Каньйон Уругугу"),
+            [600013] = ("Urugugu Canyon", "Каньйон Уругугу"),
+
+            [600021] = ("Fire Temple", "Храм Вогню"),
+            [600022] = ("Fire Temple", "Храм Вогню"),
+            [600023] = ("Fire Temple", "Храм Вогню"),
+
+            [600031] = ("Draupnir", "Драупнір"),
+            [600032] = ("Draupnir", "Драупнір"),
+            [600033] = ("Draupnir", "Драупнір"),
+
+            [600041] = ("Dying Dramata's Nest", "Гніздо Вмираючої Драмати"),
+            [600042] = ("Dying Dramata's Nest", "Гніздо Вмираючої Драмати"),
+            [610044] = ("Dying Dramata's Nest", "Гніздо Вмираючої Драмати"),
+
+            [600051] = ("Deus Research Base", "Дослідницька база Деус"),
+            [600052] = ("Deus Research Base", "Дослідницька база Деус"),
+            [600053] = ("Deus Research Base", "Дослідницька база Деус"),
+            [600055] = ("Deus Research Base", "Дослідницька база Деус"),
+            [600058] = ("Deus Research Base", "Дослідницька база Деус"),
+            [610052] = ("Deus Research Base", "Дослідницька база Деус"),
+
+            [600063] = ("Shattered Arkanis", "Зруйнований Арканіс"),
+            [600065] = ("Shattered Arkanis", "Зруйнований Арканіс"),
+            [600068] = ("Shattered Arkanis", "Зруйнований Арканіс"),
+            [610062] = ("Shattered Arkanis", "Зруйнований Арканіс"),
+
+            [600071] = ("Vakron Sky Island", "Небесний острів Вакрона"),
+            [600072] = ("Vakron Sky Island", "Небесний острів Вакрона"),
+            [600073] = ("Vakron Sky Island", "Небесний острів Вакрона"),
+
+            [600082] = ("Abyssal Forge: Ludra", "Плавильня Безодні: Лудра"),
+
+            [600091] = ("Ferocious Horn Den", "Лігво Лютого Рогу"),
+            [600092] = ("Ferocious Horn Den", "Лігво Лютого Рогу"),
+            [600093] = ("Ferocious Horn Den", "Лігво Лютого Рогу"),
+
+            [600121] = ("Cradle of Nihility", "Колиска Небуття"),
+            [600122] = ("Cradle of Nihility", "Колиска Небуття"),
+            [600123] = ("Cradle of Nihility", "Колиска Небуття"),
+
+            [600131] = ("Hall of Illusion", "Зала Ілюзій"),
+            [600132] = ("Hall of Illusion", "Зала Ілюзій"),
+            [600133] = ("Hall of Illusion", "Зала Ілюзій"),
+
+            [600141] = ("Azure Breath Island", "Острів Лазурового Подиху"),
+            [600142] = ("Azure Breath Island", "Острів Лазурового Подиху"),
+            [600143] = ("Azure Breath Island", "Острів Лазурового Подиху"),
+
+            [600151] = ("Citadel of the Fallen Daeva", "Цитадель Полеглого Даева"),
+            [600152] = ("Citadel of the Fallen Daeva", "Цитадель Полеглого Даева"),
+            [600153] = ("Citadel of the Fallen Daeva", "Цитадель Полеглого Даева"),
+
+            [910041] = ("Depository of Fates", "Сховище Доль")
         };
 
     public static string? GetName(int mapId) =>
-        Names.TryGetValue(mapId, out var name) ? name : null;
+        Names.TryGetValue(mapId, out var name) ? name.English : null;
+
+    public static string? GetNameUk(int mapId) =>
+        Names.TryGetValue(mapId, out var name) ? name.Ukrainian : null;
 
     public static string? GetLocationLabelUk(int? mapId, byte? contentCode)
     {
-        if (mapId is not int id || GetName(id) is not { } name)
+        if (mapId is not int id || GetNameUk(id) is not { } name)
         {
             return null;
         }

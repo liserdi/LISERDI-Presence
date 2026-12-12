@@ -342,3 +342,12 @@ Project: src/Liserdi.Presence.Aion2.
 - Added a shared compact one-line Discord state formatter. Class, nickname and short Combat Power value are prioritized; Discord does not render line breaks in Rich Presence text. Full enabled character details are available in the hover tooltip on the class image. The in-app preview uses the same state formatter.
 - Added synthetic tests for map-load content parsing, catalogue lookups, unknown map IDs, instance detection and the Altgard Rift exception.
 - CI and a live Global EU test remain pending for this commit. The manual test must cover an expedition, Odyle reward collection, return to open world, and confirmation that real resource gathering still displays correctly outside instances.
+
+
+## Ukrainian map and dungeon names — 2026-12-12
+
+- Added Ukrainian display names to every current entry in `Aion2MapCatalog`; the original English client names remain stored alongside them for reference and verification.
+- Discord and the app preview now receive Ukrainian dungeon and mapped open-world names. Examples: `Підземелля · Печера Крао`, `Підземелля · Храм Вогню`, `Підземелля · Дослідницька база Деус`.
+- Added `GetNameUk` while preserving `GetName` as the English-original lookup. Unknown IDs still produce no location label.
+- Added tests for all current translated names, English-original preservation, Ukrainian open-world labels and unknown-ID behavior.
+- These are LISERDI Presence community translations, not official NCSOFT Ukrainian localization strings.

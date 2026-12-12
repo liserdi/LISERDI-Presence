@@ -6,24 +6,35 @@ namespace Liserdi.Presence.Aion2.Tests;
 public sealed class Aion2MapCatalogTests
 {
     [Theory]
-    [InlineData(600002, "Krao Cave")]
-    [InlineData(600011, "Urugugu Canyon")]
-    [InlineData(600021, "Fire Temple")]
-    [InlineData(600031, "Draupnir")]
-    [InlineData(600071, "Vakron Sky Island")]
-    [InlineData(600091, "Ferocious Horn Den")]
-    [InlineData(600053, "Deus Research Base")]
-    [InlineData(600063, "Shattered Arkanis")]
-    [InlineData(600082, "Abyssal Forge: Ludra")]
-    public void KnownMapIdsResolveToReadableNames(int mapId, string expectedName)
+    [InlineData(600002, "Krao Cave", "Печера Крао")]
+    [InlineData(600011, "Urugugu Canyon", "Каньйон Уругугу")]
+    [InlineData(600021, "Fire Temple", "Храм Вогню")]
+    [InlineData(600031, "Draupnir", "Драупнір")]
+    [InlineData(600071, "Vakron Sky Island", "Небесний острів Вакрона")]
+    [InlineData(600091, "Ferocious Horn Den", "Лігво Лютого Рогу")]
+    [InlineData(600053, "Deus Research Base", "Дослідницька база Деус")]
+    [InlineData(600063, "Shattered Arkanis", "Зруйнований Арканіс")]
+    [InlineData(600082, "Abyssal Forge: Ludra", "Плавильня Безодні: Лудра")]
+    [InlineData(600041, "Dying Dramata's Nest", "Гніздо Вмираючої Драмати")]
+    [InlineData(600121, "Cradle of Nihility", "Колиска Небуття")]
+    [InlineData(600131, "Hall of Illusion", "Зала Ілюзій")]
+    [InlineData(600141, "Azure Breath Island", "Острів Лазурового Подиху")]
+    [InlineData(600151, "Citadel of the Fallen Daeva", "Цитадель Полеглого Даева")]
+    [InlineData(910041, "Depository of Fates", "Сховище Доль")]
+    public void KnownMapIdsKeepEnglishOriginalAndResolveUkrainianName(
+        int mapId,
+        string expectedEnglishName,
+        string expectedUkrainianName)
     {
-        Assert.Equal(expectedName, Aion2MapCatalog.GetName(mapId));
+        Assert.Equal(expectedEnglishName, Aion2MapCatalog.GetName(mapId));
+        Assert.Equal(expectedUkrainianName, Aion2MapCatalog.GetNameUk(mapId));
     }
 
     [Fact]
     public void UnknownMapIdsDoNotProduceTechnicalLabels()
     {
         Assert.Null(Aion2MapCatalog.GetName(987654));
+        Assert.Null(Aion2MapCatalog.GetNameUk(987654));
         Assert.Null(Aion2MapCatalog.GetLocationLabelUk(987654, 79));
     }
 
@@ -44,16 +55,24 @@ public sealed class Aion2MapCatalogTests
     }
 
     [Fact]
-    public void KnownDungeonLabelContainsNameButNotNumericId()
+    public void KnownDungeonLabelUsesUkrainianNameAndDoesNotShowNumericId()
     {
         var label = Aion2MapCatalog.GetLocationLabelUk(600002, 79);
-        Assert.Equal("Підземелля · Krao Cave", label);
+        Assert.Equal("Підземелля · Печера Крао", label);
         Assert.DoesNotContain("600002", label!);
+        Assert.DoesNotContain("Krao Cave", label!);
+    }
+
+    [Fact]
+    public void OpenWorldLabelIsAlsoLocalized()
+    {
+        Assert.Equal("Альтґард", Aion2MapCatalog.GetLocationLabelUk(1110, 30));
+        Assert.Equal("Вертерон", Aion2MapCatalog.GetLocationLabelUk(1010, 0));
     }
 
     [Fact]
     public void AltgardRiftIsNotMisclassifiedAsDungeon()
     {
-        Assert.Equal("Altgard", Aion2MapCatalog.GetLocationLabelUk(1110, 30));
+        Assert.Equal("Альтґард", Aion2MapCatalog.GetLocationLabelUk(1110, 30));
     }
 }
