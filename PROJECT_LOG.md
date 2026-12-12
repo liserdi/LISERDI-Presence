@@ -284,3 +284,13 @@ Project: src/Liserdi.Presence.Aion2.
 - The parser correctly expected the documented reserved zero byte inside each 10-byte crafting race step; the synthetic fixture had omitted that byte.
 - Corrected the fixture to match the documented wire layout. This is a test-data correction, not a change to production packet parsing.
 - Run #71 did not publish a release. Re-run CI before distributing the activity feature.
+
+
+## Activity detection — CI and release validation — 2026-12-12
+
+- CI run #72 for commit `8a929d1` completed successfully. Restore, Build, Test, self-contained Windows x64 publish, artifact upload and public release publication all passed.
+- Published `v0.4.72`: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.72.
+- Executable size: 75,688,981 bytes. SHA-256: `567d20297d7b136e7e25fbeb3a5f3b73200144474199dad642ac3aeea97f0b89`.
+- Synthetic tests now pass for gathering start/result, crafting start/end, embedded aggregate messages, refused gathering and malformed records.
+- The app now omits the redundant `Грає в AION 2` details line and only fills it when a positively parsed action is active.
+- Live AION 2 Global EU validation for gathering/crafting is still pending. The release passing CI does not prove the activity appears on the user's machine during actual gameplay; request one live gathering and one crafting test.
