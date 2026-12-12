@@ -5,6 +5,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Threading;
+using Application = System.Windows.Application;
+using MediaColor = System.Windows.Media.Color;
 using Forms = System.Windows.Forms;
 using DrawingIcon = System.Drawing.Icon;
 using Liserdi.Presence.Aion2.Models;
@@ -297,6 +299,8 @@ public partial class MainWindow : Window
                 _snapshot,
                 _settings,
                 _lifetime.Token);
+
+            await _discord.CheckConnectionAsync(_lifetime.Token);
 
             if (_discord.IsConnected)
             {
@@ -713,17 +717,17 @@ public partial class MainWindow : Window
     {
         icon.Text = ready ? "✓" : error ? "!" : neutral ? "○" : "…";
         icon.Foreground = ready
-            ? new SolidColorBrush(Color.FromRgb(39, 160, 105))
+            ? new SolidColorBrush(MediaColor.FromRgb(39, 160, 105))
             : error
-                ? new SolidColorBrush(Color.FromRgb(196, 67, 67))
+                ? new SolidColorBrush(MediaColor.FromRgb(196, 67, 67))
                 : neutral
-                    ? new SolidColorBrush(Color.FromRgb(133, 143, 158))
-                    : new SolidColorBrush(Color.FromRgb(196, 143, 48));
+                    ? new SolidColorBrush(MediaColor.FromRgb(133, 143, 158))
+                    : new SolidColorBrush(MediaColor.FromRgb(196, 143, 48));
 
         message.Text = text;
         message.Foreground = error
-            ? new SolidColorBrush(Color.FromRgb(196, 67, 67))
-            : new SolidColorBrush(Color.FromRgb(44, 49, 59));
+            ? new SolidColorBrush(MediaColor.FromRgb(196, 67, 67))
+            : new SolidColorBrush(MediaColor.FromRgb(44, 49, 59));
     }
 
     private static string? LocalizeFaction(string? source) => source?.Trim() switch

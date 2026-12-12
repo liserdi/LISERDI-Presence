@@ -16,6 +16,8 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
     private const int HandshakeOpcode = 0;
     private const int FrameOpcode = 1;
     private const int CloseOpcode = 2;
+    private const int PingOpcode = 3;
+    private const int PongOpcode = 4;
     private const int MaximumPayloadLength = 1024 * 1024;
 
     private readonly NamedPipeClientStream _pipe;
@@ -57,7 +59,7 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
                 using var handshakeTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 handshakeTimeout.CancelAfter(TimeSpan.FromSeconds(3));
 
-                var handshake = await ReadFrameAsync(pipe, handshakeTimeout.Token).ConfigureAwait(false);
+                var handshake = await ReadProtocolFrameAsync(pipe, handshakeTimeout.Token).ConfigureAwait(false);
                 if (handshake.Opcode != FrameOpcode)
                 {
                     throw new IOException("Discord повернув неочікувану відповідь на handshake.");
@@ -98,6 +100,46 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
         throw new IOException(
             "Не вдалося знайти активний Discord IPC. Переконайся, що Discord Desktop запущений.",
             lastError);
+    }
+
+    public async Task PingAsync(CancellationToken cancellationToken)
+    {
+        if (!_pipe.IsConnected)
+        {
+            throw new IOException("З’єднання з Discord втрачено.");
+        }
+
+        var payload = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            nonce = Guid.NewGuid().ToString("N")
+        });
+        await WriteRawFrameAsync(_pipe, PingOpcode, payload, cancellationToken).ConfigureAwait(false);
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(2));
+
+        while (true)
+        {
+            var response = await ReadFrameAsync(_pipe, timeout.Token).ConfigureAwait(false);
+            switch (response.Opcode)
+            {
+                case PongOpcode when response.Payload.AsSpan().SequenceEqual(payload):
+                    return;
+                case PongOpcode:
+                    continue;
+                case PingOpcode:
+                    await WriteRawFrameAsync(_pipe, PongOpcode, response.Payload, timeout.Token)
+                        .ConfigureAwait(false);
+                    break;
+                case FrameOpcode:
+                    // Ignore unsolicited RPC events while waiting for the matching PONG.
+                    break;
+                case CloseOpcode:
+                    throw new IOException("Discord закрив IPC-з’єднання.");
+                default:
+                    throw new IOException("Discord повернув невідомий IPC opcode під час перевірки зв’язку.");
+            }
+        }
     }
 
     public async Task SetAion2PresenceAsync(
@@ -219,7 +261,7 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
         using var responseTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         responseTimeout.CancelAfter(TimeSpan.FromSeconds(3));
 
-        var response = await ReadFrameAsync(_pipe, responseTimeout.Token).ConfigureAwait(false);
+        var response = await ReadProtocolFrameAsync(_pipe, responseTimeout.Token).ConfigureAwait(false);
         if (response.Opcode != FrameOpcode)
         {
             throw new IOException("Discord повернув неочікуваний RPC frame.");
@@ -228,20 +270,56 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
         ThrowIfRpcError(response.Payload);
     }
 
-    private static async Task WriteFrameAsync(
+    private static Task WriteFrameAsync(
         Stream stream,
         int opcode,
         object payload,
         CancellationToken cancellationToken)
     {
         var json = JsonSerializer.SerializeToUtf8Bytes(payload);
+        return WriteRawFrameAsync(stream, opcode, json, cancellationToken);
+    }
+
+    private static async Task WriteRawFrameAsync(
+        Stream stream,
+        int opcode,
+        ReadOnlyMemory<byte> payload,
+        CancellationToken cancellationToken)
+    {
         var header = new byte[8];
         BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(0, 4), opcode);
-        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(4, 4), json.Length);
+        BinaryPrimitives.WriteInt32LittleEndian(header.AsSpan(4, 4), payload.Length);
 
         await stream.WriteAsync(header, cancellationToken).ConfigureAwait(false);
-        await stream.WriteAsync(json, cancellationToken).ConfigureAwait(false);
+        if (!payload.IsEmpty)
+        {
+            await stream.WriteAsync(payload, cancellationToken).ConfigureAwait(false);
+        }
+
         await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task<(int Opcode, byte[] Payload)> ReadProtocolFrameAsync(
+        Stream stream,
+        CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            var frame = await ReadFrameAsync(stream, cancellationToken).ConfigureAwait(false);
+            if (frame.Opcode == PingOpcode)
+            {
+                await WriteRawFrameAsync(stream, PongOpcode, frame.Payload, cancellationToken)
+                    .ConfigureAwait(false);
+                continue;
+            }
+
+            if (frame.Opcode == PongOpcode)
+            {
+                continue;
+            }
+
+            return frame;
+        }
     }
 
     private static async Task<(int Opcode, byte[] Payload)> ReadFrameAsync(

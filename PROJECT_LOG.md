@@ -205,3 +205,12 @@ Project: src/Liserdi.Presence.Aion2.
 - Updated README to describe actual current field coverage and to separate supported settings from future parser work.
 - CI run #63 (previous tray/startup baseline) passed. This UI/diagnostic revision requires its own CI build and a manual Windows check. The Windows startup indicator can verify the registry entry and target EXE path, but actual post-reboot launch still needs confirmation on a Windows session.
 - Current supported Discord optional fields: character name, server name, location/map ID, Combat Power, Item Level, faction and party size. Fields that are not decoded or not validated are not offered as working toggles.
+
+
+## Build correction and connection diagnostics — 2026-12-12
+
+- Fixed the WPF/Windows Forms implicit-using ambiguity with explicit aliases for WPF Application and Media Color.
+- Discord health monitoring now sends a lightweight RPC IPC PING every 10 seconds and waits for the matching PONG. Discord PING frames are answered with PONG; the connection status is no longer based solely on NamedPipeClientStream.IsConnected.
+- Added SharpPcap live-device driver statistics to the collapsed diagnostics: Npcap's received-packet and buffer-drop counters are summed across opened capture interfaces. These are driver counters, distinct from packets delivered to the app callback. They remain diagnostic-only and do not affect detection.
+- The Pcap statistics may be unavailable or platform-dependent; a zero value must not be interpreted as proof that no packets were lost. The diagnostic reports the raw supported counters without treating them as definitive.
+- CI #64 exposed compile-time namespace ambiguity in MainWindow.xaml.cs. This follow-up corrects it and requires a new CI run before the build can be considered verified.
