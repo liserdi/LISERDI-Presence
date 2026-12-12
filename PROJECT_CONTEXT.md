@@ -333,3 +333,9 @@ Npcap при цьому все одно встановлюється окрем�
 - Pre-identity CP/Item Level packets are replayed after a new identity is detected only when they arrived within a two-second window, preventing stale values from the previous character from being reused.
 - Hidden capture diagnostics now include CP/GS update counts and the last decoded values. This will distinguish a missing game packet from a formatting or settings issue.
 - Added tests for the wire records, Cleric pre-identity handoff, diagnostics and updated Discord line structure. Await Windows CI and live confirmation on the user's Cleric.
+
+## Corroded Decontamination Facility map — 2026-12-12
+
+- Added Sanctuary map ID `620011` to the map-name catalogue as `Corroded Decontamination Facility` / `Іржавий комплекс знезараження`.
+- Added a regression test for content code 80 and the Ukrainian dungeon label. No network decoder changes were needed.
+- Await Windows CI and user's live in-game verification.

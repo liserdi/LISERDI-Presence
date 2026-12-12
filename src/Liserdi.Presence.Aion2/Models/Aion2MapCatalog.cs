@@ -71,6 +71,8 @@ public static class Aion2MapCatalog
             [600152] = ("Citadel of the Fallen Daeva", "Цитадель Полеглого Даева"),
             [600153] = ("Citadel of the Fallen Daeva", "Цитадель Полеглого Даева"),
 
+            [620011] = ("Corroded Decontamination Facility", "Іржавий комплекс знезараження"),
+
             [910041] = ("Depository of Fates", "Сховище Доль")
         };
 

@@ -414,3 +414,11 @@ Project: src/Liserdi.Presence.Aion2.
 - CI #109 compiled the direct CP/Item Level decoder and passed all 61 AION 2 adapter tests. One Windows App formatter test failed because it still asserted that the location must be absent from the upper row; updated that stale assertion for the new layout.
 - Corrected effective Item Level precedence so the freshly decoded game-session value overrides the public-profile fallback, matching the Combat Power behavior.
 - Added a regression test proving direct Item Level takes priority over a different profile value. CI must pass before publishing the executable.
+
+## Corroded Decontamination Facility map — 2026-12-12
+
+- Added verified Sanctuary dungeon map ID `620011` for Corroded Decontamination Facility to the Global map catalogue.
+- Added the LISERDI Presence Ukrainian display label `Іржавий комплекс знезараження`, preserving the English client name.
+- Added tests for the English/UA mapping, the Sanctuary instance content code, and the rendered dungeon label.
+- The ID is corroborated by Global 2.0.15.0 game-data indexes (AION2 Gaming Tools updated 2026-12-09; Aion2pedia ID #620011). This is a catalogue-only fix; map packet capture and parsing are unchanged.
+- Windows CI and a live visit are required before marking the visible result confirmed.

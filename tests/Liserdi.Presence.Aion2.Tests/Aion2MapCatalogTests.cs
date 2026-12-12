@@ -20,6 +20,7 @@ public sealed class Aion2MapCatalogTests
     [InlineData(600131, "Hall of Illusion", "Зала Ілюзій")]
     [InlineData(600141, "Azure Breath Island", "Острів Лазурового Подиху")]
     [InlineData(600151, "Citadel of the Fallen Daeva", "Цитадель Полеглого Даева")]
+    [InlineData(620011, "Corroded Decontamination Facility", "Іржавий комплекс знезараження")]
     [InlineData(910041, "Depository of Fates", "Сховище Доль")]
     public void KnownMapIdsKeepEnglishOriginalAndResolveUkrainianName(
         int mapId,
@@ -40,6 +41,7 @@ public sealed class Aion2MapCatalogTests
 
     [Theory]
     [InlineData(600002, 79, true)]
+    [InlineData(620011, 80, true)]
     [InlineData(600002, 12, true)]
     [InlineData(310001, 30, true)]
     [InlineData(1110, 30, false)]
@@ -61,6 +63,16 @@ public sealed class Aion2MapCatalogTests
         Assert.Equal("Підземелля · Печера Крао", label);
         Assert.DoesNotContain("600002", label!);
         Assert.DoesNotContain("Krao Cave", label!);
+    }
+
+    [Fact]
+    public void CorrodedDecontaminationFacilityUsesItsSanctuaryMapId()
+    {
+        Assert.Equal("Corroded Decontamination Facility", Aion2MapCatalog.GetName(620011));
+        Assert.Equal("Іржавий комплекс знезараження", Aion2MapCatalog.GetNameUk(620011));
+        Assert.Equal(
+            "Підземелля · Іржавий комплекс знезараження",
+            Aion2MapCatalog.GetLocationLabelUk(620011, 80));
     }
 
     [Fact]
