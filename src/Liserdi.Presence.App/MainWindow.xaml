@@ -298,11 +298,11 @@
                                 <UniformGrid Columns="2">
                                     <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я героя" />
                                     <CheckBox x:Name="ShowServerCheckBox" Content="Сервер" />
-                                    <CheckBox x:Name="ShowLocationCheckBox" Content="Локація (ID карти)" />
-                                    <CheckBox x:Name="ShowCombatPowerCheckBox" Content="Бойова сила" />
+                                    <CheckBox x:Name="ShowLocationCheckBox" Content="Локація" />
+                                    <CheckBox x:Name="ShowCombatPowerCheckBox" Content="CP (Combat Power)" />
                                     <CheckBox x:Name="ShowItemLevelCheckBox"
-                                              Content="Рівень спорядження"
-                                              ToolTip="NCSOFT ItemLevel; запасне джерело — Gear Score з групового списку за точного збігу персонажа." />
+                                              Content="GS (Gear Score)"
+                                              ToolTip="Показує Gear Score. Якщо профільне значення недоступне, використовується значення з групового списку лише за точного збігу персонажа." />
                                     <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" />
                                     <CheckBox x:Name="ShowPartySizeCheckBox"
                                               Content="Кількість гравців у групі"
