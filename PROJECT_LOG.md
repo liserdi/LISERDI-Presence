@@ -294,3 +294,13 @@ Project: src/Liserdi.Presence.Aion2.
 - Synthetic tests now pass for gathering start/result, crafting start/end, embedded aggregate messages, refused gathering and malformed records.
 - The app now omits the redundant `Грає в AION 2` details line and only fills it when a positively parsed action is active.
 - Live AION 2 Global EU validation for gathering/crafting is still pending. The release passing CI does not prove the activity appears on the user's machine during actual gameplay; request one live gathering and one crafting test.
+
+
+## Opt-in update installation flow — 2026-12-12
+
+- Changed startup and manual update checks so they only query the latest release metadata. No executable download starts automatically.
+- A new custom confirmation dialog offers the exact actions `Так, завантажити` and `Пізніше`. Declining keeps the current version and starts no download.
+- After confirmation, the app downloads the EXE, verifies its expected size and SHA-256, starts the existing self-update helper, shuts down, and lets the helper replace the installed executable and relaunch the app.
+- Removed the second manual `Перезапустити та оновити` step. The user makes one decision before downloading; installation and relaunch follow automatically.
+- The existing updater helper's backup and rollback behavior remains in place.
+- Requires CI and a real Windows end-to-end test (decline, confirm, download, replace, restart, and failure/rollback paths).

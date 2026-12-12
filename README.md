@@ -8,7 +8,7 @@ Windows companion application for AION 2. It detects the active game session loc
 - AION 2 Global session detection through passive Npcap capture.
 - Read-only enrichment from NCSOFT's public character website.
 - Ukrainian Discord Rich Presence with a stable session timestamp.
-- System tray, optional Windows startup, update check and SHA-256-verified in-app update.
+- System tray, optional Windows startup, and opt-in SHA-256-verified in-app updates.
 - Settings are stored locally under %LOCALAPPDATA%\LISERDI\Presence.
 - Source repository is private. Public release binaries are published in the LISERDI-Presence-Releases repository.
 
@@ -18,7 +18,7 @@ Windows companion application for AION 2. It detects the active game session loc
 2. Download the latest LISERDI-Presence.exe from https://github.com/liserdi/LISERDI-Presence-Releases/releases.
 3. Run the EXE. It is self-contained and does not require a separately installed .NET Desktop Runtime.
 4. Keep Discord Desktop open.
-5. Open Settings and enter the Discord Application ID from https://discord.com/developers/applications.
+5. The Discord application ID is built into the shared app build; players do not need to create or enter their own Discord application.
 
 Npcap is not bundled with the application. During Npcap installation, keep the WinPcap API-compatible option enabled for the current SharpPcap integration. If Npcap is restricted to administrators, Windows may request elevation when opening a capture device.
 
@@ -64,7 +64,7 @@ The gathering/crafting parser is covered by synthetic packet tests but still nee
 - No process-memory reading, injection, hooks, game-file modification, gameplay automation or anti-cheat bypass.
 - Raw game packets and decoded character identity are not uploaded.
 - Discord communication uses local IPC and the public Application ID only. No Discord account token, OAuth token or password is requested.
-- Update checks contact the public GitHub Releases API over HTTPS and download the published EXE. The downloaded file is checked against its SHA-256 digest before replacement.
+- Update checks contact the public GitHub Releases API over HTTPS. The app asks before downloading; only after confirmation does it download and verify the EXE, close, replace itself, and restart. Declining does not start a download.
 - NCSOFT has not explicitly endorsed this tool. Passive capture use is not a guarantee against account sanctions.
 
 ## Build

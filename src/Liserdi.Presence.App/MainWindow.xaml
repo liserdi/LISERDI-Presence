@@ -379,10 +379,15 @@
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource MutedBrush}" />
-                                <TextBlock Text="Перевірка та завантаження нових версій"
+                                <TextBlock Text="Перевірка нових версій"
                                            FontSize="14"
                                            FontWeight="SemiBold"
                                            Margin="0,8,0,0" />
+                                <TextBlock Text="Оновлення не завантажується без твоєї згоди. Після підтвердження програма сама встановить його та перезапуститься."
+                                           FontSize="11"
+                                           Foreground="{StaticResource MutedBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
                                 <TextBlock x:Name="UpdateStatusText"
                                            Text="Перевіряю наявність оновлень…"
                                            FontSize="12"
@@ -401,13 +406,6 @@
                                             Click="CheckUpdates_Click"
                                             Padding="16,9"
                                             Margin="0,0,9,0" />
-                                    <Button x:Name="RestartUpdateButton"
-                                            Content="Перезапустити та оновити"
-                                            Click="RestartAndUpdate_Click"
-                                            Style="{StaticResource PrimaryButtonStyle}"
-                                            Padding="16,9"
-                                            Visibility="Collapsed"
-                                            IsEnabled="False" />
                                 </WrapPanel>
                             </StackPanel>
                         </Border>

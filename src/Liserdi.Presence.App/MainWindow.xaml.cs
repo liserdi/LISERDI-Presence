@@ -32,8 +32,6 @@ public partial class MainWindow : Window
     private DateTimeOffset? _gameNotRunningSinceUtc;
     private DateTimeOffset? _gameProcessDetectedAtUtc;
     private DateTimeOffset? _discordConnectedSinceUtc;
-    private AppUpdateRelease? _availableUpdate;
-    private string? _downloadedUpdatePath;
     private bool _updateCheckInProgress;
     private bool _isClosing;
     private bool _allowClose;
@@ -550,38 +548,24 @@ public partial class MainWindow : Window
             var release = await AppUpdateService.CheckForUpdateAsync(_lifetime.Token);
             if (release is null)
             {
-                _availableUpdate = null;
-                _downloadedUpdatePath = null;
-                RestartUpdateButton.Visibility = Visibility.Collapsed;
-                RestartUpdateButton.IsEnabled = false;
                 UpdateStatusText.Text = $"У вас остання версія ({AppUpdateService.CurrentVersionLabel}).";
                 return;
             }
 
-            _availableUpdate = release;
-            UpdateStatusText.Text = $"Знайдено версію {release.Version}. Завантажую оновлення у фоні…";
-            UpdateProgressBar.Maximum = release.AssetSize;
-            UpdateProgressBar.Value = 0;
-            UpdateProgressBar.Visibility = Visibility.Visible;
+            UpdateStatusText.Text = $"Доступна нова версія {release.Version}. Потрібне твоє підтвердження перед завантаженням.";
+            var accepted = UpdatePromptWindow.Confirm(
+                release.Version,
+                IsVisible ? this : null);
 
-            var progress = new Progress<long>(receivedBytes =>
+            if (!accepted)
             {
-                if (!_isClosing)
-                {
-                    UpdateProgressBar.Value = Math.Min(receivedBytes, UpdateProgressBar.Maximum);
-                }
-            });
+                UpdateStatusText.Text =
+                    $"Доступна версія {release.Version}. Завантаження не починалося. Натисни «Перевірити оновлення», коли будеш готовий.";
+                NotifyUpdateAvailable(release.Version);
+                return;
+            }
 
-            _downloadedUpdatePath = await AppUpdateService.DownloadUpdateAsync(
-                release,
-                progress,
-                _lifetime.Token);
-
-            UpdateProgressBar.Value = UpdateProgressBar.Maximum;
-            UpdateStatusText.Text = $"Версію {release.Version} завантажено та перевірено. Можна перезапустити програму.";
-            RestartUpdateButton.Visibility = Visibility.Visible;
-            RestartUpdateButton.IsEnabled = true;
-            NotifyUpdateReady(release.Version);
+            await DownloadAndInstallUpdateAsync(release);
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
@@ -589,11 +573,9 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            RestartUpdateButton.Visibility = Visibility.Collapsed;
-            RestartUpdateButton.IsEnabled = false;
-            UpdateStatusText.Text = _availableUpdate is null
-                ? $"Не вдалося перевірити оновлення: {exception.Message}"
-                : $"Не вдалося завантажити оновлення. Натисни «Перевірити оновлення», щоб повторити. Деталі: {exception.Message}";
+            UpdateProgressBar.Visibility = Visibility.Collapsed;
+            UpdateStatusText.Text =
+                $"Не вдалося перевірити або встановити оновлення: {exception.Message}";
         }
         finally
         {
@@ -606,40 +588,62 @@ public partial class MainWindow : Window
         }
     }
 
-    private void NotifyUpdateReady(Version version)
+    private async Task DownloadAndInstallUpdateAsync(AppUpdateRelease release)
     {
-        _trayIcon.BalloonTipTitle = "LISERDI Presence — оновлення готове";
-        _trayIcon.BalloonTipText =
-            $"Версію {version} завантажено та перевірено. Натисни це сповіщення, щоб відкрити кнопку перезапуску.";
-        _trayIcon.ShowBalloonTip(5000);
-    }
+        CheckUpdatesButton.IsEnabled = false;
+        CheckUpdatesButton.Content = "Завантажую…";
+        UpdateStatusText.Text = $"Завантажую версію {release.Version}…";
+        UpdateProgressBar.Maximum = release.AssetSize;
+        UpdateProgressBar.Value = 0;
+        UpdateProgressBar.Visibility = Visibility.Visible;
 
-    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
-    {
-        await CheckForUpdatesAsync();
-    }
-
-    private void RestartAndUpdate_Click(object sender, RoutedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(_downloadedUpdatePath) ||
-            !File.Exists(_downloadedUpdatePath))
+        var progress = new Progress<long>(receivedBytes =>
         {
-            UpdateStatusText.Text = "Файл оновлення не знайдено. Перевір оновлення ще раз.";
-            RestartUpdateButton.IsEnabled = false;
-            return;
-        }
+            if (!_isClosing)
+            {
+                UpdateProgressBar.Value = Math.Min(receivedBytes, UpdateProgressBar.Maximum);
+            }
+        });
+
+        var stagedPath = await AppUpdateService.DownloadUpdateAsync(
+            release,
+            progress,
+            _lifetime.Token);
+
+        UpdateProgressBar.Value = UpdateProgressBar.Maximum;
+        UpdateStatusText.Text =
+            $"Версію {release.Version} завантажено й перевірено. Закриваю програму для встановлення…";
 
         try
         {
-            SelfUpdateInstaller.Launch(_downloadedUpdatePath);
+            SelfUpdateInstaller.Launch(stagedPath);
             _allowClose = true;
             _trayIcon.Visible = false;
             Application.Current.Shutdown();
         }
         catch (Exception exception)
         {
-            UpdateStatusText.Text = $"Не вдалося запустити встановлення: {exception.Message}";
+            UpdateStatusText.Text =
+                $"Файл завантажено, але не вдалося запустити встановлення: {exception.Message}";
         }
+    }
+
+    private void NotifyUpdateAvailable(Version version)
+    {
+        if (IsVisible)
+        {
+            return;
+        }
+
+        _trayIcon.BalloonTipTitle = "LISERDI Presence — доступне оновлення";
+        _trayIcon.BalloonTipText =
+            $"Доступна версія {version}. Відкрий програму та натисни «Перевірити оновлення», щоб підтвердити завантаження.";
+        _trayIcon.ShowBalloonTip(6000);
+    }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        await CheckForUpdatesAsync();
     }
 
     private async void SaveSettings_Click(object sender, RoutedEventArgs e)
