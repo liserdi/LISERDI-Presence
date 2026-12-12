@@ -134,13 +134,13 @@ Reference for the current dungeon names and primary map IDs: https://aion2.gg/da
 
 The `31 8D` / `33 8D` records describe actual gathering-node interactions. The runtime now checks the active map context before publishing “Збирає ресурси”; that activity is suppressed while inside an instance/dungeon, so opening/collecting dungeon rewards does not mislabel the whole Discord status. Crafting activity remains independent.
 
-Discord state text is now formatted on two lines: class and character nickname on the first, remaining optional character details (including Combat Power) on the second. The desktop preview uses the same formatter as the Discord IPC payload.
+Discord renders Rich Presence as three primary lines (application name, details, state) and does not support a reliable extra line break inside state. The state is therefore a compact single line with class, nickname and abbreviated Combat Power prioritized. Full enabled character details are placed in the hover tooltip on the class image. The desktop preview uses the same state formatter as the Discord IPC payload.
 
 ## Implementation and validation status
 
 - Added nullable map content code to the session model and parsed it from map-load records at body offset 43.
 - Added a verified map-name catalogue; unknown IDs are omitted from Rich Presence.
 - Suppressed gathering activity in detected instances and cleared activity when the map context changes.
-- Split Discord character state after the nickname and reused the same formatter in the local preview.
+- Kept Discord character state on one compact line (Discord does not render internal line breaks), prioritizing class, nickname and Combat Power; full details are available in the class-image hover tooltip.
 - Added synthetic tests for map-load content parsing, known dungeon names, unknown-ID suppression, and instance/Altgard classification.
 - Synthetic CI and a live Global EU gameplay check are required before claiming the behavior is fully verified. In particular, test entering an expedition, collecting the Odyle reward, and returning to open world.

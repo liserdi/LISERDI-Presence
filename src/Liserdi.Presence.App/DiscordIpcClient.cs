@@ -178,7 +178,7 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
             activity["assets"] = new
             {
                 large_image = selectedClass.AssetUrl,
-                large_text = identity.ClassNameUk
+                large_text = PresenceTextFormatter.BuildTooltipText(snapshot, settings)
             };
         }
 
