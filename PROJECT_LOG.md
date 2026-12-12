@@ -441,3 +441,14 @@ Project: src/Liserdi.Presence.Aion2.
 - Replaced broad fallback ranges for mixed map families with explicit membership of individually verified instance IDs. Kept the established ranges for 200xxx, 310xxx, 320xxx, 400001, 600xxx and 800xxx.
 - Re-run Windows CI and publish only after the full test suite succeeds.
 
+
+
+## Live party count correction — 2026-12-12
+
+- Corrected a semantic error: opcode `02 97` describes a Group Finder room and its five available slots, not the number of players in an active party. The room may exist before a party and persist across multiple runs.
+- Kept `02 97` only as the narrowly matched Gear Score fallback source; it no longer populates the Discord party-size field.
+- Added the verified `00 92` live-party header parser. It reads the actual member count (including the local player) and the five-slot capacity; Discord can display `Група 3/5`.
+- Added handling for `1F 92` party disband and the observed `1F 93` player-leave reasons to clear stale group information.
+- Added direct-frame and embedded-record tests, group-finder separation tests, and Discord formatter tests. Force/raid support remains out of scope because the available Force record layout is unconfirmed.
+- The protocol layout was checked against AVION2's Global AION 2 protocol reference, where `00 92` is marked verified and `02 97` is separately documented as the Group Finder room: https://avion2.app/protocol/.
+- Synthetic tests do not substitute for a live game test. Ask the user to verify solo → party invite → member joins/leaves → party disband and Group Finder entry on their client.

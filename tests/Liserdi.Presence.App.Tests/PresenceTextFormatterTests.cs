@@ -45,7 +45,7 @@ public sealed class PresenceTextFormatterTests
 
         var state = PresenceTextFormatter.BuildStateText(snapshot, settings);
 
-        Assert.Equal("Крафтить · CP 134К · GS 134.6К · Група 4", state);
+        Assert.Equal("Крафтить · CP 134К · GS 134.6К · Група 4/5", state);
     }
 
     [Fact]
@@ -160,6 +160,7 @@ public sealed class PresenceTextFormatterTests
         Assert.Equal((byte)79, next.CurrentMapContentCode);
         Assert.Null(next.ApiData);
         Assert.Null(next.PartySize);
+        Assert.Null(next.PartyCapacity);
         Assert.Null(next.SessionDataUpdatedAtUtc);
         Assert.Null(next.ItemLevel);
         Assert.Null(next.PlayerActivity);
@@ -186,6 +187,7 @@ public sealed class PresenceTextFormatterTests
             CurrentMapId = 600002,
             CurrentMapContentCode = 79,
             PartySize = 4,
+            PartyCapacity = 5,
             PlayerActivity = new Aion2PlayerActivity(
                 Aion2PlayerActivityKind.Crafting,
                 now.AddMinutes(1))

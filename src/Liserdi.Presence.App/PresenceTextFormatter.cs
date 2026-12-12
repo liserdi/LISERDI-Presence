@@ -63,7 +63,12 @@ internal static class PresenceTextFormatter
             parts.Add($"GS {FormatCompactGearScore(itemLevel)}");
 
         if (settings.ShowPartySize && snapshot.PartySize is int partySize && partySize > 0)
-            parts.Add($"Група {partySize}");
+        {
+            var partyLabel = snapshot.PartyCapacity is int capacity && capacity > 0
+                ? $"{partySize}/{capacity}"
+                : partySize.ToString(CultureInfo.GetCultureInfo("uk-UA"));
+            parts.Add($"Група {partyLabel}");
+        }
 
         return LimitDiscordText(string.Join(" · ", parts));
     }
@@ -107,7 +112,12 @@ internal static class PresenceTextFormatter
             parts.Add($"Локація: {location}");
 
         if (settings.ShowPartySize && snapshot.PartySize is int partySize && partySize > 0)
-            parts.Add($"Група: {partySize}");
+        {
+            var partyLabel = snapshot.PartyCapacity is int capacity && capacity > 0
+                ? $"{partySize}/{capacity}"
+                : partySize.ToString(CultureInfo.GetCultureInfo("uk-UA"));
+            parts.Add($"Група: {partyLabel}");
+        }
 
         return LimitDiscordText(string.Join(" · ", parts));
     }

@@ -43,7 +43,7 @@ Closing the window hides the application in the notification area. Use Exit from
 - Combat Power — from the NCSOFT public character profile.
 - Item Level — from the NCSOFT profile, with a party-roster Gear Score fallback only when the row matches the active character.
 - Faction — from the NCSOFT public character profile, localized to Ukrainian.
-- Party size — the number of players from a recognized group-finder room message. This is not yet a verified count for a normal in-world party or force.
+- Party size — the actual member count and five-slot capacity from the live-party record (00 92). Group Finder room capacity (02 97) is not treated as a live party count. Force/raid membership remains unsupported and unverified.
 - Current activity — recognized gathering and the local character's own crafting events. Gathering remains visible for up to five minutes after a result; crafting clears on its end record and otherwise expires after one minute.
 - Class emblem — can be shown or hidden. Only verified official class artwork is used.
 - Session timer — can be shown or hidden. When enabled, elapsed time is based on the detected session start.

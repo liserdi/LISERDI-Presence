@@ -44,12 +44,12 @@ public sealed class Aion2IdentityParserTests
         stream.AddRange(HeartbeatFrame());
         stream.AddRange(HeartbeatFrame());
         stream.AddRange(MapLoadFrame(600123));
-        stream.AddRange(PartyRosterFrame(4));
+        stream.AddRange(PartyInfoFrame(4, 5));
 
         decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
 
         Assert.Contains(updates, update => update.MapId == 600123);
-        Assert.Contains(updates, update => update.PartySize == 4);
+        Assert.Contains(updates, update => update.PartySize == 4 && update.PartyCapacity == 5);
     }
 
     [Fact]
@@ -61,8 +61,8 @@ public sealed class Aion2IdentityParserTests
 
         var aggregateBody = new List<byte> { 0x7A, 0x21, 0x36 };
         aggregateBody.AddRange(MapLoadBody(600321));
-        aggregateBody.AddRange([0x02, 0x97]);
-        aggregateBody.AddRange(PartyRosterBody(3));
+        aggregateBody.AddRange([0x00, 0x92]);
+        aggregateBody.AddRange(PartyInfoBody(3, 5));
 
         var stream = new List<byte>();
         stream.AddRange(HeartbeatFrame());
@@ -73,7 +73,7 @@ public sealed class Aion2IdentityParserTests
         decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
 
         Assert.Contains(updates, update => update.MapId == 600321);
-        Assert.Contains(updates, update => update.PartySize == 3);
+        Assert.Contains(updates, update => update.PartySize == 3 && update.PartyCapacity == 5);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class Aion2IdentityParserTests
         var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, "LISERDI", 1301, 1450);
 
         var update = Assert.Single(updates);
-        Assert.Equal(1, update.PartySize);
+        Assert.Null(update.PartySize);
         Assert.Equal(1450, update.ItemLevel);
     }
 
@@ -94,7 +94,7 @@ public sealed class Aion2IdentityParserTests
         var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, rosterName, rosterServerId, 4321);
 
         var update = Assert.Single(updates);
-        Assert.Equal(1, update.PartySize);
+        Assert.Null(update.PartySize);
         Assert.Null(update.ItemLevel);
     }
 
@@ -118,6 +118,55 @@ public sealed class Aion2IdentityParserTests
 
         decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
         return updates;
+    }
+
+    [Fact]
+    public void GroupFinderRoomCapacityIsNotReportedAsLivePartySize()
+    {
+        var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, "LISERDI", 1301, 1450);
+
+        var update = Assert.Single(updates);
+        Assert.Null(update.PartySize);
+        Assert.Equal(1450, update.ItemLevel);
+    }
+
+    [Fact]
+    public void PartyDisbandClearsTheLiveParty()
+    {
+        var updates = new List<Aion2SessionDataUpdate>();
+        var decoder = new Aion2FrameDecoder();
+        decoder.SessionDataDetected += updates.Add;
+
+        var stream = new List<byte>();
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(PartyInfoFrame(3, 5));
+        stream.AddRange(Frame(0x1F, 0x92, [8]));
+
+        decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
+
+        Assert.Contains(updates, update => update.PartySize == 3);
+        Assert.Contains(updates, update => update.ClearParty);
+    }
+
+    private static byte[] PartyInfoFrame(byte memberCount, byte capacity) =>
+        Frame(0x00, 0x92, PartyInfoBody(memberCount, capacity));
+
+    private static byte[] PartyInfoBody(byte memberCount, byte capacity)
+    {
+        var body = new List<byte> { 0 }; // No optional nine-byte block.
+        WriteUInt64(body, 12345); // Party id.
+        WriteUInt64(body, 67890); // Leader character id.
+        WriteUInt32(body, capacity);
+        body.AddRange([0x02, 0x01, 0x00, 0x02]);
+        WriteVarUInt(body, memberCount);
+        for (var index = 0; index < memberCount; index++)
+        {
+            body.AddRange(new byte[48]); // Member payload is intentionally not retained.
+        }
+        body.Add(0); // Party change reason.
+        return body.ToArray();
     }
 
     private static byte[] BuildPartyRosterWithMember(string name, ushort serverId, uint gearScore)

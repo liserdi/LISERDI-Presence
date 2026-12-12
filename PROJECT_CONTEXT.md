@@ -356,3 +356,12 @@ Npcap при цьому все одно встановлюється окрем�
 - The missing rows were added, and fallback instance classification now uses exact verified IDs for mixed map families so strongholds are not accidentally treated as dungeons.
 - The next Windows CI run must pass before distributing the new map catalogue.
 
+
+
+### Live party count — 2026-12-12
+
+- The old `Група 5` value came from Group Finder opcode `02 97`, whose five means room capacity/slots. It was not a live member count.
+- Correct source: `00 92` live PartyInfo record. It contains the actual member count (including the player) and party capacity (currently 5). Rich Presence uses the compact format `Група x/5`.
+- `02 97` remains only for the exact active-character Gear Score fallback; it must never publish party count.
+- `1F 92` party disband and observed `1F 93` player-leave reasons clear the current party snapshot.
+- Force/raid decoding is deliberately not implemented: its current public protocol description is unconfirmed. Live Global EU verification remains pending.

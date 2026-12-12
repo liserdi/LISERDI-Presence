@@ -13,7 +13,8 @@ public sealed record Aion2RuntimeSnapshot(
     int? ItemLevel = null,
     Aion2PlayerActivity? PlayerActivity = null,
     byte? CurrentMapContentCode = null,
-    long? CombatPower = null)
+    long? CombatPower = null,
+    int? PartyCapacity = null)
 {
     /// <summary>
     /// Changes the active character without discarding the current client map.
@@ -27,6 +28,7 @@ public sealed record Aion2RuntimeSnapshot(
             Identity = identity,
             ApiData = null,
             PartySize = null,
+            PartyCapacity = null,
             SessionDataUpdatedAtUtc = null,
             ItemLevel = null,
             CombatPower = null,

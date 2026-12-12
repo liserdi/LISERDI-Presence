@@ -100,6 +100,7 @@ public sealed class Aion2RuntimeService : IDisposable
                 CurrentMapId = null,
                 CurrentMapContentCode = null,
                 PartySize = null,
+                PartyCapacity = null,
                 SessionDataUpdatedAtUtc = null,
                 ItemLevel = null,
                 CombatPower = null,
@@ -177,7 +178,8 @@ public sealed class Aion2RuntimeService : IDisposable
             {
                 CurrentMapId = nextMapId,
                 CurrentMapContentCode = nextContentCode,
-                PartySize = update.PartySize ?? _current.PartySize,
+                PartySize = update.ClearParty ? null : update.PartySize ?? _current.PartySize,
+                PartyCapacity = update.ClearParty ? null : update.PartyCapacity ?? _current.PartyCapacity,
                 // A roster without our own row must not erase a previously known value.
                 ItemLevel = update.ItemLevel ?? _current.ItemLevel,
                 CombatPower = update.CombatPower ?? _current.CombatPower,

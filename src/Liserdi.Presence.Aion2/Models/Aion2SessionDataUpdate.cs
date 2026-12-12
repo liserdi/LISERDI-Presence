@@ -8,7 +8,9 @@ public sealed record Aion2SessionDataUpdate(
     Aion2PlayerActivity? PlayerActivity = null,
     bool ClearPlayerActivity = false,
     byte? MapContentCode = null,
-    long? CombatPower = null)
+    long? CombatPower = null,
+    int? PartyCapacity = null,
+    bool ClearParty = false)
 {
     public Aion2SessionDataUpdate(
         int? MapId,

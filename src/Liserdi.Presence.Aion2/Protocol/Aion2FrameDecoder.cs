@@ -195,10 +195,24 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
-        if (opcode == 0x0297 &&
-            TryParsePartyUpdate(body, receivedAtUtc, out var partyUpdate))
+        if (opcode == 0x0092 &&
+            TryParsePartyInfo(body, receivedAtUtc, out var partyInfo, out _))
         {
-            SessionDataDetected?.Invoke(partyUpdate);
+            SessionDataDetected?.Invoke(partyInfo);
+            return;
+        }
+
+        if (TryParsePartyClear(opcode, body))
+        {
+            SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
+                null, null, null, receivedAtUtc, ClearParty: true));
+            return;
+        }
+
+        if (opcode == 0x0297 &&
+            TryParseGroupFinderRoomUpdate(body, receivedAtUtc, out var groupFinderUpdate))
+        {
+            SessionDataDetected?.Invoke(groupFinderUpdate);
             return;
         }
 
@@ -406,7 +420,7 @@ public sealed class Aion2FrameDecoder
         return true;
     }
 
-    private bool TryParsePartyUpdate(
+    private bool TryParseGroupFinderRoomUpdate(
         ReadOnlySpan<byte> body,
         DateTimeOffset observedAtUtc,
         out Aion2SessionDataUpdate update)
@@ -440,8 +454,89 @@ public sealed class Aion2FrameDecoder
         }
 
         var itemLevel = TryReadOwnGearScore(body, offset, memberCount);
-        update = new Aion2SessionDataUpdate(null, reportedSize, itemLevel, observedAtUtc);
+
+        // 02 97 is a Group Finder room, not the live party. Its size is the
+        // room capacity and must not be advertised as the current member count.
+        update = new Aion2SessionDataUpdate(null, null, itemLevel, observedAtUtc);
         return true;
+    }
+
+    private static bool TryParsePartyInfo(
+        ReadOnlySpan<byte> body,
+        DateTimeOffset observedAtUtc,
+        out Aion2SessionDataUpdate update,
+        out int headerBytesConsumed)
+    {
+        update = null!;
+        headerBytesConsumed = 0;
+
+        // 00 92: mask, party id, leader id, capacity, four rule bytes,
+        // optional nine-byte block, then the actual member count.
+        if (body.Length < 26)
+        {
+            return false;
+        }
+
+        var mask = body[0];
+        var offset = 1;
+        var partyId = BinaryPrimitives.ReadUInt64LittleEndian(body[offset..]);
+        offset += 8;
+        var leaderId = BinaryPrimitives.ReadUInt64LittleEndian(body[offset..]);
+        offset += 8;
+        var capacity = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        offset += 4;
+
+        // Regular AION 2 parties currently have five slots. Reject other values
+        // rather than accidentally interpreting an unrelated embedded record.
+        if (partyId == 0 || leaderId == 0 || capacity != 5)
+        {
+            return false;
+        }
+
+        if (offset + 4 > body.Length)
+        {
+            return false;
+        }
+
+        offset += 4; // Party rules.
+        if ((mask & 0x01) != 0)
+        {
+            if (offset + 9 > body.Length)
+            {
+                return false;
+            }
+
+            offset += 9;
+        }
+
+        if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var memberCount) ||
+            memberCount is < 1 or > 5 ||
+            body.Length - offset < memberCount * 48)
+        {
+            return false;
+        }
+
+        headerBytesConsumed = offset;
+        update = new Aion2SessionDataUpdate(
+            null,
+            (int)memberCount,
+            null,
+            observedAtUtc,
+            PartyCapacity: (int)capacity);
+        return true;
+    }
+
+    private static bool TryParsePartyClear(ushort opcode, ReadOnlySpan<byte> body)
+    {
+        if (opcode == 0x1F92)
+        {
+            return body.Length >= 1;
+        }
+
+        // The player-left record carries the party id (i64) and reason.
+        return opcode == 0x1F93 &&
+            body.Length >= 9 &&
+            body[8] is 3 or 10;
     }
 
     private int? TryReadOwnGearScore(
@@ -663,10 +758,22 @@ public sealed class Aion2FrameDecoder
                     mapId, null, null, receivedAtUtc, MapContentCode: contentCode));
                 index += 9;
             }
-            else if (opcode == 0x0297 &&
-                     TryParsePartyUpdate(embeddedBody, receivedAtUtc, out var partyUpdate))
+            else if (opcode == 0x0092 &&
+                     TryParsePartyInfo(embeddedBody, receivedAtUtc, out var partyInfo, out var partyHeaderLength))
             {
-                SessionDataDetected?.Invoke(partyUpdate);
+                SessionDataDetected?.Invoke(partyInfo);
+                index += partyHeaderLength + 1;
+            }
+            else if (TryParsePartyClear(opcode, embeddedBody))
+            {
+                SessionDataDetected?.Invoke(new Aion2SessionDataUpdate(
+                    null, null, null, receivedAtUtc, ClearParty: true));
+                index += opcode == 0x1F92 ? 2 : 10;
+            }
+            else if (opcode == 0x0297 &&
+                     TryParseGroupFinderRoomUpdate(embeddedBody, receivedAtUtc, out var groupFinderUpdate))
+            {
+                SessionDataDetected?.Invoke(groupFinderUpdate);
                 index += 25;
             }
             else if (Aion2ActivityParser.TryParse(opcode, embeddedBody, receivedAtUtc, out var activityUpdate, out var activityBytesConsumed))
