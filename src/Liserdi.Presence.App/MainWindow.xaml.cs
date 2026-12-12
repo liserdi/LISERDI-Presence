@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -37,6 +38,7 @@ public partial class MainWindow : Window
     private bool _allowClose;
     private bool _trayNoticeShown;
     private bool _initializingControls;
+    private bool _firstRunSetupPending;
     private string? _previewClassImageUrl;
 
     public MainWindow(bool startInTray = false)
@@ -54,6 +56,7 @@ public partial class MainWindow : Window
         }
 
         _settings = PresenceSettingsStore.LoadSettings();
+        _firstRunSetupPending = !_settings.HasCompletedSetup;
         ApplySettingsToControls();
 
         StateChanged += (_, _) =>
@@ -93,7 +96,7 @@ public partial class MainWindow : Window
 
         _runtime.SnapshotChanged += OnRuntimeSnapshotChanged;
 
-        Loaded += (_, _) =>
+        Loaded += async (_, _) =>
         {
             VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}  ·  Npcap встановлюється окремо";
 
@@ -107,6 +110,12 @@ public partial class MainWindow : Window
             }
 
             RefreshStartupStatus();
+
+            if (!_startInTray)
+            {
+                await ShowFirstRunSetupAsync();
+            }
+
             ApplySnapshot(_runtime.CurrentSnapshot);
             _runtime.Start();
             _discordTimer.Start();
@@ -195,7 +204,7 @@ public partial class MainWindow : Window
         Hide();
     }
 
-    private void RestoreFromTray()
+    private async void RestoreFromTray()
     {
         if (_allowClose || _isClosing)
         {
@@ -214,6 +223,7 @@ public partial class MainWindow : Window
         Topmost = true;
         Topmost = false;
         Focus();
+        await ShowFirstRunSetupAsync();
     }
 
     private void ExitApplication()
@@ -243,6 +253,7 @@ public partial class MainWindow : Window
         _snapshot = snapshot;
         CaptureStateText.Text = snapshot.CaptureStatus.Message;
         ApiStatusText.Text = snapshot.ApiMessage;
+        UpdateDeveloperDiagnostics();
         UpdatePreview();
     }
 
@@ -497,7 +508,7 @@ public partial class MainWindow : Window
 
             UpdateStatusText.Text = $"Доступна нова версія {release.Version}. Потрібне твоє підтвердження перед завантаженням.";
             var accepted = UpdatePromptWindow.Confirm(
-                release.Version,
+                release,
                 IsVisible ? this : null);
 
             if (!accepted)
@@ -604,7 +615,9 @@ public partial class MainWindow : Window
             ShowRegion: ShowRegionCheckBox.IsChecked == true,
             ShowClassIcon: ShowClassIconCheckBox.IsChecked == true,
             ShowSessionTimer: ShowSessionTimerCheckBox.IsChecked == true,
-            StartWithWindows: StartWithWindowsCheckBox.IsChecked == true);
+            StartWithWindows: StartWithWindowsCheckBox.IsChecked == true,
+            DeveloperMode: DeveloperModeCheckBox.IsChecked == true,
+            HasCompletedSetup: _settings.HasCompletedSetup);
 
         try
         {
@@ -680,7 +693,179 @@ public partial class MainWindow : Window
         ShowClassIconCheckBox.IsChecked = _settings.ShowClassIcon;
         ShowSessionTimerCheckBox.IsChecked = _settings.ShowSessionTimer;
         StartWithWindowsCheckBox.IsChecked = _settings.StartWithWindows;
+        DeveloperModeCheckBox.IsChecked = _settings.DeveloperMode;
+        DeveloperDiagnosticsExpander.Visibility = _settings.DeveloperMode
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         _initializingControls = false;
+    }
+
+    private async Task ShowFirstRunSetupAsync()
+    {
+        if (!_firstRunSetupPending || _isClosing)
+        {
+            return;
+        }
+
+        _firstRunSetupPending = false;
+        var setup = new FirstRunSetupWindow(
+            Liserdi.Presence.Aion2.Capture.NpcapCaptureService.IsNpcapInstalled())
+        {
+            Owner = this
+        };
+        setup.ShowDialog();
+
+        var updated = _settings with { HasCompletedSetup = true };
+        try
+        {
+            await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
+            _settings = updated;
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The application is closing.
+        }
+        catch (Exception exception)
+        {
+            StartupStatusText.Text = $"Не вдалося зберегти стан першого запуску: {exception.Message}";
+        }
+    }
+
+    private async void DeveloperMode_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializingControls || _isClosing)
+        {
+            return;
+        }
+
+        var previous = _settings.DeveloperMode;
+        var enabled = DeveloperModeCheckBox.IsChecked == true;
+        var updated = _settings with { DeveloperMode = enabled };
+        DeveloperDiagnosticsExpander.Visibility = enabled
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+
+        if (enabled)
+        {
+            DeveloperDiagnosticsExpander.IsExpanded = true;
+        }
+
+        try
+        {
+            await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
+            _settings = updated;
+            DiagnosticReportStatusText.Text = enabled
+                ? "Режим розробника увімкнено."
+                : "Режим розробника вимкнено.";
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The window is closing.
+        }
+        catch (Exception exception)
+        {
+            _initializingControls = true;
+            DeveloperModeCheckBox.IsChecked = previous;
+            _initializingControls = false;
+            DeveloperDiagnosticsExpander.Visibility = previous
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            DiagnosticReportStatusText.Text = $"Не вдалося зберегти налаштування: {exception.Message}";
+        }
+    }
+
+    private void UpdateDeveloperDiagnostics()
+    {
+        var identity = _snapshot.Identity;
+        var map = _snapshot.CurrentMapId is int mapId
+            ? $"{mapId} · {_snapshot.LocationLabelUk ?? _snapshot.LocationNameUk ?? "назву не знайдено"}"
+            : "не визначено";
+        var party = _snapshot.PartySize is int members
+            ? $"{members}/{_snapshot.PartyCapacity?.ToString(CultureInfo.InvariantCulture) ?? "?"}"
+            : "дані ще не отримано або персонаж поза групою";
+
+        SessionDiagnosticText.Text =
+            $"Герой визначений: {(identity is null ? "ні" : "так")}; " +
+            $"клас: {identity?.ClassNameUk ?? "—"}; " +
+            $"мапа: {map}; CP: {_snapshot.EffectiveCombatPower?.ToString("N0", CultureInfo.GetCultureInfo("uk-UA")) ?? "—"}; " +
+            $"GS: {_snapshot.EffectiveItemLevel?.ToString(CultureInfo.InvariantCulture) ?? "—"}; " +
+            $"група: {party}.";
+    }
+
+    private void CopyDiagnosticReport_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(BuildDiagnosticReport());
+            DiagnosticReportStatusText.Text = "Звіт скопійовано. Переглянь його перед надсиланням.";
+        }
+        catch (Exception exception)
+        {
+            DiagnosticReportStatusText.Text = $"Не вдалося скопіювати звіт: {exception.Message}";
+        }
+    }
+
+    private string BuildDiagnosticReport()
+    {
+        var snapshot = _snapshot;
+        var identity = snapshot.Identity;
+        var capture = snapshot.CaptureStatus;
+        var process = _gameDetector.GetSnapshot(GameDefinition.Aion2, DateTimeOffset.UtcNow);
+        var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var userName = Environment.UserName;
+
+        string Safe(string value)
+        {
+            var safe = value.Replace("\r", " ").Replace("\n", " ");
+            if (!string.IsNullOrWhiteSpace(userProfile))
+            {
+                safe = safe.Replace(userProfile, "[прихований шлях]", StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (!string.IsNullOrWhiteSpace(userName))
+            {
+                safe = safe.Replace(userName, "[приховано]", StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (!string.IsNullOrWhiteSpace(identity?.CharacterName))
+            {
+                safe = safe.Replace(identity.CharacterName, "[ім'я героя приховано]", StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (!string.IsNullOrWhiteSpace(identity?.ServerId))
+            {
+                safe = safe.Replace(identity.ServerId, "[ідентифікатор сервера приховано]", StringComparison.OrdinalIgnoreCase);
+            }
+
+            return safe;
+        }
+
+        var map = snapshot.CurrentMapId is int mapId
+            ? $"{mapId} / {snapshot.LocationLabelUk ?? snapshot.LocationNameUk ?? "unknown"}"
+            : "not detected";
+        var party = snapshot.PartySize is int count
+            ? $"{count}/{snapshot.PartyCapacity?.ToString(CultureInfo.InvariantCulture) ?? "?"}"
+            : "not detected";
+
+        return string.Join(Environment.NewLine,
+        [
+            "LISERDI Presence — діагностичний звіт",
+            $"Час UTC: {DateTimeOffset.UtcNow:O}",
+            $"Версія: v{AppUpdateService.CurrentVersionLabel}",
+            $"Windows: {Environment.OSVersion.Version}",
+            $"AION 2 process: {(process.IsRunning ? "running" : "not detected")}",
+            $"Npcap: {capture.State}; відкриті інтерфейси: {capture.OpenInterfaces}",
+            $"Npcap details: {Safe(capture.Message)}",
+            $"Discord IPC: {(_discord.IsConnected ? "connected" : "disconnected")}",
+            $"Герой визначений: {(identity is null ? "ні" : "так")}",
+            $"Клас: {identity?.ClassNameUk ?? "не визначено"}",
+            $"Локація: {map}",
+            $"CP: {snapshot.EffectiveCombatPower?.ToString(CultureInfo.InvariantCulture) ?? "не визначено"}",
+            $"GS: {snapshot.EffectiveItemLevel?.ToString(CultureInfo.InvariantCulture) ?? "не визначено"}",
+            $"Група: {party}",
+            $"Профіль NCSOFT: {Safe(snapshot.ApiMessage)}",
+            "Ім'я героя, ідентифікатори сервера та вміст мережевих пакетів до звіту не включаються."
+        ]);
     }
 
     private void RefreshStartupStatus(string? appendError = null)

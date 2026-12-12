@@ -56,7 +56,14 @@ Npcap provides access to network packets from selected local interfaces, packet 
 
 The NCSOFT website endpoints used by this version are reverse-engineered, read-only website endpoints, not a documented or guaranteed stable developer API. Only typed fields needed for Presence are retained.
 
-The gathering/crafting parser is covered by synthetic packet tests but still needs confirmation in a live Global EU session. It reports only the activity category; recipe names, gathered items and quantities are deliberately not retained. Readable map/zone names, live character coordinates, normal party/force membership and capacity, equipment inventory, skill lists, TW/KR packet decoding, and manual client/region selection are not yet supported or validated.
+The gathering/crafting parser is covered by synthetic packet tests but still needs confirmation in a live Global EU session. It reports only the activity category; recipe names, gathered items and quantities are deliberately not retained. Individual party member details, Force/raid membership, live character coordinates, equipment inventory, skill lists, TW/KR packet decoding, and manual client/region selection are not yet supported or validated.
+
+## First launch and developer diagnostics
+
+- On first launch, a short setup window explains the separate Npcap prerequisite, Discord Desktop connection and AION 2 startup.
+- Advanced capture/API/session diagnostics are hidden from the ordinary interface.
+- The optional Developer Mode switch reveals technical counters and a manually copied diagnostic report. The report excludes the character name, server id and raw packet contents; it is never uploaded automatically.
+- When an update is available, its release notes are shown before the user approves downloading the executable.
 
 ## Privacy and safety
 

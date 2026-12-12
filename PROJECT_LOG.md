@@ -452,3 +452,15 @@ Project: src/Liserdi.Presence.Aion2.
 - Added direct-frame and embedded-record tests, group-finder separation tests, and Discord formatter tests. Force/raid support remains out of scope because the available Force record layout is unconfirmed.
 - The protocol layout was checked against AVION2's Global AION 2 protocol reference, where `00 92` is marked verified and `02 97` is separately documented as the Group Finder room: https://avion2.app/protocol/.
 - Synthetic tests do not substitute for a live game test. Ask the user to verify solo → party invite → member joins/leaves → party disband and Group Finder entry on their client.
+
+
+## Complete live-party parsing and diagnostic-mode improvements — 2026-12-12
+
+- The initial group-count CI run (#114) caught three failing party tests. Root cause was the synthetic test frame helper encoding every frame length as one byte; long party records require the protocol's unsigned LEB128 varint. The test helper now writes the correct varint prefix.
+- The PartyInfo parser now walks complete variable-length member records, including account/name strings, packed boolean bits, optional fields, rebirth-skill arrays, Combat Power and latency. Only member count and party capacity are retained for Discord; member identity/details are not published.
+- Embedded PartyInfo parsing skips the whole decoded record, preventing member payload bytes from being re-scanned as unrelated opcodes.
+- Added an optional Developer Mode switch. It is off by default; the ordinary player view no longer exposes detailed capture/API counters. The hidden diagnostic panel includes capture, session, API and startup information.
+- Added manual copy-to-clipboard of a privacy-filtered diagnostic report. It excludes character name, server identifier and raw packet contents and does not upload anything.
+- Added a one-time first-run guide for Npcap, Discord Desktop and AION 2. If started in the system tray, it waits until the user opens the app.
+- Update consent prompt now displays a concise summary of the public release notes before the user approves the download.
+- All new work must pass Windows build/tests and release publication before distributing the executable. Live party lifecycle verification is still required on Global EU.

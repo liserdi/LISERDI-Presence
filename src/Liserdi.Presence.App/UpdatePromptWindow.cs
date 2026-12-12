@@ -6,7 +6,7 @@ namespace Liserdi.Presence.App;
 
 internal sealed class UpdatePromptWindow : Window
 {
-    private UpdatePromptWindow(Version version)
+    private UpdatePromptWindow(AppUpdateRelease release)
     {
         Title = "LISERDI Presence — доступне оновлення";
         Width = 430;
@@ -26,7 +26,7 @@ internal sealed class UpdatePromptWindow : Window
 
         content.Children.Add(new WpfControls.TextBlock
         {
-            Text = $"Доступна нова версія {version}",
+            Text = $"Доступна нова версія {release.Version}",
             FontSize = 18,
             FontWeight = FontWeights.SemiBold,
             Foreground = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(37, 43, 53)),
@@ -35,9 +35,34 @@ internal sealed class UpdatePromptWindow : Window
 
         content.Children.Add(new WpfControls.TextBlock
         {
+            Text = "Що нового",
+            FontSize = 13,
+            FontWeight = FontWeights.SemiBold,
+            Margin = new Thickness(0, 14, 0, 6),
+            Foreground = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(37, 43, 53))
+        });
+
+        var notesScroll = new WpfControls.ScrollViewer
+        {
+            Height = 138,
+            VerticalScrollBarVisibility = WpfControls.ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = WpfControls.ScrollBarVisibility.Disabled,
+            Margin = new Thickness(0, 0, 0, 12),
+            Content = new WpfControls.TextBlock
+            {
+                Text = release.ReleaseNotes,
+                FontSize = 12,
+                Foreground = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(91, 99, 111)),
+                TextWrapping = TextWrapping.Wrap
+            }
+        };
+        content.Children.Add(notesScroll);
+
+        content.Children.Add(new WpfControls.TextBlock
+        {
             Text = "Завантажити та встановити оновлення зараз? Після перевірки файлу програма закриється, оновиться й запуститься знову.",
             FontSize = 13,
-            Margin = new Thickness(0, 10, 0, 20),
+            Margin = new Thickness(0, 0, 0, 18),
             Foreground = new WpfMedia.SolidColorBrush(WpfMedia.Color.FromRgb(91, 99, 111)),
             TextWrapping = TextWrapping.Wrap
         });
@@ -74,9 +99,9 @@ internal sealed class UpdatePromptWindow : Window
         Content = content;
     }
 
-    public static bool Confirm(Version version, Window? owner)
+    public static bool Confirm(AppUpdateRelease release, Window? owner)
     {
-        var dialog = new UpdatePromptWindow(version);
+        var dialog = new UpdatePromptWindow(release);
         if (owner is { IsVisible: true })
         {
             dialog.Owner = owner;

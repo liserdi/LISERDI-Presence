@@ -12,7 +12,8 @@ internal sealed record AppUpdateRelease(
     string TagName,
     string DownloadUrl,
     string Sha256,
-    long AssetSize);
+    long AssetSize,
+    string ReleaseNotes);
 
 internal static class AppUpdateService
 {
@@ -136,12 +137,17 @@ internal static class AppUpdateService
                 throw new InvalidDataException("Розмір файлу оновлення виходить за дозволені межі.");
             }
 
+            var releaseNotes = root.TryGetProperty("body", out var bodyElement)
+                ? FormatReleaseNotes(bodyElement.GetString())
+                : "Опис змін не додано.";
+
             return new AppUpdateRelease(
                 releaseVersion,
                 tagName,
                 downloadUrl,
                 digest[7..].ToLowerInvariant(),
-                size);
+                size,
+                releaseNotes);
         }
 
         throw new InvalidDataException("У найновішому релізі не знайдено LISERDI-Presence.exe.");
@@ -266,6 +272,32 @@ internal static class AppUpdateService
 
             throw;
         }
+    }
+
+    private static string FormatReleaseNotes(string? markdown)
+    {
+        if (string.IsNullOrWhiteSpace(markdown))
+        {
+            return "Опис змін не додано.";
+        }
+
+        var lines = markdown
+            .Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Split('\n')
+            .Select(static line => line.Trim())
+            .Where(static line => line.Length > 0)
+            .Select(static line => line.StartsWith("### ", StringComparison.Ordinal)
+                ? line[4..]
+                : line.StartsWith("## ", StringComparison.Ordinal)
+                    ? line[3..]
+                    : line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal)
+                        ? "• " + line[2..]
+                        : line)
+            .Take(6)
+            .ToArray();
+
+        var summary = string.Join(Environment.NewLine, lines);
+        return summary.Length <= 900 ? summary : summary[..897] + "…";
     }
 
     private static HttpClient CreateHttpClient()

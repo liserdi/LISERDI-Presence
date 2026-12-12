@@ -365,3 +365,21 @@ Npcap при цьому все одно встановлюється окрем�
 - `02 97` remains only for the exact active-character Gear Score fallback; it must never publish party count.
 - `1F 92` party disband and observed `1F 93` player-leave reasons clear the current party snapshot.
 - Force/raid decoding is deliberately not implemented: its current public protocol description is unconfirmed. Live Global EU verification remains pending.
+
+
+### Product UX update — 2026-12-12
+
+- Ordinary mode remains focused on Discord Presence preview, connection indicators, configurable Discord fields, Windows startup and updates.
+- Detailed Npcap/API/session diagnostics are available only through the opt-in Developer Mode setting (off by default).
+- The developer panel contains capture status/counters, active-session summary, NCSOFT profile status, startup diagnostics and a manual copy-report action. The report intentionally omits character name, server id and packet contents; there is no telemetry/upload.
+- A one-time first-run guide explains Npcap, Discord Desktop and AION 2 startup. Background/tray startup defers the guide until the user opens the window.
+- The update approval prompt displays a short summary of the release body before download consent.
+- Do not add DPS/FPS/HPS meters, combat overlays, maps, buff timers or other meter-like modules. Product scope remains Discord Rich Presence only.
+
+### Group protocol implementation follow-up — 2026-12-12
+
+- 00 92 is parsed as a real PartyInfo record: count includes the local player, capacity is five. Parser skips each complete variable-length member record and packed booleans, then reads the trailing reason.
+- 02 97 remains Group Finder room data and may be used only as the exact active-character Gear Score fallback; its room size never sets PartySize.
+- 1F 92 disband and 1F 93 player-left clear party state. Force/raid is unconfirmed and stays unsupported.
+- Synthetic tests now construct real-shaped variable-length PartyInfo members and use varint frame lengths.
+- CI #114 failed three tests due to the old one-byte test frame helper; #115 corrected the frame helper; #116 is the current complete-party-parser validation. Do not distribute a release until the latest CI is green.
