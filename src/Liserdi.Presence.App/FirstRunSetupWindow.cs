@@ -53,7 +53,7 @@ internal sealed class FirstRunSetupWindow : Window
             var downloadButton = new WpfControls.Button
             {
                 Content = "Завантажити Npcap",
-                HorizontalAlignment = HorizontalAlignment.Left,
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
                 Padding = new Thickness(14, 8, 14, 8),
                 Margin = new Thickness(0, 0, 0, 16)
             };
@@ -82,7 +82,7 @@ internal sealed class FirstRunSetupWindow : Window
             Content = "Почати користування",
             MinWidth = 170,
             Padding = new Thickness(18, 9, 18, 9),
-            HorizontalAlignment = HorizontalAlignment.Right,
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
             IsDefault = true,
             FontWeight = FontWeights.SemiBold
         };

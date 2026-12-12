@@ -796,7 +796,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            Clipboard.SetText(BuildDiagnosticReport());
+            System.Windows.Clipboard.SetText(BuildDiagnosticReport());
             DiagnosticReportStatusText.Text = "Звіт скопійовано. Переглянь його перед надсиланням.";
         }
         catch (Exception exception)
