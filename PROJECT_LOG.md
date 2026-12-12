@@ -304,3 +304,12 @@ Project: src/Liserdi.Presence.Aion2.
 - Removed the second manual `Перезапустити та оновити` step. The user makes one decision before downloading; installation and relaunch follow automatically.
 - The existing updater helper's backup and rollback behavior remains in place.
 - Requires CI and a real Windows end-to-end test (decline, confirm, download, replace, restart, and failure/rollback paths).
+
+
+## Shared Discord application ID — 2026-12-12
+
+- Embedded the shared public Discord Application ID in `DiscordApplication.cs`.
+- Removed the per-user Application ID text box and validation. Players no longer need to create their own Discord developer application or enter an ID.
+- Removed Application ID from the saved settings model. Existing settings files remain readable; the obsolete JSON field is ignored and all remaining preferences are preserved.
+- DiscordPresenceService now connects using the one shared built-in ID.
+- New release still requires CI and live verification of Rich Presence on another user's Discord client.

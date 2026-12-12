@@ -14,7 +14,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
     private DateTimeOffset _retryAfter = DateTimeOffset.MinValue;
     private DateTimeOffset _lastIpcProbeAtUtc = DateTimeOffset.MinValue;
 
-    public string Status { get; private set; } = "Потрібен Application ID.";
+    public string Status { get; private set; } = "Підключаюся до Discord…";
 
     public bool IsConnected => _client?.IsConnected == true;
 
@@ -45,19 +45,12 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
     }
 
     public async Task RefreshAsync(
-        string applicationId,
         Aion2RuntimeSnapshot snapshot,
         PresenceSettings settings,
         CancellationToken cancellationToken = default)
     {
         var identity = snapshot.Identity;
-
-        if (!PresenceSettingsStore.IsValidApplicationId(applicationId))
-        {
-            await ClearAndDisconnectAsync(cancellationToken).ConfigureAwait(false);
-            Status = "Вкажи Application ID із Discord Developer Portal.";
-            return;
-        }
+        const string applicationId = DiscordApplication.ApplicationId;
 
         if (!string.Equals(_applicationId, applicationId, StringComparison.Ordinal))
         {

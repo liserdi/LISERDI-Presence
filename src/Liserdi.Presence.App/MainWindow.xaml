@@ -268,23 +268,14 @@
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource MutedBrush}" />
-                                <TextBlock Text="Application ID"
+                                <TextBlock Text="Готове до використання"
                                            FontSize="14"
                                            FontWeight="SemiBold"
                                            Margin="0,9,0,5" />
-                                <TextBox x:Name="ApplicationIdTextBox"
-                                         Height="40"
-                                         VerticalContentAlignment="Center"
-                                         MaxLength="20" />
-                                <TextBlock FontSize="11"
+                                <TextBlock Text="Підключення LISERDI Presence до Discord уже налаштоване. Просто запусти Discord Desktop — вводити Application ID або створювати власний застосунок не потрібно."
+                                           FontSize="12"
                                            Foreground="{StaticResource SecondaryTextBrush}"
-                                           Margin="0,7,0,0"
-                                           TextWrapping="Wrap">
-                                    <Run Text="Потрібен лише Application ID. Його можна скопіювати в " />
-                                    <Hyperlink NavigateUri="https://discord.com/developers/applications"
-                                               RequestNavigate="OpenDeveloperPortal">Discord Developer Portal</Hyperlink>
-                                    <Run Text=". Client Secret і токени не потрібні." />
-                                </TextBlock>
+                                           TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
 

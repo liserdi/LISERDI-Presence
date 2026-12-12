@@ -54,7 +54,6 @@ public partial class MainWindow : Window
         }
 
         _settings = PresenceSettingsStore.LoadSettings();
-        ApplicationIdTextBox.Text = _settings.DiscordApplicationId;
         ApplySettingsToControls();
 
         StateChanged += (_, _) =>
@@ -299,7 +298,6 @@ public partial class MainWindow : Window
             }
 
             await _discord.RefreshAsync(
-                _settings.DiscordApplicationId,
                 _snapshot,
                 _settings,
                 _lifetime.Token);
@@ -329,8 +327,7 @@ public partial class MainWindow : Window
                     DiscordStatusIcon,
                     DiscordStatusText,
                     ready: false,
-                    _discord.Status,
-                    neutral: _settings.DiscordApplicationId.Length == 0);
+                    _discord.Status);
             }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
@@ -648,16 +645,7 @@ public partial class MainWindow : Window
 
     private async void SaveSettings_Click(object sender, RoutedEventArgs e)
     {
-        var applicationId = ApplicationIdTextBox.Text.Trim();
-        if (applicationId.Length > 0 &&
-            !PresenceSettingsStore.IsValidApplicationId(applicationId))
-        {
-            ApiStatusText.Text = "Application ID має складатися лише з 17–20 цифр.";
-            return;
-        }
-
         var updated = new PresenceSettings(
-            DiscordApplicationId: applicationId,
             Aion2ClassId: _settings.Aion2ClassId,
             ShowCharacterName: ShowCharacterNameCheckBox.IsChecked == true,
             ShowServer: ShowServerCheckBox.IsChecked == true,

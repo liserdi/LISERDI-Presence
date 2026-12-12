@@ -4,7 +4,6 @@ using System.Text.Json;
 namespace Liserdi.Presence.App;
 
 internal sealed record PresenceSettings(
-    string DiscordApplicationId,
     string? Aion2ClassId = null,
     bool ShowCharacterName = false,
     bool ShowServer = false,
@@ -19,7 +18,7 @@ internal sealed record PresenceSettings(
     bool ShowSessionTimer = true,
     bool StartWithWindows = false)
 {
-    public static PresenceSettings Empty { get; } = new(string.Empty);
+    public static PresenceSettings Empty { get; } = new();
 }
 
 internal static class PresenceSettingsStore
@@ -72,10 +71,5 @@ internal static class PresenceSettingsStore
             .ConfigureAwait(false);
 
         File.Move(temporaryPath, SettingsPath, overwrite: true);
-    }
-
-    public static bool IsValidApplicationId(string value)
-    {
-        return value.Length is >= 17 and <= 20 && value.All(char.IsAsciiDigit);
     }
 }
