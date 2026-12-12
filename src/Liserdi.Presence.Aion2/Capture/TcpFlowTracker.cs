@@ -10,7 +10,12 @@ public sealed record Aion2CaptureDiagnostics(
     long FramesDecoded,
     long InvalidFrames,
     long InvalidBundles,
-    long IdentitiesDetected);
+    long IdentitiesDetected,
+    long MapUpdatesDetected,
+    long ActivityUpdatesDetected,
+    long PartyUpdatesDetected,
+    int? LastMapId,
+    byte? LastMapContentCode);
 
 public sealed class TcpFlowTracker
 {
@@ -29,6 +34,11 @@ public sealed class TcpFlowTracker
     private long _invalidFrames;
     private long _invalidBundles;
     private long _identitiesDetected;
+    private long _mapUpdatesDetected;
+    private long _activityUpdatesDetected;
+    private long _partyUpdatesDetected;
+    private int _lastMapId;
+    private int _lastMapContentCode = -1;
 
     public event Action<Aion2FlowKey>? GameFlowDetected;
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
@@ -37,13 +47,23 @@ public sealed class TcpFlowTracker
     public Aion2FlowKey? ActiveFlow { get; private set; }
     public DateTimeOffset? LastGameDataAtUtc { get; private set; }
 
-    public Aion2CaptureDiagnostics GetDiagnostics() => new(
-        Interlocked.Read(ref _heartbeatMatches),
-        Interlocked.Read(ref _gameFlowsDetected),
-        Interlocked.Read(ref _framesDecoded),
-        Interlocked.Read(ref _invalidFrames),
-        Interlocked.Read(ref _invalidBundles),
-        Interlocked.Read(ref _identitiesDetected));
+    public Aion2CaptureDiagnostics GetDiagnostics()
+    {
+        var lastMapId = Volatile.Read(ref _lastMapId);
+        var lastMapContentCode = Volatile.Read(ref _lastMapContentCode);
+        return new Aion2CaptureDiagnostics(
+            Interlocked.Read(ref _heartbeatMatches),
+            Interlocked.Read(ref _gameFlowsDetected),
+            Interlocked.Read(ref _framesDecoded),
+            Interlocked.Read(ref _invalidFrames),
+            Interlocked.Read(ref _invalidBundles),
+            Interlocked.Read(ref _identitiesDetected),
+            Interlocked.Read(ref _mapUpdatesDetected),
+            Interlocked.Read(ref _activityUpdatesDetected),
+            Interlocked.Read(ref _partyUpdatesDetected),
+            lastMapId > 0 ? lastMapId : null,
+            lastMapContentCode >= 0 ? (byte)lastMapContentCode : null);
+    }
 
     public void AcceptSegment(
         Aion2FlowKey key,
@@ -144,6 +164,23 @@ public sealed class TcpFlowTracker
 
     private void OnSessionDataDetected(Aion2SessionDataUpdate update)
     {
+        if (update.MapId is int mapId)
+        {
+            Interlocked.Increment(ref _mapUpdatesDetected);
+            Volatile.Write(ref _lastMapId, mapId);
+            Volatile.Write(ref _lastMapContentCode, update.MapContentCode ?? -1);
+        }
+
+        if (update.PlayerActivity is not null || update.ClearPlayerActivity)
+        {
+            Interlocked.Increment(ref _activityUpdatesDetected);
+        }
+
+        if (update.PartySize is not null)
+        {
+            Interlocked.Increment(ref _partyUpdatesDetected);
+        }
+
         SessionDataDetected?.Invoke(update);
     }
 
