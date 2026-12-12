@@ -361,3 +361,13 @@ Project: src/Liserdi.Presence.Aion2.
 - Added a Windows App test project covering character-field order, action/location composition, unknown locations, location-only fallback and the 128-character Discord text limit.
 - The parser, activity detection, session timer and map classification were not changed.
 - CI run #88 validates the current implementation; the final result must be checked before describing the change as verified. A visual check in Discord Desktop is still required after installing the build.
+
+
+## Twin switching, CP/GS labels and map diagnostics — 2026-12-12
+
+- Corrected Discord stat labels: Combat Power is displayed as `CP`; equipment score is displayed as `GS` (Gear Score). Both use compact whole-thousands notation, for example `134590 -> 134К`.
+- Renamed the matching Settings controls to `CP (Combat Power)` and `GS (Gear Score)`. Renamed the location control to `Локація`, without exposing an implementation detail (map ID).
+- Fixed the character-switch reset: the current map and content code belong to the active AION 2 client session, so they are retained when the detected character changes. Character-specific API data, party data, item/gear value and transient action are still cleared. A real client shutdown continues to clear the whole session.
+- Added regression tests for CP/GS compact formatting, map retention across twin switches, and decoded map-update diagnostics.
+- Expanded hidden Npcap diagnostics with decoded map/action/party update counts and the most recently decoded map ID/content code. This helps distinguish a missing map packet from a map ID absent from the Ukrainian catalog.
+- Live verification on the user's Global EU client remains required. Do not claim the location/action issue fully resolved until the user confirms the next build on their PC; use the new diagnostics if a location still does not appear.
