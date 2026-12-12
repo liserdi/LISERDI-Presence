@@ -388,3 +388,12 @@ Project: src/Liserdi.Presence.Aion2.
 - FIN/RST on the active game flow also restores broad capture as a fallback if the redirect record was missed. Existing quiet-period recovery remains as a final fallback.
 - Added tracker tests for redirect → new server → Fire Temple map ID (600021), late packets from the old server, and connection-close recovery.
 - Windows CI must pass before sharing a new executable; live verification in Fire Temple is still required.
+
+
+## Move CP and GS to the lower Discord row — 2026-12-12
+
+- Moved Combat Power (CP) and Gear Score (GS) from Discord `details` into `state`, alongside the current activity and localized location. Party size remains last.
+- Character nickname, class and level remain in `details`. The hover tooltip continues to show the full enabled character details.
+- Kept independent visibility toggles and the existing CP whole-thousands / GS one-decimal formatting.
+- Updated preview formatter tests to verify the new row order and the relocated Gear Score values.
+- Windows CI and release publication must pass before sharing the updated executable.

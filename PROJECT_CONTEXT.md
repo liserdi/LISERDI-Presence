@@ -316,3 +316,11 @@ Npcap при цьому все одно встановлюється окрем�
 - AION 2 changes TCP connections when entering/leaving instances. The old game stream announces a redirect with opcode `16 36`; the map-load record `21 36` arrives from the new server.
 - The decoder now signals the redirect, stops consuming the retiring stream, and Npcap restores the broad TCP filter immediately. FIN/RST on the active flow is a fallback. A newly validated game stream is then selected as before.
 - Tests cover redirect handoff, Fire Temple map ID 600021, late old-flow packets and FIN recovery. Await Windows CI and a live in-game confirmation.
+
+
+## CP/GS placement adjustment — 2026-12-12
+
+- Discord's lower text row (`state`) now shows current activity → localized location → CP → GS → party size.
+- The upper text row (`details`) keeps nickname → class → level and the other enabled character metadata, but no longer includes CP or GS.
+- CP remains in whole thousands; GS retains one decimal place. The tooltip still contains the full optional information.
+- Added/updated tests for state ordering and Gear Score formatting in its new row. Await CI and release.

@@ -6,8 +6,8 @@ namespace Liserdi.Presence.App;
 internal static class PresenceTextFormatter
 {
     /// <summary>
-    /// Discord renders details as the second line of the activity card.
-    /// Keep character identity and key stats here, in a predictable order.
+    /// Discord renders details as the first text row under the application name.
+    /// Keep character identity and level here; combat stats are displayed in state.
     /// </summary>
     public static string BuildDetailsText(Aion2RuntimeSnapshot snapshot, PresenceSettings settings)
     {
@@ -27,10 +27,8 @@ internal static class PresenceTextFormatter
         if (settings.ShowCharacterLevel && apiData?.CharacterLevel is int characterLevel && characterLevel > 0)
             parts.Add($"Рів. {characterLevel}");
 
-        if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
-            parts.Add($"CP {FormatCompactThousands(combatPower)}");
+        // Secondary metadata follows the character's core identity.
 
-        // Secondary metadata follows the character's core identity and stats.
         if (settings.ShowServer && !string.IsNullOrWhiteSpace(apiData?.ServerName))
             parts.Add($"Сервер {apiData.ServerName}");
 
@@ -40,15 +38,12 @@ internal static class PresenceTextFormatter
         if (settings.ShowFaction && LocalizeFaction(apiData?.FactionName) is { } faction)
             parts.Add(faction);
 
-        if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
-            parts.Add($"GS {FormatCompactGearScore(itemLevel)}");
-
         return LimitDiscordText(string.Join(" · ", parts));
     }
 
     /// <summary>
-    /// Discord renders state as the third line. Keep the current action first,
-    /// followed by the readable map/location and optional party count.
+    /// Discord renders state as the second text row under the application name.
+    /// Keep the current action first, then the location, combat stats and party count.
     /// </summary>
     public static string BuildStateText(Aion2RuntimeSnapshot snapshot, PresenceSettings settings)
     {
@@ -62,6 +57,13 @@ internal static class PresenceTextFormatter
 
         if (settings.ShowLocation && !string.IsNullOrWhiteSpace(snapshot.LocationLabelUk))
             parts.Add(snapshot.LocationLabelUk);
+
+        var apiData = snapshot.ApiData;
+        if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
+            parts.Add($"CP {FormatCompactThousands(combatPower)}");
+
+        if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
+            parts.Add($"GS {FormatCompactGearScore(itemLevel)}");
 
         if (settings.ShowPartySize && snapshot.PartySize is int partySize && partySize > 0)
             parts.Add($"Група {partySize}");

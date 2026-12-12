@@ -8,7 +8,7 @@ namespace Liserdi.Presence.App.Tests;
 public sealed class PresenceTextFormatterTests
 {
     [Fact]
-    public void DetailsLinePutsCharacterNameClassLevelAndCombatPowerFirst()
+    public void DetailsLineKeepsCharacterIdentityAndLevelWithoutCombatStats()
     {
         var snapshot = CreateSnapshot();
         var settings = new PresenceSettings(
@@ -23,8 +23,9 @@ public sealed class PresenceTextFormatterTests
 
         var details = PresenceTextFormatter.BuildDetailsText(snapshot, settings);
 
-        Assert.StartsWith("Obsidya · Чарівник · Рів. 45 · CP 134К", details);
-        Assert.Contains("GS 134.6К", details);
+        Assert.StartsWith("Obsidya · Чарівник · Рів. 45", details);
+        Assert.DoesNotContain("CP ", details);
+        Assert.DoesNotContain("GS ", details);
         Assert.DoesNotContain("БС", details);
         Assert.DoesNotContain("IL", details);
         Assert.Contains("Сервер Daminu", details);
@@ -32,17 +33,21 @@ public sealed class PresenceTextFormatterTests
     }
 
     [Fact]
-    public void StateLinePutsCurrentActionBeforeLocalizedLocation()
+    public void StateLinePutsLocationCombatStatsAndPartyAfterCurrentAction()
     {
         var snapshot = CreateSnapshot();
         var settings = new PresenceSettings(
             ShowCharacterName: true,
             ShowLocation: true,
-            ShowPartySize: true);
+            ShowPartySize: true,
+            ShowCombatPower: true,
+            ShowItemLevel: true);
 
         var state = PresenceTextFormatter.BuildStateText(snapshot, settings);
 
-        Assert.Equal("Крафтить · Підземелля · Печера Крао · Група 4", state);
+        Assert.Equal(
+            "Крафтить · Підземелля · Печера Крао · CP 134К · GS 134.6К · Група 4",
+            state);
     }
 
     [Fact]
@@ -110,9 +115,9 @@ public sealed class PresenceTextFormatterTests
         };
         var settings = new PresenceSettings(ShowItemLevel: true);
 
-        var details = PresenceTextFormatter.BuildDetailsText(snapshot, settings);
+        var state = PresenceTextFormatter.BuildStateText(snapshot, settings);
 
-        Assert.Equal($"Чарівник · GS {expected}", details);
+        Assert.Equal($"Крафтить · GS {expected}", state);
     }
 
     [Fact]
