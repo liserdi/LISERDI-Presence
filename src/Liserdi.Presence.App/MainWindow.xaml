@@ -171,26 +171,22 @@
                                                        FontSize="17"
                                                        FontWeight="Bold"
                                                        Foreground="White" />
-                                            <TextBlock x:Name="PreviewActivityText"
-                                                       Text=""
-                                                       Visibility="Collapsed"
-                                                       FontSize="12"
-                                                       Foreground="#DBDEE3"
-                                                       Margin="0,3,0,0" />
                                             <TextBlock x:Name="PreviewClassText"
                                                        Text="Клас визначиться автоматично"
                                                        FontSize="13"
                                                        FontWeight="SemiBold"
                                                        Foreground="White"
-                                                       Margin="0,11,0,0" />
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,5,0,0" />
+                                            <TextBlock x:Name="PreviewActivityText"
+                                                       Text=""
+                                                       Visibility="Collapsed"
+                                                       FontSize="12"
+                                                       Foreground="#DBDEE3"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,5,0,0" />
                                         </StackPanel>
                                     </Grid>
-                                    <TextBlock x:Name="PreviewStateText"
-                                               Text="Очікую на дані ігрової сесії."
-                                               FontSize="12"
-                                               Foreground="#DBDEE3"
-                                               TextWrapping="Wrap"
-                                               Margin="0,15,0,0" />
                                     <TextBlock x:Name="PreviewSessionTimeText"
                                                Text="Таймер з’явиться після визначення сесії."
                                                FontSize="11"
