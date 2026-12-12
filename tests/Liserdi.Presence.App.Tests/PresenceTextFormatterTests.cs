@@ -1,0 +1,121 @@
+using Liserdi.Presence.Aion2.Models;
+using Liserdi.Presence.App;
+using Xunit;
+
+namespace Liserdi.Presence.App.Tests;
+
+public sealed class PresenceTextFormatterTests
+{
+    [Fact]
+    public void DetailsLinePutsCharacterNameClassLevelAndCombatPowerFirst()
+    {
+        var snapshot = CreateSnapshot();
+        var settings = new PresenceSettings(
+            ShowCharacterName: true,
+            ShowServer: true,
+            ShowLocation: true,
+            ShowCombatPower: true,
+            ShowItemLevel: true,
+            ShowFaction: true,
+            ShowCharacterLevel: true,
+            ShowRegion: true);
+
+        var details = PresenceTextFormatter.BuildDetailsText(snapshot, settings);
+
+        Assert.StartsWith("Obsidya · Чарівник · Рів. 45 · БС ", details);
+        Assert.Contains("Сервер Daminu", details);
+        Assert.DoesNotContain("Печера Крао", details);
+    }
+
+    [Fact]
+    public void StateLinePutsCurrentActionBeforeLocalizedLocation()
+    {
+        var snapshot = CreateSnapshot();
+        var settings = new PresenceSettings(
+            ShowCharacterName: true,
+            ShowLocation: true,
+            ShowPartySize: true);
+
+        var state = PresenceTextFormatter.BuildStateText(snapshot, settings);
+
+        Assert.Equal("Крафтить · Підземелля · Печера Крао · Група 4", state);
+    }
+
+    [Fact]
+    public void StateLineKeepsActionWhenLocationIsUnknown()
+    {
+        var snapshot = CreateSnapshot() with { CurrentMapId = 987654 };
+        var settings = new PresenceSettings(ShowLocation: true);
+
+        Assert.Equal("Крафтить", PresenceTextFormatter.BuildStateText(snapshot, settings));
+    }
+
+    [Fact]
+    public void StateLineShowsLocationWhenThereIsNoTransientAction()
+    {
+        var snapshot = CreateSnapshot() with { PlayerActivity = null };
+        var settings = new PresenceSettings(ShowLocation: true);
+
+        Assert.Equal("Підземелля · Печера Крао", PresenceTextFormatter.BuildStateText(snapshot, settings));
+    }
+
+    [Fact]
+    public void DetailsAndStateRespectDiscordTextLengthLimit()
+    {
+        var snapshot = CreateSnapshot() with
+        {
+            Identity = new Aion2CharacterIdentity(
+                new string('N', 80),
+                "1314",
+                "eu",
+                Aion2Class.Sorcerer,
+                DateTimeOffset.UtcNow),
+            ApiData = new Aion2ApiCharacterData(
+                DateTimeOffset.UtcNow,
+                new string('S', 80),
+                "Elyos",
+                999999,
+                99,
+                9999)
+        };
+        var settings = new PresenceSettings(
+            ShowCharacterName: true,
+            ShowServer: true,
+            ShowLocation: true,
+            ShowCombatPower: true,
+            ShowCharacterLevel: true,
+            ShowRegion: true,
+            ShowFaction: true,
+            ShowItemLevel: true);
+
+        Assert.InRange(PresenceTextFormatter.BuildDetailsText(snapshot, settings).Length, 1, 128);
+        Assert.InRange(PresenceTextFormatter.BuildStateText(snapshot, settings).Length, 1, 128);
+    }
+
+    private static Aion2RuntimeSnapshot CreateSnapshot()
+    {
+        var now = DateTimeOffset.UtcNow;
+        return Aion2RuntimeSnapshot.Initial with
+        {
+            Identity = new Aion2CharacterIdentity(
+                "Obsidya",
+                "1314",
+                "eu",
+                Aion2Class.Sorcerer,
+                now),
+            ApiData = new Aion2ApiCharacterData(
+                now,
+                "Daminu",
+                "Elyos",
+                32000,
+                45,
+                1200),
+            CurrentMapId = 600002,
+            CurrentMapContentCode = 79,
+            PartySize = 4,
+            PlayerActivity = new Aion2PlayerActivity(
+                Aion2PlayerActivityKind.Crafting,
+                now.AddMinutes(1))
+        };
+    }
+}
