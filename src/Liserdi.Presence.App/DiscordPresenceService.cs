@@ -12,37 +12,10 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
     private string? _sessionIdentityKey;
     private DateTimeOffset? _sessionStartedAtUtc;
     private DateTimeOffset _retryAfter = DateTimeOffset.MinValue;
-    private DateTimeOffset _lastIpcProbeAtUtc = DateTimeOffset.MinValue;
 
     public string Status { get; private set; } = "Потрібен Application ID.";
 
     public bool IsConnected => _client?.IsConnected == true;
-
-    public async Task CheckConnectionAsync(CancellationToken cancellationToken = default)
-    {
-        if (_client is null ||
-            DateTimeOffset.UtcNow - _lastIpcProbeAtUtc < TimeSpan.FromSeconds(10))
-        {
-            return;
-        }
-
-        try
-        {
-            await _client.PingAsync(cancellationToken).ConfigureAwait(false);
-            _lastIpcProbeAtUtc = DateTimeOffset.UtcNow;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception exception) when (
-            exception is IOException or TimeoutException or JsonException)
-        {
-            await DisconnectAsync().ConfigureAwait(false);
-            _retryAfter = DateTimeOffset.UtcNow.AddSeconds(5);
-            Status = $"Втрачено зв’язок із Discord. Перепідключаюся… ({exception.Message})";
-        }
-    }
 
     public async Task RefreshAsync(
         string applicationId,
@@ -225,7 +198,6 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
         }
 
         _publishedStateKey = null;
-        _lastIpcProbeAtUtc = DateTimeOffset.MinValue;
     }
 
     public async ValueTask DisposeAsync()

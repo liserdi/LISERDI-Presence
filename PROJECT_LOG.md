@@ -238,3 +238,13 @@ Project: src/Liserdi.Presence.Aion2.
 - Added root-level PROJECT_CONTEXT.md as an onboarding document for future ChatGPT sessions.
 - It summarizes the product, architecture, current verified GitHub state (main HEAD 1c23eb2, CI #67, public release v0.4.67), implementation boundaries, known live-validation gaps, and next priorities.
 - PROJECT_CONTEXT.md is a snapshot, not a replacement for this chronological log. Future sessions must re-check main, CI and public releases before making changes.
+
+
+## Capture and Discord IPC regression hardening — 2026-12-12
+
+- Compared the post-tray releases with the earlier working capture baseline. The active-character decoder itself had not changed, but two new runtime paths had been introduced: periodic reads of Npcap device statistics from the capture-health timer, and an active Discord IPC PING probe every 10 seconds.
+- Removed the per-device `device.Statistics` polling from the Npcap timer. It was auxiliary diagnostics, not required for packet capture, and could invoke driver-specific native behavior from a timer callback.
+- Removed the active client-initiated Discord ping probe. Retained handling of Discord-initiated PING frames and replying with PONG. IPC frames are now written as one contiguous byte buffer rather than separate header/payload writes.
+- Added cumulative capture-stage diagnostics for heartbeat matches, detected game flows, decoded frames, invalid frames/bundles and parsed character identities. These counters help distinguish adapter/traffic issues from protocol synchronization and identity parsing failures without recording packets.
+- Added a TCP-flow integration test that delivers the synthetic AION 2 stream out of order and verifies reassembly, heartbeat detection, frame decoding and character identity extraction.
+- CI validation is pending. A successful CI run does not replace a live Global EU test on the user's network adapter.

@@ -13,6 +13,12 @@ public sealed class TcpFlowTracker
 
     private readonly Dictionary<Aion2FlowKey, FlowState> _flows = new();
     private readonly object _gate = new();
+    private long _heartbeatMatches;
+    private long _gameFlowsDetected;
+    private long _framesDecoded;
+    private long _invalidFrames;
+    private long _invalidBundles;
+    private long _identitiesDetected;
 
     public event Action<Aion2FlowKey>? GameFlowDetected;
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
@@ -20,6 +26,14 @@ public sealed class TcpFlowTracker
 
     public Aion2FlowKey? ActiveFlow { get; private set; }
     public DateTimeOffset? LastGameDataAtUtc { get; private set; }
+
+    public Aion2CaptureDiagnostics GetDiagnostics() => new(
+        Interlocked.Read(ref _heartbeatMatches),
+        Interlocked.Read(ref _gameFlowsDetected),
+        Interlocked.Read(ref _framesDecoded),
+        Interlocked.Read(ref _invalidFrames),
+        Interlocked.Read(ref _invalidBundles),
+        Interlocked.Read(ref _identitiesDetected));
 
     public void AcceptSegment(
         Aion2FlowKey key,
@@ -63,17 +77,38 @@ public sealed class TcpFlowTracker
                     if (ActiveFlow is null || ActiveFlow.Value != key)
                     {
                         ActiveFlow = key;
+                        Interlocked.Increment(ref _gameFlowsDetected);
                         GameFlowDetected?.Invoke(key);
                     }
 
                     LastGameDataAtUtc = receivedAtUtc;
+                    var framesBefore = flow.Decoder.FramesDecoded;
+                    var invalidFramesBefore = flow.Decoder.InvalidFrames;
+                    var invalidBundlesBefore = flow.Decoder.InvalidBundles;
                     flow.Decoder.Feed(segment, receivedAtUtc);
+                    Interlocked.Add(ref _framesDecoded, flow.Decoder.FramesDecoded - framesBefore);
+                    Interlocked.Add(ref _invalidFrames, flow.Decoder.InvalidFrames - invalidFramesBefore);
+                    Interlocked.Add(ref _invalidBundles, flow.Decoder.InvalidBundles - invalidBundlesBefore);
                 }
-                else if (flow.AppendCandidate(segment, receivedAtUtc))
+                else
                 {
-                    ActiveFlow = key;
-                    LastGameDataAtUtc = receivedAtUtc;
-                    GameFlowDetected?.Invoke(key);
+                    var heartbeatsBefore = flow.HeartbeatMatches;
+                    var framesBefore = flow.Decoder.FramesDecoded;
+                    var invalidFramesBefore = flow.Decoder.InvalidFrames;
+                    var invalidBundlesBefore = flow.Decoder.InvalidBundles;
+                    var detected = flow.AppendCandidate(segment, receivedAtUtc);
+                    Interlocked.Add(ref _heartbeatMatches, flow.HeartbeatMatches - heartbeatsBefore);
+                    Interlocked.Add(ref _framesDecoded, flow.Decoder.FramesDecoded - framesBefore);
+                    Interlocked.Add(ref _invalidFrames, flow.Decoder.InvalidFrames - invalidFramesBefore);
+                    Interlocked.Add(ref _invalidBundles, flow.Decoder.InvalidBundles - invalidBundlesBefore);
+
+                    if (detected)
+                    {
+                        ActiveFlow = key;
+                        Interlocked.Increment(ref _gameFlowsDetected);
+                        LastGameDataAtUtc = receivedAtUtc;
+                        GameFlowDetected?.Invoke(key);
+                    }
                 }
             }
 
@@ -95,6 +130,7 @@ public sealed class TcpFlowTracker
 
     private void OnIdentityDetected(Aion2CharacterIdentity identity)
     {
+        Interlocked.Increment(ref _identitiesDetected);
         IdentityDetected?.Invoke(identity);
     }
 
@@ -138,6 +174,7 @@ public sealed class TcpFlowTracker
         private readonly Dictionary<uint, byte[]> _outOfOrder = [];
         private int _scannedLength;
         private int _heartbeatCount;
+        private long _heartbeatMatches;
         private uint? _nextSequence;
 
         public FlowState(
@@ -152,6 +189,7 @@ public sealed class TcpFlowTracker
         public DateTimeOffset LastSeenAtUtc { get; set; }
         public bool IsGameFlow { get; private set; }
         public bool CloseRequested { get; set; }
+        public long HeartbeatMatches => _heartbeatMatches;
 
         public List<byte[]> Reassemble(uint sequenceNumber, bool isSyn, ReadOnlySpan<byte> payload)
         {
@@ -222,6 +260,7 @@ public sealed class TcpFlowTracker
                 if (IsHeartbeatAt(index))
                 {
                     _heartbeatCount++;
+                    _heartbeatMatches++;
                 }
             }
 
@@ -256,3 +295,12 @@ public sealed class TcpFlowTracker
         }
     }
 }
+
+
+public sealed record Aion2CaptureDiagnostics(
+    long HeartbeatMatches,
+    long GameFlowsDetected,
+    long FramesDecoded,
+    long InvalidFrames,
+    long InvalidBundles,
+    long IdentitiesDetected);
