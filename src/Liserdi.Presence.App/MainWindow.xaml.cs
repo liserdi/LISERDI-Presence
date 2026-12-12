@@ -360,10 +360,9 @@ public partial class MainWindow : Window
         var identity = _snapshot.Identity;
         if (identity is null)
         {
+            PreviewClassText.Text = "Клас визначиться автоматично";
             PreviewActivityText.Text = string.Empty;
             PreviewActivityText.Visibility = Visibility.Collapsed;
-            PreviewClassText.Text = "Клас визначиться автоматично";
-            PreviewStateText.Text = "Очікую на дані ігрової сесії.";
             PreviewSessionTimeText.Text = _settings.ShowSessionTimer
                 ? "Таймер з’явиться після визначення сесії."
                 : "Таймер сесії вимкнено.";
@@ -373,14 +372,12 @@ public partial class MainWindow : Window
             return;
         }
 
-        var activeActivity = _snapshot.ActivePlayerActivity;
-        PreviewActivityText.Text = activeActivity?.DisplayNameUk ?? string.Empty;
-        PreviewActivityText.Visibility = activeActivity is null
+        PreviewClassText.Text = PresenceTextFormatter.BuildDetailsText(_snapshot, _settings);
+        var stateText = PresenceTextFormatter.BuildStateText(_snapshot, _settings);
+        PreviewActivityText.Text = stateText;
+        PreviewActivityText.Visibility = string.IsNullOrWhiteSpace(stateText)
             ? Visibility.Collapsed
             : Visibility.Visible;
-
-        PreviewClassText.Text = identity.ClassNameUk;
-        PreviewStateText.Text = PresenceTextFormatter.BuildStateText(_snapshot, _settings);
         var elapsed = DateTimeOffset.UtcNow - identity.DetectedAtUtc;
         if (elapsed < TimeSpan.Zero)
         {
