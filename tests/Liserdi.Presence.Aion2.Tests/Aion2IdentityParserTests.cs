@@ -355,12 +355,14 @@ public sealed class Aion2IdentityParserTests
 
     private static byte[] Frame(byte firstOpcode, byte secondOpcode, byte[] body)
     {
-        var frame = new byte[body.Length + 3];
-        frame[0] = checked((byte)(body.Length + 6));
-        frame[1] = firstOpcode;
-        frame[2] = secondOpcode;
-        body.CopyTo(frame, 3);
-        return frame;
+        // Frame lengths use a variable-length unsigned integer. Party fixtures
+        // can exceed 127 bytes, so a single-byte prefix would corrupt the frame.
+        var frame = new List<byte>();
+        WriteVarUInt(frame, checked((uint)(body.Length + 6)));
+        frame.Add(firstOpcode);
+        frame.Add(secondOpcode);
+        frame.AddRange(body);
+        return frame.ToArray();
     }
 
     private static byte[] IdentityFrame(byte[] body)
