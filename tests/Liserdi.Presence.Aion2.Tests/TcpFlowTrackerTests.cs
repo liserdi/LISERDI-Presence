@@ -51,6 +51,29 @@ public sealed class TcpFlowTrackerTests
         Assert.Single(identities);
     }
 
+    [Fact]
+    public void ReportsDecodedMapUpdatesInCaptureDiagnostics()
+    {
+        var tracker = new TcpFlowTracker();
+        byte[] stream = [.. Heartbeat(), .. Heartbeat(), .. Heartbeat(), .. MapLoad()];
+
+        tracker.AcceptSegment(Flow, 1000, true, false, [], Start);
+        tracker.AcceptSegment(Flow, 1001, false, false, stream, Start);
+
+        var diagnostics = tracker.GetDiagnostics();
+        Assert.Equal(1, diagnostics.MapUpdatesDetected);
+        Assert.Equal(600002, diagnostics.LastMapId);
+        Assert.Equal((byte)79, diagnostics.LastMapContentCode);
+    }
+
+    private static byte[] MapLoad()
+    {
+        var body = new byte[44];
+        BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(4, 4), 600002);
+        body[43] = 79;
+        return [(byte)(body.Length + 6), 0x21, 0x36, .. body];
+    }
+
     private static byte[] Heartbeat() => [0x0E, 0x00, 0x36, 0, 0, 0, 0, 0, 0, 0, 0];
 
     private static byte[] Identity()
