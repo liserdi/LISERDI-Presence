@@ -361,7 +361,9 @@ public partial class MainWindow : Window
         {
             PreviewClassText.Text = "Клас визначиться автоматично";
             PreviewStateText.Text = "Очікую на дані ігрової сесії.";
-            PreviewSessionTimeText.Text = "Таймер з’явиться після визначення сесії.";
+            PreviewSessionTimeText.Text = _settings.ShowSessionTimer
+                ? "Таймер з’явиться після визначення сесії."
+                : "Таймер сесії вимкнено.";
             PreviewStatusText.Text = "Запусти AION 2 та увійди у світ гри.";
             PreviewFieldsText.Text = GetEnabledFieldsDescription();
             SetPreviewImage(null);
@@ -382,6 +384,16 @@ public partial class MainWindow : Window
         if (_settings.ShowServer && !string.IsNullOrWhiteSpace(_snapshot.ApiData?.ServerName))
         {
             parts.Add($"Сервер: {_snapshot.ApiData.ServerName}");
+        }
+
+        if (_settings.ShowRegion && LocalizeRegion(identity.Region) is { } region)
+        {
+            parts.Add($"Регіон: {region}");
+        }
+
+        if (_settings.ShowCharacterLevel && _snapshot.ApiData?.CharacterLevel is int characterLevel && characterLevel > 0)
+        {
+            parts.Add($"Рівень: {characterLevel}");
         }
 
         if (_settings.ShowCombatPower && _snapshot.ApiData?.CombatPower is long combatPower && combatPower > 0)
@@ -418,8 +430,9 @@ public partial class MainWindow : Window
         }
 
         var totalHours = (int)Math.Floor(elapsed.TotalHours);
-        PreviewSessionTimeText.Text =
-            $"Тривалість сесії: {totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}";
+        PreviewSessionTimeText.Text = _settings.ShowSessionTimer
+            ? $"Тривалість сесії: {totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}"
+            : "Таймер сесії вимкнено.";
         PreviewStatusText.Text = "Це поточні дані, які надсилаються у Discord з урахуванням вибраних полів.";
         PreviewFieldsText.Text = GetEnabledFieldsDescription();
         SetPreviewImage(identity.ClassId);
@@ -435,6 +448,10 @@ public partial class MainWindow : Window
         if (_settings.ShowItemLevel) enabled.Add("рівень спорядження");
         if (_settings.ShowFaction) enabled.Add("фракція");
         if (_settings.ShowPartySize) enabled.Add("розмір групи");
+        if (_settings.ShowCharacterLevel) enabled.Add("рівень героя");
+        if (_settings.ShowRegion) enabled.Add("регіон");
+        if (_settings.ShowClassIcon) enabled.Add("іконка класу");
+        if (_settings.ShowSessionTimer) enabled.Add("таймер сесії");
 
         return enabled.Count == 0
             ? "Клас та таймер сесії. Додаткові поля вимкнено."
@@ -443,6 +460,14 @@ public partial class MainWindow : Window
 
     private void SetPreviewImage(string? classId)
     {
+        if (!_settings.ShowClassIcon)
+        {
+            PreviewClassImageBorder.Visibility = Visibility.Collapsed;
+            _previewClassImageUrl = null;
+            return;
+        }
+
+        PreviewClassImageBorder.Visibility = Visibility.Visible;
         var selectedClass = Aion2ClassCatalog.Find(classId);
         var assetUrl = selectedClass?.AssetUrl;
 
@@ -614,6 +639,10 @@ public partial class MainWindow : Window
             ShowItemLevel: ShowItemLevelCheckBox.IsChecked == true,
             ShowFaction: ShowFactionCheckBox.IsChecked == true,
             ShowPartySize: ShowPartySizeCheckBox.IsChecked == true,
+            ShowCharacterLevel: ShowCharacterLevelCheckBox.IsChecked == true,
+            ShowRegion: ShowRegionCheckBox.IsChecked == true,
+            ShowClassIcon: ShowClassIconCheckBox.IsChecked == true,
+            ShowSessionTimer: ShowSessionTimerCheckBox.IsChecked == true,
             StartWithWindows: StartWithWindowsCheckBox.IsChecked == true);
 
         try
@@ -685,6 +714,10 @@ public partial class MainWindow : Window
         ShowItemLevelCheckBox.IsChecked = _settings.ShowItemLevel;
         ShowFactionCheckBox.IsChecked = _settings.ShowFaction;
         ShowPartySizeCheckBox.IsChecked = _settings.ShowPartySize;
+        ShowCharacterLevelCheckBox.IsChecked = _settings.ShowCharacterLevel;
+        ShowRegionCheckBox.IsChecked = _settings.ShowRegion;
+        ShowClassIconCheckBox.IsChecked = _settings.ShowClassIcon;
+        ShowSessionTimerCheckBox.IsChecked = _settings.ShowSessionTimer;
         StartWithWindowsCheckBox.IsChecked = _settings.StartWithWindows;
         _initializingControls = false;
     }
@@ -729,6 +762,16 @@ public partial class MainWindow : Window
             ? new SolidColorBrush(MediaColor.FromRgb(196, 67, 67))
             : new SolidColorBrush(MediaColor.FromRgb(44, 49, 59));
     }
+
+    private static string? LocalizeRegion(string? source) => source?.Trim().ToLowerInvariant() switch
+    {
+        "eu" => "Європа",
+        "nae" => "Північна Америка · схід",
+        "naw" => "Північна Америка · захід",
+        "la" => "Південна Америка",
+        "as" => "Азія",
+        _ => null
+    };
 
     private static string? LocalizeFaction(string? source) => source?.Trim() switch
     {

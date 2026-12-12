@@ -214,3 +214,13 @@ Project: src/Liserdi.Presence.Aion2.
 - Added SharpPcap live-device driver statistics to the collapsed diagnostics: Npcap's received-packet and buffer-drop counters are summed across opened capture interfaces. These are driver counters, distinct from packets delivered to the app callback. They remain diagnostic-only and do not affect detection.
 - The Pcap statistics may be unavailable or platform-dependent; a zero value must not be interpreted as proof that no packets were lost. The diagnostic reports the raw supported counters without treating them as definitive.
 - CI #64 exposed compile-time namespace ambiguity in MainWindow.xaml.cs. This follow-up corrects it and requires a new CI run before the build can be considered verified.
+
+
+## Additional verified Presence settings — 2026-12-12
+
+- Restored the NCSOFT profile field `characterLevel` as a typed, optional CharacterLevel value. This field existed in the previous full-profile parser; the current reduced API model retains it without retaining raw JSON.
+- Added a test fixture and assertion for the NCSOFT character level field.
+- Added optional Discord controls for character level and Global service region. Region is derived only from the existing server-ID mapping.
+- Added independent toggles for class emblem and session timer. Existing settings retain enabled-by-default class emblem and timer defaults when these new properties are absent from old settings JSON.
+- Updated the local Discord preview and README to describe the additional controls. UI wording uses “ім’я героя” / “рівень героя”, not “персонаж”.
+- This feature update requires CI validation; character level is omitted whenever the NCSOFT profile does not return that field.

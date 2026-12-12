@@ -37,13 +37,17 @@ Closing the window hides the application in the notification area. Use Exit from
 
 - Character name — detected from the local AION 2 session.
 - Server — server name from the public NCSOFT character profile; not sent if unavailable.
+- Region — Global service region derived from the detected server ID.
+- Character level — profile level from the NCSOFT public character info response.
 - Location (map ID) — the current map/dungeon identifier decoded from the game session. It is not yet a verified localized place name.
 - Combat Power — from the NCSOFT public character profile.
 - Item Level — from the NCSOFT profile, with a party-roster Gear Score fallback only when the row matches the active character.
 - Faction — from the NCSOFT public character profile, localized to Ukrainian.
 - Party size — the number of players from a recognized party-roster message. The current decoder does not provide a verified maximum group capacity.
+- Class emblem — can be shown or hidden. Only verified official class artwork is used.
+- Session timer — can be shown or hidden. When enabled, elapsed time is based on the detected session start.
 
-The game name, detected class, class emblem (where an official asset URL has been verified), and session timer are always included. Missing or unconfirmed optional values are omitted.
+The game name and detected class are always included. Optional values and visual elements are controlled independently; missing or unconfirmed values are omitted.
 
 ## Data-source limits
 

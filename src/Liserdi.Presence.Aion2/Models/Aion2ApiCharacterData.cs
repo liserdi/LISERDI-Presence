@@ -11,6 +11,7 @@ public sealed record Aion2ApiCharacterData(
     string? ServerName,
     string? FactionName,
     long? CombatPower,
+    int? CharacterLevel,
     int? ItemLevel)
 {
     public static Aion2ApiCharacterData FromInfo(DateTimeOffset retrievedAtUtc, JsonElement info)
@@ -22,6 +23,7 @@ public sealed record Aion2ApiCharacterData(
             GetString(profile, "serverName"),
             GetString(profile, "raceName"),
             GetInt64(profile, "combatPower"),
+            GetInt32(profile, "characterLevel"),
             GetStatInt32(stats, "ItemLevel"));
     }
 
@@ -61,6 +63,14 @@ public sealed record Aion2ApiCharacterData(
                long.TryParse(element.GetString(), out number)
             ? number
             : null;
+    }
+
+    private static int? GetInt32(JsonElement? parent, string propertyName)
+    {
+        var value = GetProperty(parent, propertyName);
+        if (value is not { } element) return null;
+        if (element.ValueKind == JsonValueKind.Number && element.TryGetInt32(out var number)) return number;
+        return element.ValueKind == JsonValueKind.String && int.TryParse(element.GetString(), out number) ? number : null;
     }
 
     private static int? GetStatInt32(JsonElement? stats, string type)

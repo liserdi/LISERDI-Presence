@@ -170,6 +170,16 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
             stateParts.Add($"Сервер: {apiData.ServerName}");
         }
 
+        if (settings.ShowRegion && LocalizeRegion(identity.Region) is { } region)
+        {
+            stateParts.Add($"Регіон: {region}");
+        }
+
+        if (settings.ShowCharacterLevel && apiData?.CharacterLevel is int characterLevel && characterLevel > 0)
+        {
+            stateParts.Add($"Рівень: {characterLevel}");
+        }
+
         if (settings.ShowCombatPower && apiData?.CombatPower is long combatPower && combatPower > 0)
         {
             stateParts.Add($"Бойова сила: {combatPower:N0}");
@@ -199,14 +209,15 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
         {
             ["type"] = 0,
             ["details"] = "Грає в AION 2",
-            ["state"] = LimitDiscordText(string.Join(" · ", stateParts)),
-            ["timestamps"] = new
-            {
-                start = sessionStartedAtUtc.ToUnixTimeSeconds()
-            }
+            ["state"] = LimitDiscordText(string.Join(" · ", stateParts))
         };
 
-        if (selectedClass is { AssetUrl.Length: > 0 })
+        if (settings.ShowSessionTimer)
+        {
+            activity["timestamps"] = new { start = sessionStartedAtUtc.ToUnixTimeSeconds() };
+        }
+
+        if (settings.ShowClassIcon && selectedClass is { AssetUrl.Length: > 0 })
         {
             activity["assets"] = new
             {
@@ -217,6 +228,16 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
 
         await SendCommandAsync(activity, cancellationToken).ConfigureAwait(false);
     }
+
+    private static string? LocalizeRegion(string? source) => source?.Trim().ToLowerInvariant() switch
+    {
+        "eu" => "Європа",
+        "nae" => "Північна Америка · схід",
+        "naw" => "Північна Америка · захід",
+        "la" => "Південна Америка",
+        "as" => "Азія",
+        _ => null
+    };
 
     private static string? LocalizeFaction(string? source) => source?.Trim() switch
     {

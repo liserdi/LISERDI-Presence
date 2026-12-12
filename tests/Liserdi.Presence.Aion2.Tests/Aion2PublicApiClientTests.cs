@@ -22,6 +22,7 @@ public sealed class Aion2PublicApiClientTests
         Assert.Equal(12345L, result.CombatPower);
         Assert.Equal("Daminu", result.ServerName);
         Assert.Equal("Elyos", result.FactionName);
+        Assert.Equal(88, result.CharacterLevel);
         Assert.Equal(1450, result.ItemLevel);
         Assert.Equal(2, handler.Requests.Count);
         Assert.Contains("region=eu", handler.Requests[0].Query);
@@ -61,7 +62,7 @@ public sealed class Aion2PublicApiClientTests
                 "/aion2global/search/v2/character" =>
                     """{"list":[{"characterId":"c2FtcGxl%3D","name":"<strong>LISERDI</strong>","serverId":"1301"}]}""",
                 "/api/character/info" =>
-                    """{"profile":{"serverName":"Daminu","raceName":"Elyos","combatPower":12345},"stat":{"statList":[{"name":"Item Level","value":1450,"type":"ItemLevel"}]}}""",
+                    """{"profile":{"serverName":"Daminu","raceName":"Elyos","combatPower":12345,"characterLevel":88},"stat":{"statList":[{"name":"Item Level","value":1450,"type":"ItemLevel"}]}}""",
                 _ => throw new InvalidOperationException($"Unexpected API path: {uri.AbsolutePath}")
             };
 

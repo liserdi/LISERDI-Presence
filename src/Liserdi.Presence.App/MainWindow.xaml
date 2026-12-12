@@ -152,7 +152,8 @@
                                             <ColumnDefinition Width="76" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="64"
+                                        <Border x:Name="PreviewClassImageBorder"
+                                                Width="64"
                                                 Height="64"
                                                 CornerRadius="12"
                                                 Background="#3A3D44"
@@ -300,13 +301,13 @@
                                            FontSize="14"
                                            FontWeight="SemiBold"
                                            Margin="0,8,0,4" />
-                                <TextBlock Text="Клас, назва гри, класова іконка й таймер сесії додаються автоматично."
+                                <TextBlock Text="Гра та клас додаються автоматично. Іконку й таймер можна вмикати окремо."
                                            FontSize="11"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
                                            Margin="0,0,0,12" />
                                 <UniformGrid Columns="2">
-                                    <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я персонажа" />
+                                    <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я героя" />
                                     <CheckBox x:Name="ShowServerCheckBox" Content="Сервер" />
                                     <CheckBox x:Name="ShowLocationCheckBox" Content="Локація (ID карти)" />
                                     <CheckBox x:Name="ShowCombatPowerCheckBox" Content="Бойова сила" />
@@ -317,6 +318,10 @@
                                     <CheckBox x:Name="ShowPartySizeCheckBox"
                                               Content="Кількість гравців у групі"
                                               ToolTip="Показує кількість учасників з розпізнаного повідомлення групи. Максимальна кількість місць наразі невідома." />
+                                    <CheckBox x:Name="ShowCharacterLevelCheckBox" Content="Рівень героя" />
+                                    <CheckBox x:Name="ShowRegionCheckBox" Content="Регіон сервера" />
+                                    <CheckBox x:Name="ShowClassIconCheckBox" Content="Іконка класу" />
+                                    <CheckBox x:Name="ShowSessionTimerCheckBox" Content="Таймер сесії" />
                                 </UniformGrid>
                                 <Button Content="Зберегти налаштування"
                                         Click="SaveSettings_Click"
