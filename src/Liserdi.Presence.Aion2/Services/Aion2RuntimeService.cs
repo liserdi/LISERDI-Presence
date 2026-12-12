@@ -177,7 +177,8 @@ public sealed class Aion2RuntimeService : IDisposable
                 CurrentMapId = nextMapId,
                 CurrentMapContentCode = nextContentCode,
                 PartySize = update.PartySize ?? _current.PartySize,
-                ItemLevel = update.PartySize is not null ? update.ItemLevel : _current.ItemLevel,
+                // A roster without our own row must not erase a previously known value.
+                ItemLevel = update.ItemLevel ?? _current.ItemLevel,
                 SessionDataUpdatedAtUtc = update.ObservedAtUtc,
                 PlayerActivity = playerActivity
             };
@@ -190,45 +191,48 @@ public sealed class Aion2RuntimeService : IDisposable
     private void OnIdentityDetected(Aion2CharacterIdentity identity)
     {
         var identityKey = $"{identity.CharacterName}|{identity.ServerId}|{identity.ClassId}";
-        Aion2RuntimeSnapshot updated;
+        Aion2RuntimeSnapshot? updated = null;
 
         lock (_gate)
         {
-            var identityChanged = !string.Equals(_lastIdentityKey, identityKey, StringComparison.Ordinal);
-
-            if (!identityChanged)
+            if (_current.Identity is { } active &&
+                string.Equals(_lastIdentityKey, identityKey, StringComparison.Ordinal))
             {
-                if (_current.ApiData is not null &&
-                    DateTimeOffset.UtcNow - _current.ApiData.RetrievedAtUtc < ProfileRefreshInterval)
+                // Repeated self-info records are common. Keep the session start, map and
+                // activity; only refresh the public profile when it is due.
+                var now = DateTimeOffset.UtcNow;
+                if (now - _lastProfileAttemptUtc < FailedRetryInterval ||
+                    (_current.ApiData is { } data && now - data.RetrievedAtUtc < ProfileRefreshInterval))
                 {
                     return;
                 }
 
-                if (_current.ApiData is null &&
-                    DateTimeOffset.UtcNow - _lastProfileAttemptUtc < FailedRetryInterval)
-                {
-                    // Repeated self-info records are common. Do not emit duplicate UI updates or API requests.
-                    return;
-                }
+                identity = active;
             }
-
-            _lastIdentityKey = identityKey;
-            updated = _current with
+            else
             {
-                Identity = identity,
-                ApiData = null,
-                CurrentMapId = null,
-                CurrentMapContentCode = null,
-                PartySize = null,
-                SessionDataUpdatedAtUtc = null,
-                ItemLevel = null,
-                PlayerActivity = identityChanged ? null : _current.PlayerActivity,
-                ApiMessage = "Персонажа визначено. Отримую додаткові дані для Discord…"
-            };
-            _current = updated;
+                _lastIdentityKey = identityKey;
+                updated = _current with
+                {
+                    Identity = identity,
+                    ApiData = null,
+                    CurrentMapId = null,
+                    CurrentMapContentCode = null,
+                    PartySize = null,
+                    SessionDataUpdatedAtUtc = null,
+                    ItemLevel = null,
+                    PlayerActivity = null,
+                    ApiMessage = "Персонажа визначено. Отримую додаткові дані для Discord…"
+                };
+                _current = updated;
+            }
         }
 
-        SnapshotChanged?.Invoke(updated);
+        if (updated is not null)
+        {
+            SnapshotChanged?.Invoke(updated);
+        }
+
         _ = LoadProfileAsync(identity, CancellationToken.None);
     }
 
@@ -271,8 +275,9 @@ public sealed class Aion2RuntimeService : IDisposable
                 ApiMessage = $"Не вдалося оновити профіль: {exception.Message}"
             });
         }
-        catch (HttpRequestException exception)
+        catch (Exception exception)
         {
+            // Includes HTTP timeouts, which would otherwise be lost in this background task.
             PublishForIdentity(identity, snapshot => snapshot with
             {
                 ApiMessage = $"Немає зв'язку з API NCSOFT: {exception.Message}"
