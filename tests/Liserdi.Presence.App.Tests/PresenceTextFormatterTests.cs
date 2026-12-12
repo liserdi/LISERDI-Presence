@@ -23,7 +23,10 @@ public sealed class PresenceTextFormatterTests
 
         var details = PresenceTextFormatter.BuildDetailsText(snapshot, settings);
 
-        Assert.StartsWith("Obsidya · Чарівник · Рів. 45 · БС ", details);
+        Assert.StartsWith("Obsidya · Чарівник · Рів. 45 · CP 134К", details);
+        Assert.Contains("GS 134К", details);
+        Assert.DoesNotContain("БС", details);
+        Assert.DoesNotContain("IL", details);
         Assert.Contains("Сервер Daminu", details);
         Assert.DoesNotContain("Печера Крао", details);
     }
@@ -108,9 +111,9 @@ public sealed class PresenceTextFormatterTests
                 now,
                 "Daminu",
                 "Elyos",
-                32000,
+                134590,
                 45,
-                1200),
+                134590),
             CurrentMapId = 600002,
             CurrentMapContentCode = 79,
             PartySize = 4,
