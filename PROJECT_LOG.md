@@ -476,6 +476,12 @@ Project: src/Liserdi.Presence.Aion2.
 
 ## Release highlights
 
+- Спрощено головне вікно до трьох вкладок: «Прев’ю», «Налаштування» та «Діагностика»; прибрано напис LOCAL-FIRST і зайві пояснення.
+- Перевірки клієнта AION 2, Discord Desktop, .NET 10 Desktop Runtime x64 та Npcap зібрано в окремій вкладці «Діагностика».
+- У «Налаштуваннях» залишено видимість полів Discord, автозапуск Windows та оновлення; пояснювальний блок підключення Discord прибрано.
+- Попередній перегляд скорочено до самої картки активності Discord; таймер не займає місце до визначення героя.
+- Вирівняно область вкладок і прокручування, щоб перемикання між розділами не змінювало ширину/позицію заголовків.
+- Підтвердження збереження налаштувань тепер показується безпосередньо у вкладці «Налаштування».
 - Додано необов’язкове відображення назви легіона з `profile.regionName`; сумнівні регіональні коди та порожні значення пропускаються.
 - Додано ручний локальний збір метаданих протоколу в Developer Mode: opcode, довжина кадру, кількість і часові мітки; без збереження вмісту пакетів, IP чи імен.
 - У майстрі першого запуску запропоновано .NET 10 Desktop Runtime x64. Реліз містить самодостатній EXE і компактніший framework-dependent варіант; оновлювач вибирає сумісний автоматично.
@@ -495,3 +501,15 @@ Project: src/Liserdi.Presence.Aion2.
 - The UI no longer updates the preview while hidden in the tray and refreshes developer diagnostics only when Developer Mode is enabled and its expander is open. Discord presence continues to refresh while the app is in the tray.
 - No boss-stage, DPS-meter, combat parsing, or raw traffic logging features were added. Map ID support remains unchanged.
 - Verification pending: CI build/tests/publish, real Windows first-run/runtime detection, side-by-side update from v0.4.119, and live Global EU Legion field behavior.
+
+
+## Player-facing WPF interface simplification — 2026-12-13
+
+- Reworked the main window into three tabs: Preview, Settings and Diagnostics. Removed the LOCAL-FIRST label and the separate status strip above the tab bar.
+- Moved live AION 2 process and Discord Desktop IPC indicators into Diagnostics. Added checks for the .NET 10 Windows Desktop Runtime x64 and Npcap installation, with official download links in that tab.
+- Removed the Discord connection explanation from Settings. The player-facing Settings tab now focuses on Discord field visibility, Windows startup and update controls; save success/failure is shown next to the save action.
+- Simplified Preview to a single Discord activity card, removing the explanatory heading, helper paragraphs and duplicate list of enabled fields. The session timer is hidden until a character/session is detected and is also hidden when the timer setting is off.
+- Moved Developer Mode and its existing diagnostic expander to Diagnostics. Npcap details, protocol observation and diagnostic-report copy behavior remain available there.
+- Reserved a consistent tab viewport and scrollbar gutter across all tabs to prevent content-height changes from shifting the tab headers when switching sections.
+- This is a UI/navigation change only: AION 2 protocol parsing, map IDs, Discord Application ID and Rich Presence payload formatting are unchanged.
+- CI build, tests, publishing and the resulting public release must be verified before sharing an updated executable. A visual check on the user's Windows desktop is still required.
