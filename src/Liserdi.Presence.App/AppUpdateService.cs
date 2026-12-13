@@ -104,12 +104,12 @@ internal static class AppUpdateService
         var preferredAssetName = runtimeInstalled ? FrameworkDependentAssetName : AssetName;
         JsonElement? selectedAsset = null;
 
-        foreach (var asset in assets.EnumerateArray())
+        foreach (var assetCandidate in assets.EnumerateArray())
         {
-            if (asset.TryGetProperty("name", out var nameElement) &&
+            if (assetCandidate.TryGetProperty("name", out var nameElement) &&
                 string.Equals(nameElement.GetString(), preferredAssetName, StringComparison.Ordinal))
             {
-                selectedAsset = asset;
+                selectedAsset = assetCandidate;
                 break;
             }
         }
@@ -118,12 +118,12 @@ internal static class AppUpdateService
         // the self-contained asset. Keep that path fully compatible.
         if (selectedAsset is null && runtimeInstalled)
         {
-            foreach (var asset in assets.EnumerateArray())
+            foreach (var assetCandidate in assets.EnumerateArray())
             {
-                if (asset.TryGetProperty("name", out var nameElement) &&
+                if (assetCandidate.TryGetProperty("name", out var nameElement) &&
                     string.Equals(nameElement.GetString(), AssetName, StringComparison.Ordinal))
                 {
-                    selectedAsset = asset;
+                    selectedAsset = assetCandidate;
                     break;
                 }
             }
