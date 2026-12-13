@@ -429,8 +429,6 @@ public partial class MainWindow : Window
             PreviewActivityText.Visibility = Visibility.Collapsed;
             PreviewSessionTimeText.Visibility = Visibility.Collapsed;
             PreviewSessionTimeText.Text = string.Empty;
-            PreviewStatusText.Text = "Запусти AION 2 та увійди у світ гри.";
-            PreviewFieldsText.Text = GetEnabledFieldsDescription();
             SetPreviewImage(null);
             return;
         }
@@ -454,30 +452,7 @@ public partial class MainWindow : Window
         PreviewSessionTimeText.Text = _settings.ShowSessionTimer
             ? $"Тривалість сесії: {totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}"
             : string.Empty;
-        PreviewStatusText.Text = "Це поточні дані, які надсилаються у Discord з урахуванням вибраних полів.";
-        PreviewFieldsText.Text = GetEnabledFieldsDescription();
         SetPreviewImage(identity.ClassId);
-    }
-
-    private string GetEnabledFieldsDescription()
-    {
-        var enabled = new List<string>();
-        if (_settings.ShowCharacterName) enabled.Add("ім’я");
-        if (_settings.ShowServer) enabled.Add("сервер");
-        if (_settings.ShowLocation) enabled.Add("локація");
-        if (_settings.ShowCombatPower) enabled.Add("бойова сила");
-        if (_settings.ShowItemLevel) enabled.Add("рівень спорядження");
-        if (_settings.ShowFaction) enabled.Add("фракція");
-        if (_settings.ShowLegion) enabled.Add("легіон");
-        if (_settings.ShowPartySize) enabled.Add("розмір групи");
-        if (_settings.ShowCharacterLevel) enabled.Add("рівень героя");
-        if (_settings.ShowRegion) enabled.Add("регіон");
-        if (_settings.ShowClassIcon) enabled.Add("іконка класу");
-        if (_settings.ShowSessionTimer) enabled.Add("таймер сесії");
-
-        return enabled.Count == 0
-            ? "Клас та таймер сесії. Додаткові поля вимкнено."
-            : string.Join(", ", enabled) + ".";
     }
 
     private void SetPreviewImage(string? classId)
