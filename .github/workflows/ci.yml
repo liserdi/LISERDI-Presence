@@ -56,10 +56,13 @@ jobs:
         shell: pwsh
         run: |
           $log = Get-Content -Raw PROJECT_LOG.md
-          $match = [regex]::Match($log, '(?ms)^## Release highlights[ \t]*\r?\n(?<content>.*?)(?=^## |\z)')
-          if (-not $match.Success) {
+          $releaseSections = [regex]::Matches($log, '(?ms)^## Release highlights[ \t]*\r?\n(?<content>.*?)(?=^## |\z)')
+          if ($releaseSections.Count -eq 0) {
             throw "PROJECT_LOG.md must contain a '## Release highlights' section."
           }
+
+          # The changelog is append-only; use the newest Release highlights block at the end of the log.
+          $match = $releaseSections[$releaseSections.Count - 1]
 
           $highlights = @(
             $match.Groups['content'].Value -split '\r?\n' |

@@ -431,3 +431,9 @@ Npcap при цьому все одно встановлюється окрем�
 - The Preview tab adds a restrained class-specific halo and tinted frame around the existing official class emblem.
 - The underlying official NCSOFT CDN image is unchanged. This is a local WPF visual effect only; Discord Rich Presence still references the original monochrome CDN image.
 - No altered game-art files are included or redistributed. For colored emblems inside Discord itself, obtain authorized/custom images and upload them as assets for the shared Discord application, then switch the Rich Presence payload to those asset keys.
+
+
+### Release-notes parser correction — 2026-12-13
+
+- The CI release-note step now selects the last `## Release highlights` section in `PROJECT_LOG.md`, not the first historical occurrence. This keeps each new public release aligned with the newest appended change notes.
+- The first release after the Preview accent change (v0.4.127) was built and published successfully, but its generated notes used the previous highlights. The corrected parser is included in the next CI-triggered build.
