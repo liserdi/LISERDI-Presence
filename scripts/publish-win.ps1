@@ -53,7 +53,6 @@ try {
         --self-contained false `
         -p:PublishSingleFile=true `
         -p:IncludeNativeLibrariesForSelfExtract=true `
-        -p:EnableCompressionInSingleFile=true `
         -p:DebugType=None `
         -p:DebugSymbols=false `
         "-p:Version=$applicationVersion" `
