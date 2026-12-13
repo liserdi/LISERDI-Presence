@@ -48,6 +48,7 @@
         </Grid>
 
         <TabControl x:Name="MainTabs"
+                    SelectionChanged="MainTabs_SelectionChanged"
                     Grid.Row="1"
                     Background="{StaticResource SurfaceBrush}"
                     BorderBrush="{StaticResource BorderBrush}"
@@ -118,18 +119,12 @@
                                                FontSize="11"
                                                Foreground="#B5BAC1"
                                                Margin="0,13,0,0" />
-                                    <TextBlock x:Name="PreviewStatusText"
-                                               Visibility="Collapsed"
-                                               Text=""
-                                               FontSize="11"
-                                               Foreground="#949BA4"
-                                               TextWrapping="Wrap"
-                                               Margin="0,12,0,0" />
+                                    
                                 </StackPanel>
                             </Border>
 
                             
-                            <TextBlock x:Name="PreviewFieldsText" Visibility="Collapsed" />
+                            
                         </Grid>
                     </StackPanel>
                 </ScrollViewer>
