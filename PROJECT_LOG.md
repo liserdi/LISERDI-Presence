@@ -551,3 +551,11 @@ Project: src/Liserdi.Presence.Aion2.
 ## Release highlights
 
 - У Discord основною іконкою активності є іконка AION 2 із Developer Portal; емблема автоматично визначеного класу відображається окремим малим значком поверх неї.
+
+
+## Automatic character-profile refresh without changing location — 2026-12-13
+
+- Added a five-minute background refresh loop for the active character's read-only NCSOFT public profile. It runs independently of repeated self-info packets, so profile-derived fields can refresh while the character remains in the same location.
+- The refresh loop uses the existing API client/cache and existing identity guard; it does not clear map, party, activity, CP or GS state. It stops with the runtime service and cancels any in-flight request.
+- Live game-protocol fields (map, activity, party, CP and GS) continue to update only when the corresponding server packets arrive. A full map-load snapshot is event-driven and cannot be actively requested by this passive reader.
+- No packet injection, game-memory access, raw traffic recording, boss tracker or DPS feature was added. Await Windows CI and verify profile refresh behavior in a live session.

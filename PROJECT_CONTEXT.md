@@ -446,3 +446,10 @@ Npcap при цьому все одно встановлюється окрем�
 
 - The CI release-note step now selects the last `## Release highlights` section in `PROJECT_LOG.md`, not the first historical occurrence. This keeps each new public release aligned with the newest appended change notes.
 - The first release after the Preview accent change (v0.4.127) was built and published successfully, but its generated notes used the previous highlights. The corrected parser is included in the next CI-triggered build.
+
+
+## Passive refresh behavior — 2026-12-13
+
+- The runtime now refreshes the active character's public NCSOFT profile every five minutes without waiting for a map transition or repeated identity packet.
+- This scheduled refresh affects only API-derived profile data. Game-owned live values still update when AION 2 sends their corresponding server records; the passive Npcap reader does not send requests to the game or fabricate a full map snapshot.
+- The loop is cancellation-aware and stops with the runtime service. Existing in-memory map/session state is retained during profile refresh.

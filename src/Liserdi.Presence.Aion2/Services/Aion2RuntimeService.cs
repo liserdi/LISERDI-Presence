@@ -17,6 +17,7 @@ public sealed class Aion2RuntimeService : IDisposable
     private readonly Aion2PublicApiClient _api;
     private Aion2RuntimeSnapshot _current = Aion2RuntimeSnapshot.Initial;
     private CancellationTokenSource? _profileCancellation;
+    private CancellationTokenSource? _profileRefreshLoopCancellation;
     private string? _lastIdentityKey;
     private DateTimeOffset _lastProfileAttemptUtc = DateTimeOffset.MinValue;
     private bool _started;
@@ -60,9 +61,11 @@ public sealed class Aion2RuntimeService : IDisposable
             }
 
             _started = true;
+            _profileRefreshLoopCancellation = new CancellationTokenSource();
         }
 
         _ = Task.Run(StartCaptureSafely);
+        _ = Task.Run(() => RefreshProfileLoopAsync(_profileRefreshLoopCancellation!.Token));
     }
 
     private void StartCaptureSafely()
@@ -131,6 +134,41 @@ public sealed class Aion2RuntimeService : IDisposable
 
         _api.InvalidateCharacterCache();
         return LoadProfileAsync(identity, cancellationToken);
+    }
+
+    private async Task RefreshProfileLoopAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(ProfileRefreshInterval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+            {
+                Aion2CharacterIdentity? identity;
+                lock (_gate)
+                {
+                    if (_disposed || !_started)
+                    {
+                        return;
+                    }
+
+                    identity = _current.Identity;
+                }
+
+                // Refresh public profile data on a clock, not only when the game
+                // happens to repeat its self-info packet (often after a zone change).
+                if (identity is null)
+                {
+                    continue;
+                }
+
+                _api.InvalidateCharacterCache();
+                await LoadProfileAsync(identity, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Normal shutdown or capture restart.
+        }
     }
 
     private void OnProtocolRecordObserved(ushort opcode, int frameLength, DateTimeOffset observedAtUtc)
@@ -325,6 +363,7 @@ public sealed class Aion2RuntimeService : IDisposable
     public void Stop()
     {
         CancellationTokenSource? pending;
+        CancellationTokenSource? refreshLoop;
         lock (_gate)
         {
             if (!_started)
@@ -335,9 +374,12 @@ public sealed class Aion2RuntimeService : IDisposable
             _started = false;
             pending = _profileCancellation;
             _profileCancellation = null;
+            refreshLoop = _profileRefreshLoopCancellation;
+            _profileRefreshLoopCancellation = null;
         }
 
         pending?.Cancel();
+        refreshLoop?.Cancel();
         _capture.Stop();
     }
 
