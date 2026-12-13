@@ -101,9 +101,7 @@ public partial class MainWindow : Window
         Loaded += async (_, _) =>
         {
             VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}  ·  Npcap встановлюється окремо";
-            DotNetRuntimeStatusText.Text = DotNetRuntimeDetector.IsInstalled()
-                ? ".NET 10 Desktop Runtime x64 знайдено. Наступні оновлення можуть бути компактнішими."
-                : "Встановити .NET 10 Desktop Runtime x64 можна один раз — після цього майбутні оновлення будуть меншими.";
+            UpdateSystemDiagnostics();
 
             try
             {
@@ -280,6 +278,38 @@ public partial class MainWindow : Window
         }
     }
 
+    private void UpdateSystemDiagnostics()
+    {
+        var runtimeInstalled = DotNetRuntimeDetector.IsInstalled();
+        SetHealthIndicator(
+            DotNetRuntimeStatusIcon,
+            DotNetRuntimeStatusText,
+            runtimeInstalled,
+            runtimeInstalled
+                ? ".NET 10 Desktop Runtime x64 встановлено · доступні компактні оновлення."
+                : ".NET 10 Desktop Runtime x64 не встановлено · оновлення завантажуватимуться повним EXE.");
+
+        var npcapInstalled = Liserdi.Presence.Aion2.Capture.NpcapCaptureService.IsNpcapInstalled();
+        SetHealthIndicator(
+            NpcapStatusIcon,
+            NpcapStatusText,
+            npcapInstalled,
+            npcapInstalled
+                ? "Npcap встановлено."
+                : "Npcap не встановлено · визначення ігрової сесії недоступне.",
+            error: !npcapInstalled);
+    }
+
+    private void MainTabs_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(sender, MainTabs) || _isClosing || !IsLoaded || MainTabs.SelectedIndex != 2)
+        {
+            return;
+        }
+
+        UpdateSystemDiagnostics();
+    }
+
     private async Task RefreshDiscordAsync()
     {
         if (_discordRefreshInProgress || _isClosing)
@@ -397,9 +427,8 @@ public partial class MainWindow : Window
             PreviewClassText.Text = "Клас визначиться автоматично";
             PreviewActivityText.Text = string.Empty;
             PreviewActivityText.Visibility = Visibility.Collapsed;
-            PreviewSessionTimeText.Text = _settings.ShowSessionTimer
-                ? "Таймер з’явиться після визначення сесії."
-                : "Таймер сесії вимкнено.";
+            PreviewSessionTimeText.Visibility = Visibility.Collapsed;
+            PreviewSessionTimeText.Text = string.Empty;
             PreviewStatusText.Text = "Запусти AION 2 та увійди у світ гри.";
             PreviewFieldsText.Text = GetEnabledFieldsDescription();
             SetPreviewImage(null);
@@ -419,9 +448,12 @@ public partial class MainWindow : Window
         }
 
         var totalHours = (int)Math.Floor(elapsed.TotalHours);
+        PreviewSessionTimeText.Visibility = _settings.ShowSessionTimer
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         PreviewSessionTimeText.Text = _settings.ShowSessionTimer
             ? $"Тривалість сесії: {totalHours:00}:{elapsed.Minutes:00}:{elapsed.Seconds:00}"
-            : "Таймер сесії вимкнено.";
+            : string.Empty;
         PreviewStatusText.Text = "Це поточні дані, які надсилаються у Discord з урахуванням вибраних полів.";
         PreviewFieldsText.Text = GetEnabledFieldsDescription();
         SetPreviewImage(identity.ClassId);
@@ -649,7 +681,7 @@ public partial class MainWindow : Window
             await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
             _settings = updated;
             UpdatePreview();
-            ApiStatusText.Text = "Налаштування збережено локально.";
+            SettingsSaveStatusText.Text = "Налаштування збережено.";
             await RefreshDiscordAsync();
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
@@ -658,7 +690,7 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            ApiStatusText.Text = $"Не вдалося зберегти налаштування: {exception.Message}";
+            SettingsSaveStatusText.Text = $"Не вдалося зберегти налаштування: {exception.Message}";
         }
     }
 
