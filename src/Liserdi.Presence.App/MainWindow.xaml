@@ -338,7 +338,7 @@
                                 Padding="18"
                                 Margin="0,14,0,0">
                             <StackPanel>
-                                <TextBlock Text="ДОДАТКОВІ ФУНКЦІЇ"
+                                <TextBlock Text="РЕЖИМ РОЗРОБНИКА"
                                            FontSize="10"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource MutedBrush}" />
