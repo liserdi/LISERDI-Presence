@@ -58,76 +58,76 @@
                     HorizontalContentAlignment="Stretch"
                     TabStripPlacement="Left">
             <TabItem Header="Прев’ю">
-                <ScrollViewer VerticalScrollBarVisibility="Visible"
-                              HorizontalScrollBarVisibility="Disabled"
-                              CanContentScroll="False">
-                    <StackPanel Margin="24">
+                <Grid MinHeight="520" Background="#F1F3F8">
+                    <Border Margin="24"
+                            CornerRadius="22">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#F0F1F7" Offset="0" />
+                                <GradientStop Color="#E7EAF3" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
 
+                        <Border Margin="32"
+                                MinHeight="248"
+                                VerticalAlignment="Center"
+                                Background="#2B2D31"
+                                BorderBrush="#202127"
+                                BorderThickness="1"
+                                CornerRadius="20"
+                                Padding="34">
+                            <Grid VerticalAlignment="Center">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
 
-                        <Grid>
-                            <Border MaxWidth="680"
-                                    HorizontalAlignment="Left"
-                                    Background="#2B2D31"
-                                    BorderBrush="#202127"
-                                    BorderThickness="1"
-                                    CornerRadius="14"
-                                    Padding="20">
-                                <StackPanel>
-                                    
-                                    <Grid Margin="0,13,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="76" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Border x:Name="PreviewClassImageBorder"
-                                                Width="64"
-                                                Height="64"
-                                                CornerRadius="12"
-                                                Background="#3A3D44"
-                                                Padding="3"
-                                                VerticalAlignment="Top">
-                                            <Image x:Name="PreviewClassImage"
-                                                   Source="Assets/LiserdiPresence.ico"
-                                                   Stretch="Uniform"
-                                                   Width="58"
-                                                   Height="58" />
-                                        </Border>
-                                        <StackPanel Grid.Column="1" Margin="14,0,0,0">
-                                            <TextBlock Text="AION 2"
-                                                       FontSize="17"
-                                                       FontWeight="Bold"
-                                                       Foreground="White" />
-                                            <TextBlock x:Name="PreviewClassText"
-                                                       Text="Клас визначиться автоматично"
-                                                       FontSize="13"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="White"
-                                                       TextWrapping="Wrap"
-                                                       Margin="0,5,0,0" />
-                                            <TextBlock x:Name="PreviewActivityText"
-                                                       Text=""
-                                                       Visibility="Collapsed"
-                                                       FontSize="12"
-                                                       Foreground="#DBDEE3"
-                                                       TextWrapping="Wrap"
-                                                       Margin="0,5,0,0" />
-                                        </StackPanel>
-                                    </Grid>
+                                <Border x:Name="PreviewClassImageBorder"
+                                        Width="112"
+                                        Height="112"
+                                        CornerRadius="20"
+                                        Background="#3A3D44"
+                                        Padding="5"
+                                        VerticalAlignment="Center">
+                                    <Image x:Name="PreviewClassImage"
+                                           Source="Assets/LiserdiPresence.ico"
+                                           Stretch="Uniform"
+                                           Width="102"
+                                           Height="102" />
+                                </Border>
+
+                                <StackPanel Grid.Column="1"
+                                            Margin="24,0,0,0"
+                                            VerticalAlignment="Center">
+                                    <TextBlock Text="AION 2"
+                                               FontSize="23"
+                                               FontWeight="Bold"
+                                               Foreground="White" />
+                                    <TextBlock x:Name="PreviewClassText"
+                                               Text="Клас визначиться автоматично"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                               Foreground="White"
+                                               TextWrapping="Wrap"
+                                               Margin="0,9,0,0" />
+                                    <TextBlock x:Name="PreviewActivityText"
+                                               Text=""
+                                               Visibility="Collapsed"
+                                               FontSize="14"
+                                               Foreground="#DBDEE3"
+                                               TextWrapping="Wrap"
+                                               Margin="0,8,0,0" />
                                     <TextBlock x:Name="PreviewSessionTimeText"
                                                Visibility="Collapsed"
                                                Text=""
-                                               FontSize="11"
+                                               FontSize="12"
                                                Foreground="#B5BAC1"
-                                               Margin="0,13,0,0" />
-                                    
+                                               Margin="0,16,0,0" />
                                 </StackPanel>
-                            </Border>
-
-                            
-                            
-                        </Grid>
-                    </StackPanel>
-                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Border>
+                </Grid>
             </TabItem>
 
             <TabItem Header="Налаштування">

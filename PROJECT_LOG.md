@@ -476,6 +476,7 @@ Project: src/Liserdi.Presence.Aion2.
 
 ## Release highlights
 
+- Перероблено «Прев’ю»: воно займає всю робочу область, має м’який фон і більшу Discord-подібну картку з виразнішою іконкою та читабельнішими рядками.
 - Відновлено попереднє компонування вмісту без примусового центрування. Для бічного меню залишено лише точкове виправлення: прибрано прокручуваний контейнер навколо трьох вкладок.
 - Спрощено головне вікно до трьох вкладок: «Прев’ю», «Налаштування» та «Діагностика»; прибрано напис LOCAL-FIRST і зайві пояснення.
 - Перевірки клієнта AION 2, Discord Desktop, .NET 10 Desktop Runtime x64 та Npcap зібрано в окремій вкладці «Діагностика».
@@ -522,3 +523,11 @@ Project: src/Liserdi.Presence.Aion2.
 - Kept only the narrow navigation changes: the tab strip is explicitly left-oriented to match the custom WPF template, and the ScrollViewer around the three fixed tab headers is removed. Its spacing is retained as a margin.
 - No page cards, text alignment, content widths, status indicators, or button positions are force-centered.
 - This is a layout-only correction. A visual check on the user's Windows desktop is still needed to confirm the menu no longer shifts.
+
+
+## Preview layout redesign — 2026-12-13
+
+- Replaced the small left-aligned preview card on the white page with a full-area preview canvas and a wide, vertically balanced Discord-style activity card.
+- Increased the class emblem display from 64px to 112px and improved spacing/type hierarchy for the app name, character details, activity and optional session timer.
+- Kept the existing code-behind element names and existing presence formatters, so preview content continues to reflect the same data the app sends to Discord. No new informational copy or fake status values were introduced.
+- Only the Preview tab XAML and project notes changed; navigation, Settings, Diagnostics, capture, protocol decoding and update behavior remain unchanged.

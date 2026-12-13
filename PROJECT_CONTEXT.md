@@ -417,3 +417,10 @@ Npcap при цьому все одно встановлюється окрем�
 - MainWindow.xaml is restored to the pre-centering layout (the v0.4.123 layout) with only `TabStripPlacement="Left"` retained to match the WPF sidebar template.
 - App.xaml removes only the ScrollViewer around the three tab headers; its padding is preserved as a TabPanel margin. Other styles and page content remain unchanged.
 - No forced centering or max-width changes remain. Confirm the resulting menu behavior visually on Windows.
+
+
+## Preview layout update — 2026-12-13
+
+- The Preview tab now uses a full-area soft gradient canvas with a wide Discord-style activity card, larger class emblem and clearer text hierarchy.
+- Existing preview element names and the data formatting path are preserved; no game logic or outgoing Discord Presence fields changed.
+- Verify the visual balance at the user's normal Windows display scaling before considering the layout final.
