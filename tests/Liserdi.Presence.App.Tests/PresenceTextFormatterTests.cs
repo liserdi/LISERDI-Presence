@@ -33,6 +33,23 @@ public sealed class PresenceTextFormatterTests
     }
 
     [Fact]
+    public void DetailsAndTooltipShowLegionOnlyWhenRequestedAndAvailable()
+    {
+        var snapshot = CreateSnapshot() with
+        {
+            ApiData = CreateSnapshot().ApiData! with { LegionName = "AETERNUM" }
+        };
+
+        var enabled = new PresenceSettings(ShowLegion: true);
+        Assert.Contains("Легіон AETERNUM", PresenceTextFormatter.BuildDetailsText(snapshot, enabled));
+        Assert.Contains("Легіон: AETERNUM", PresenceTextFormatter.BuildTooltipText(snapshot, enabled));
+
+        var disabled = new PresenceSettings(ShowLegion: false);
+        Assert.DoesNotContain("AETERNUM", PresenceTextFormatter.BuildDetailsText(snapshot, disabled));
+        Assert.DoesNotContain("AETERNUM", PresenceTextFormatter.BuildTooltipText(snapshot, disabled));
+    }
+
+    [Fact]
     public void StateLinePutsLocationCombatStatsAndPartyAfterCurrentAction()
     {
         var snapshot = CreateSnapshot();

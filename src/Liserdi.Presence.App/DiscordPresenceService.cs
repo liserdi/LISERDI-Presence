@@ -162,6 +162,7 @@ internal sealed class DiscordPresenceService : IAsyncDisposable
             settings.ShowCombatPower ? snapshot.EffectiveCombatPower?.ToString() : string.Empty,
             settings.ShowItemLevel ? snapshot.EffectiveItemLevel?.ToString() : string.Empty,
             settings.ShowFaction ? apiData?.FactionName : string.Empty,
+            settings.ShowLegion ? apiData?.LegionName : string.Empty,
             settings.ShowLocation
                 ? $"{snapshot.CurrentMapId}:{snapshot.CurrentMapContentCode}:{snapshot.LocationLabelUk}"
                 : string.Empty,

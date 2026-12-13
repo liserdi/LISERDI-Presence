@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly Aion2RuntimeService _runtime = new();
     private readonly IGameProcessDetector _gameDetector = new ProcessGameDetector();
     private readonly DiscordPresenceService _discord = new();
+    private readonly ProtocolObservationCollector _protocolObservations = new();
     private readonly DispatcherTimer _discordTimer;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly Forms.NotifyIcon _trayIcon;
@@ -95,10 +96,14 @@ public partial class MainWindow : Window
         };
 
         _runtime.SnapshotChanged += OnRuntimeSnapshotChanged;
+        _runtime.ProtocolRecordObserved += _protocolObservations.Record;
 
         Loaded += async (_, _) =>
         {
             VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}  ·  Npcap встановлюється окремо";
+            DotNetRuntimeStatusText.Text = DotNetRuntimeDetector.IsInstalled()
+                ? ".NET 10 Desktop Runtime x64 знайдено. Наступні оновлення можуть бути компактнішими."
+                : "Встановити .NET 10 Desktop Runtime x64 можна один раз — після цього майбутні оновлення будуть меншими.";
 
             try
             {
@@ -136,6 +141,18 @@ public partial class MainWindow : Window
             _discordTimer.Stop();
             _lifetime.Cancel();
             _runtime.SnapshotChanged -= OnRuntimeSnapshotChanged;
+            _runtime.ProtocolRecordObserved -= _protocolObservations.Record;
+            if (_protocolObservations.IsRecording)
+            {
+                try
+                {
+                    _protocolObservations.StopAndSave();
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    // An optional diagnostic export must not prevent application shutdown.
+                }
+            }
             _runtime.Dispose();
             await _discord.DisposeAsync();
             _lifetime.Dispose();
@@ -223,6 +240,11 @@ public partial class MainWindow : Window
         Topmost = true;
         Topmost = false;
         Focus();
+        UpdatePreview();
+        if (_settings.DeveloperMode && DeveloperDiagnosticsExpander.IsExpanded)
+        {
+            UpdateDeveloperDiagnostics();
+        }
         await ShowFirstRunSetupAsync();
     }
 
@@ -251,10 +273,11 @@ public partial class MainWindow : Window
         }
 
         _snapshot = snapshot;
-        CaptureStateText.Text = snapshot.CaptureStatus.Message;
-        ApiStatusText.Text = snapshot.ApiMessage;
-        UpdateDeveloperDiagnostics();
         UpdatePreview();
+        if (_settings.DeveloperMode && DeveloperDiagnosticsExpander.IsExpanded)
+        {
+            UpdateDeveloperDiagnostics();
+        }
     }
 
     private async Task RefreshDiscordAsync()
@@ -363,7 +386,7 @@ public partial class MainWindow : Window
 
     private void UpdatePreview()
     {
-        if (_isClosing)
+        if (_isClosing || !IsVisible)
         {
             return;
         }
@@ -413,6 +436,7 @@ public partial class MainWindow : Window
         if (_settings.ShowCombatPower) enabled.Add("бойова сила");
         if (_settings.ShowItemLevel) enabled.Add("рівень спорядження");
         if (_settings.ShowFaction) enabled.Add("фракція");
+        if (_settings.ShowLegion) enabled.Add("легіон");
         if (_settings.ShowPartySize) enabled.Add("розмір групи");
         if (_settings.ShowCharacterLevel) enabled.Add("рівень героя");
         if (_settings.ShowRegion) enabled.Add("регіон");
@@ -610,6 +634,7 @@ public partial class MainWindow : Window
             ShowCombatPower: ShowCombatPowerCheckBox.IsChecked == true,
             ShowItemLevel: ShowItemLevelCheckBox.IsChecked == true,
             ShowFaction: ShowFactionCheckBox.IsChecked == true,
+            ShowLegion: ShowLegionCheckBox.IsChecked == true,
             ShowPartySize: ShowPartySizeCheckBox.IsChecked == true,
             ShowCharacterLevel: ShowCharacterLevelCheckBox.IsChecked == true,
             ShowRegion: ShowRegionCheckBox.IsChecked == true,
@@ -687,6 +712,7 @@ public partial class MainWindow : Window
         ShowCombatPowerCheckBox.IsChecked = _settings.ShowCombatPower;
         ShowItemLevelCheckBox.IsChecked = _settings.ShowItemLevel;
         ShowFactionCheckBox.IsChecked = _settings.ShowFaction;
+        ShowLegionCheckBox.IsChecked = _settings.ShowLegion;
         ShowPartySizeCheckBox.IsChecked = _settings.ShowPartySize;
         ShowCharacterLevelCheckBox.IsChecked = _settings.ShowCharacterLevel;
         ShowRegionCheckBox.IsChecked = _settings.ShowRegion;
@@ -709,7 +735,8 @@ public partial class MainWindow : Window
 
         _firstRunSetupPending = false;
         var setup = new FirstRunSetupWindow(
-            Liserdi.Presence.Aion2.Capture.NpcapCaptureService.IsNpcapInstalled())
+            Liserdi.Presence.Aion2.Capture.NpcapCaptureService.IsNpcapInstalled(),
+            DotNetRuntimeDetector.IsInstalled())
         {
             Owner = this
         };
@@ -757,6 +784,15 @@ public partial class MainWindow : Window
             DiagnosticReportStatusText.Text = enabled
                 ? "Режим розробника увімкнено."
                 : "Режим розробника вимкнено.";
+
+            if (enabled)
+            {
+                UpdateDeveloperDiagnostics();
+            }
+            else if (_protocolObservations.IsRecording)
+            {
+                SaveProtocolObservations();
+            }
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
@@ -774,8 +810,55 @@ public partial class MainWindow : Window
         }
     }
 
+    private void DeveloperDiagnosticsExpander_Expanded(object sender, RoutedEventArgs e)
+    {
+        if (_settings.DeveloperMode)
+        {
+            UpdateDeveloperDiagnostics();
+        }
+    }
+
+    private void ProtocolCollectionButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_settings.DeveloperMode)
+        {
+            return;
+        }
+
+        if (!_protocolObservations.IsRecording)
+        {
+            _protocolObservations.Start();
+            ProtocolCollectionButton.Content = "Зупинити й зберегти CSV";
+            ProtocolCollectionStatusText.Text =
+                "Збір активний. Виконай потрібний тестовий сценарій, потім натисни кнопку ще раз. Дані залишаються локально.";
+            return;
+        }
+
+        SaveProtocolObservations();
+    }
+
+    private void SaveProtocolObservations()
+    {
+        try
+        {
+            var result = _protocolObservations.StopAndSave();
+            ProtocolCollectionButton.Content = "Почати збір типів записів";
+            ProtocolCollectionStatusText.Text = result is null
+                ? "Кадрів для звіту не знайдено. Файл не створено."
+                : $"Збережено {result.TotalRecords} кадрів / {result.UniquePatterns} комбінацій у CSV: {result.FilePath}" +
+                  (result.DroppedPatterns > 0 ? $" (не записано нових комбінацій: {result.DroppedPatterns})." : ".");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            ProtocolCollectionButton.Content = "Почати збір типів записів";
+            ProtocolCollectionStatusText.Text = $"Не вдалося зберегти локальний CSV: {exception.Message}";
+        }
+    }
+
     private void UpdateDeveloperDiagnostics()
     {
+        CaptureStateText.Text = _snapshot.CaptureStatus.Message;
+        ApiStatusText.Text = _snapshot.ApiMessage;
         var identity = _snapshot.Identity;
         var map = _snapshot.CurrentMapId is int mapId
             ? $"{mapId} · {_snapshot.LocationLabelUk ?? _snapshot.LocationNameUk ?? "назву не знайдено"}"

@@ -40,6 +40,7 @@ public sealed class Aion2FrameDecoder
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
     public event Action<Aion2SessionDataUpdate>? SessionDataDetected;
     public event Action? ServerRedirectDetected;
+    public event Action<ushort, int, DateTimeOffset>? ProtocolRecordObserved;
 
     public long FramesDecoded { get; private set; }
     public long InvalidFrames { get; private set; }
@@ -158,6 +159,7 @@ public sealed class Aion2FrameDecoder
 
         var opcode = (ushort)((frame[offset] << 8) | frame[offset + 1]);
         var body = frame[(offset + 2)..];
+        ProtocolRecordObserved?.Invoke(opcode, frame.Length, receivedAtUtc);
 
         // 16 36 announces the next game server before the current TCP flow closes.
         // Do not retain or parse its address; only signal that capture must follow the handoff.

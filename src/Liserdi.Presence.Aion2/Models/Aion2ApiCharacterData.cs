@@ -12,7 +12,8 @@ public sealed record Aion2ApiCharacterData(
     string? FactionName,
     long? CombatPower,
     int? CharacterLevel,
-    int? ItemLevel)
+    int? ItemLevel,
+    string? LegionName = null)
 {
     public static Aion2ApiCharacterData FromInfo(DateTimeOffset retrievedAtUtc, JsonElement info)
     {
@@ -24,7 +25,8 @@ public sealed record Aion2ApiCharacterData(
             GetString(profile, "raceName"),
             GetInt64(profile, "combatPower"),
             GetInt32(profile, "characterLevel"),
-            GetStatInt32(stats, "ItemLevel"));
+            GetStatInt32(stats, "ItemLevel"),
+            GetLegionName(profile, "regionName"));
     }
 
     private static JsonElement? GetProperty(JsonElement? parent, string propertyName)
@@ -44,6 +46,28 @@ public sealed record Aion2ApiCharacterData(
         return value is { ValueKind: JsonValueKind.String } element
             ? element.GetString()
             : null;
+    }
+
+    private static string? GetLegionName(JsonElement? parent, string propertyName)
+    {
+        var value = GetString(parent, propertyName);
+        if (string.IsNullOrWhiteSpace(value)) return null;
+
+        var normalized = value.Trim();
+        if (normalized.Length > 48 || normalized.Any(char.IsControl)) return null;
+
+        // The observed API field is also named "regionName" in some schemas.
+        // Avoid publishing known region codes as a legion name.
+        if (normalized.Equals("eu", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Equals("nae", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Equals("naw", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Equals("la", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Equals("as", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        return normalized;
     }
 
     private static long? GetInt64(JsonElement? parent, string propertyName)

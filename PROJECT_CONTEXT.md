@@ -1,11 +1,11 @@
 # LISERDI Presence — контекст проєкту для наступного чату ChatGPT
 
-**Дата цього знімка:** 12 грудня 2026 року  
+**Дата цього знімка:** 13 грудня 2026 року  
 **Призначення файлу:** швидко ввести новий чат у контекст проєкту. Це огляд, а не заміна вихідного коду, README чи детального журналу змін.
 
 ## 1. З чого починати наступний чат
 
-**Актуальність на 12.12.2026:** останній перевірений стан — main commit a742f08643a5fb68182fd3b429b4d1b8187fde3c, CI #118 успішний, публічний реліз v0.4.118. Він містить виправлення лічильника групи, прихований Developer Mode, копіювання приватного діагностичного звіту, майстер першого запуску та діалог оновлення. Наступний реліз автоматизує короткі release notes з PROJECT_LOG.md. Завжди перевіряти фактичний останній Actions run і release endpoint, а не покладатися на цей знімок.
+**Актуальність на 13.12.2026:** базовий стан перед поточними змінами — main commit 233ade600bec82a0b1762836e56f6df5fab4d425, CI #119 успішний, публічний реліз v0.4.119. Поточна робота додає Legion metadata, ручний локальний збір opcode/довжин кадрів, компактний framework-dependent update asset та оптимізацію прихованого UI. Після поточних змін перевірити фактичний Actions run, його артефакти та публічний реліз.
 
 **Discord integration:** shared Application ID is embedded in `DiscordApplication.cs`; players must not enter or provide their own ID.
 
@@ -13,7 +13,7 @@
 
 1. Прочитати цей файл повністю.
 2. Прочитати README.md та останні записи в кінці PROJECT_LOG.md.
-3. Перевірити актуальний HEAD гілки main, останні GitHub Actions runs і найновіший реліз у публічному репозиторії. Дані нижче є знімком стану на 12.12.2026 і з часом застаріють.
+3. Перевірити актуальний HEAD гілки main, останні GitHub Actions runs і найновіший реліз у публічному репозиторії. Дані нижче є знімком стану на 13.12.2026 і з часом застаріють.
 4. Переглянути реальний код і тести перед тим, як робити висновки. Не вважати, що старі записи в документації описують поточну реалізацію.
 
 **Правила роботи з власником проєкту:**
@@ -36,20 +36,19 @@ https://github.com/liserdi/LISERDI-Presence-Releases
 
 Назва продукту — **LISERDI Presence**. Назву основного репозиторію LISERDI-Voice не змінювати без прохання користувача.
 
-Стан, перевірений 12.12.2026:
+Стан, перевірений 13.12.2026 перед поточними змінами:
 - Головна гілка: main.
-- Перевірений HEAD: a742f08643a5fb68182fd3b429b4d1b8187fde3c.
-- GitHub Actions run #118 успішний: Restore, Build, Test, self-contained Windows x64 publish, artifact upload і public release publication.
-- Публічний реліз: v0.4.118.
-- EXE: LISERDI-Presence.exe, 75 706 611 байт (~72,2 MiB).
-- SHA-256 EXE: dd4d33289b1a9f148a0bec257def9a491778ca9d37165d19b3ada6236a3a9a4f.
+- Базовий HEAD: 233ade600bec82a0b1762836e56f6df5fab4d425.
+- GitHub Actions run #119 успішний: Restore, Build, Test, self-contained Windows x64 publish, artifact upload і публікація.
+- Публічний реліз: v0.4.119.
+- EXE: LISERDI-Presence.exe, 75 706 643 байти (~72,2 MiB).
 - Публічний реліз містить EXE та SHA256SUMS.txt; вихідний код лишається приватним.
-- Автооновлення показує release body перед підтвердженням завантаження. Живий end-to-end тест автооновлення на Windows (відмова, згода, заміна EXE, перезапуск і rollback) ще потрібен.
+- Автооновлення показує release body перед підтвердженням завантаження. Повний live end-to-end тест оновлення на Windows і rollback ще потрібен.
 
 Посилання:
-- CI #118: https://github.com/liserdi/LISERDI-Voice/actions/runs/49016715361
-- Коміт: https://github.com/liserdi/LISERDI-Voice/commit/a742f08643a5fb68182fd3b429b4d1b8187fde3c
-- Реліз v0.4.118: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.118
+- CI #119: https://github.com/liserdi/LISERDI-Voice/actions/runs/49017263511
+- Коміт: https://github.com/liserdi/LISERDI-Voice/commit/233ade600bec82a0b1762836e56f6df5fab4d425
+- Реліз v0.4.119: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.119
 
 Публікація в інший репозиторій використовує GitHub Actions secret з назвою PRESENCE_RELEASES_TOKEN. Він має бути налаштований у приватному репозиторії та мати Contents: read/write лише для LISERDI-Presence-Releases. Ніколи не просити користувача надсилати значення токена в чат і не виводити його у логи.
 
@@ -389,3 +388,17 @@ Npcap при цьому все одно встановлюється окрем�
 - GitHub Actions reads the final "Release highlights" section from PROJECT_LOG.md and uses its Ukrainian bullet list as the public release body.
 - Update this block whenever a new user-visible feature/fix should appear in the next update prompt. Keep it concise and user-facing.
 - The in-app updater uses the release body, so actual highlights appear before download consent.
+
+
+## 9. Updates and optional .NET runtime
+
+- Releases retain `LISERDI-Presence.exe` as a self-contained Windows x64 fallback for machines without .NET.
+- A second asset, `LISERDI-Presence-Net10.exe`, is framework-dependent and requires the x64 .NET 10 Windows Desktop Runtime.
+- The updater prefers the smaller asset only after detecting the required Desktop Runtime; otherwise it downloads the self-contained asset. When upgrading from older releases that contain only the self-contained file, the updater falls back to that file.
+- The first-run wizard links to the official Microsoft .NET 10 download page, but installing .NET is optional.
+
+## 10. Protocol observation privacy
+
+- Developer Mode can manually collect only decoded opcode, full frame length, occurrence count and first/last UTC timestamps.
+- Export is local CSV under LocalAppData. No raw payloads, IP addresses or character names are written; no automatic upload exists. The collector is off by default and capped at 4096 distinct opcode/length pairs.
+- Map ID support already exists and is unchanged. No boss-stage, combat meter or DPS-meter feature is included.

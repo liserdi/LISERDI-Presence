@@ -5,10 +5,12 @@
 - Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
 - `main` is the single active integration branch; use the live branch ref and workflow history as the source of truth.
 - Product version is generated at publish time as **0.4.<GitHub Actions run number>**; the source project retains 0.4.0 as its local development default.
-- Latest fully verified CI before the current UI refresh: Windows build run **#52**, successful.
-- Latest verified prerelease before the current UI refresh: [build-52](https://github.com/liserdi/LISERDI-Voice/releases/tag/build-52).
-- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Voice/releases/download/build-52/LISERDI-Presence.exe).
-- SHA-256: `2bb574cc77257e55404244e26be3a5df8b26ca2c596bd1e2f5bf4d66b88e3fde`.
+- Latest verified CI before the 2026-12-13 additions: Windows build run **#119**, successful.
+- Latest public release before the 2026-12-13 additions: [v0.4.119](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.119).
+- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/releases/download/v0.4.119/LISERDI-Presence.exe).
+- EXE size: 75,706,643 bytes (~72.2 MiB). The current pending work adds a framework-dependent alternative; do not update this baseline until CI publishes it.
+- CI #119: https://github.com/liserdi/LISERDI-Voice/actions/runs/49017263511
+- Base commit: `233ade600bec82a0b1762836e56f6df5fab4d425`.
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
 - CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC, real Gear Score roster matching, and actual Discord class-image rendering remain manual validation items.
 
@@ -474,8 +476,22 @@ Project: src/Liserdi.Presence.Aion2.
 
 ## Release highlights
 
+- Додано необов’язкове відображення назви легіона з `profile.regionName`; сумнівні регіональні коди та порожні значення пропускаються.
+- Додано ручний локальний збір метаданих протоколу в Developer Mode: opcode, довжина кадру, кількість і часові мітки; без збереження вмісту пакетів, IP чи імен.
+- У майстрі першого запуску запропоновано .NET 10 Desktop Runtime x64. Реліз містить самодостатній EXE і компактніший framework-dependent варіант; оновлювач вибирає сумісний автоматично.
+- Прихований попередній перегляд і згорнута діагностика більше не оновлюються без потреби.
 - Виправлено кількість учасників: Discord тепер показує фактичну групу у форматі «Група 3/5», а не вільні місця кімнати Group Finder.
 - Додано необов’язковий режим розробника з розширеною діагностикою; у звичайному режимі технічні лічильники приховані.
 - Додано копіювання діагностичного звіту з фільтрацією імені героя, ID сервера та без мережевих пакетів.
 - Додано одноразовий майстер першого запуску з поясненням Npcap, Discord Desktop та запуску AION 2.
 - Перед підтвердженням оновлення тепер показується короткий перелік змін релізу.
+
+
+## Legion, protocol diagnostics and smaller updates — 2026-12-13
+
+- The public character profile reader now optionally maps `profile.regionName` to a LegionName field. The field is absent-safe, length/control-character validated, and known region codes are not shown as legion names. A live Global EU profile check is still required before calling this fully verified.
+- Added a manually started, local-only Developer Mode protocol observation. It stores only decoded opcode, full frame length, count and first/last UTC timestamps in a CSV under the user's LocalAppData diagnostics folder. It never writes raw packet bytes, IP addresses, or character names. It is off by default and bounded to 4096 unique opcode/length pairs.
+- Added an optional first-run link to Microsoft's .NET 10 Windows Desktop Runtime x64. CI now builds both a self-contained fallback executable and a framework-dependent single-file executable. Update selection prefers the smaller asset only when the x64 Windows Desktop Runtime 10 is detected; older releases that lack the smaller asset continue to use the self-contained file.
+- The UI no longer updates the preview while hidden in the tray and refreshes developer diagnostics only when Developer Mode is enabled and its expander is open. Discord presence continues to refresh while the app is in the tray.
+- No boss-stage, DPS-meter, combat parsing, or raw traffic logging features were added. Map ID support remains unchanged.
+- Verification pending: CI build/tests/publish, real Windows first-run/runtime detection, side-by-side update from v0.4.119, and live Global EU Legion field behavior.

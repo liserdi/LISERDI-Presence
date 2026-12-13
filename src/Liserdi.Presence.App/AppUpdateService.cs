@@ -22,6 +22,7 @@ internal static class AppUpdateService
     private const string AllowedAssetPrefix =
         "https://github.com/liserdi/LISERDI-Presence-Releases/releases/download/";
     private const string AssetName = "LISERDI-Presence.exe";
+    private const string FrameworkDependentAssetName = "LISERDI-Presence-Net10.exe";
     private const long MaximumAssetBytes = 120L * 1024 * 1024;
 
     private static readonly HttpClient HttpClient = CreateHttpClient();
@@ -99,58 +100,82 @@ internal static class AppUpdateService
             throw new InvalidDataException("У релізі немає списку файлів.");
         }
 
+        var runtimeInstalled = DotNetRuntimeDetector.IsInstalled();
+        var preferredAssetName = runtimeInstalled ? FrameworkDependentAssetName : AssetName;
+        JsonElement? selectedAsset = null;
+
         foreach (var asset in assets.EnumerateArray())
         {
-            if (!asset.TryGetProperty("name", out var nameElement) ||
-                !string.Equals(nameElement.GetString(), AssetName, StringComparison.Ordinal))
+            if (asset.TryGetProperty("name", out var nameElement) &&
+                string.Equals(nameElement.GetString(), preferredAssetName, StringComparison.Ordinal))
             {
-                continue;
+                selectedAsset = asset;
+                break;
             }
-
-            var downloadUrl = asset.GetProperty("browser_download_url").GetString();
-            var digest = asset.TryGetProperty("digest", out var digestElement)
-                ? digestElement.GetString()
-                : null;
-            var size = asset.TryGetProperty("size", out var sizeElement)
-                ? sizeElement.GetInt64()
-                : 0;
-
-            if (string.IsNullOrWhiteSpace(downloadUrl) ||
-                !downloadUrl.StartsWith(AllowedAssetPrefix, StringComparison.Ordinal) ||
-                !Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri) ||
-                uri.Scheme != Uri.UriSchemeHttps ||
-                !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidDataException("Посилання на файл оновлення не пройшло перевірку.");
-            }
-
-            if (digest is null ||
-                !digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ||
-                digest.Length != 71 ||
-                !digest.AsSpan(7).ToArray().All(Uri.IsHexDigit))
-            {
-                throw new InvalidDataException("GitHub не надав коректний SHA-256 для оновлення.");
-            }
-
-            if (size <= 0 || size > MaximumAssetBytes)
-            {
-                throw new InvalidDataException("Розмір файлу оновлення виходить за дозволені межі.");
-            }
-
-            var releaseNotes = root.TryGetProperty("body", out var bodyElement)
-                ? FormatReleaseNotes(bodyElement.GetString())
-                : "Опис змін не додано.";
-
-            return new AppUpdateRelease(
-                releaseVersion,
-                tagName,
-                downloadUrl,
-                digest[7..].ToLowerInvariant(),
-                size,
-                releaseNotes);
         }
 
-        throw new InvalidDataException("У найновішому релізі не знайдено LISERDI-Presence.exe.");
+        // A newly upgraded app may still be reading an older release with only
+        // the self-contained asset. Keep that path fully compatible.
+        if (selectedAsset is null && runtimeInstalled)
+        {
+            foreach (var asset in assets.EnumerateArray())
+            {
+                if (asset.TryGetProperty("name", out var nameElement) &&
+                    string.Equals(nameElement.GetString(), AssetName, StringComparison.Ordinal))
+                {
+                    selectedAsset = asset;
+                    break;
+                }
+            }
+        }
+
+        if (selectedAsset is null)
+        {
+            throw new InvalidDataException("У релізі не знайдено сумісний файл LISERDI Presence.");
+        }
+
+        var asset = selectedAsset.Value;
+        var downloadUrl = asset.GetProperty("browser_download_url").GetString();
+        var digest = asset.TryGetProperty("digest", out var digestElement)
+            ? digestElement.GetString()
+            : null;
+        var size = asset.TryGetProperty("size", out var sizeElement)
+            ? sizeElement.GetInt64()
+            : 0;
+
+        if (string.IsNullOrWhiteSpace(downloadUrl) ||
+            !downloadUrl.StartsWith(AllowedAssetPrefix, StringComparison.Ordinal) ||
+            !Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps ||
+            !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException("Посилання на файл оновлення не пройшло перевірку.");
+        }
+
+        if (digest is null ||
+            !digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ||
+            digest.Length != 71 ||
+            !digest.AsSpan(7).ToArray().All(Uri.IsHexDigit))
+        {
+            throw new InvalidDataException("GitHub не надав коректний SHA-256 для оновлення.");
+        }
+
+        if (size <= 0 || size > MaximumAssetBytes)
+        {
+            throw new InvalidDataException("Розмір файлу оновлення виходить за дозволені межі.");
+        }
+
+        var releaseNotes = root.TryGetProperty("body", out var bodyElement)
+            ? FormatReleaseNotes(bodyElement.GetString())
+            : "Опис змін не додано.";
+
+        return new AppUpdateRelease(
+            releaseVersion,
+            tagName,
+            downloadUrl,
+            digest[7..].ToLowerInvariant(),
+            size,
+            releaseNotes);
     }
 
     public static async Task<string> DownloadUpdateAsync(

@@ -18,7 +18,8 @@ internal sealed record PresenceSettings(
     bool ShowSessionTimer = true,
     bool StartWithWindows = false,
     bool DeveloperMode = false,
-    bool HasCompletedSetup = false)
+    bool HasCompletedSetup = false,
+    bool ShowLegion = true)
 {
     public static PresenceSettings Empty { get; } = new();
 }

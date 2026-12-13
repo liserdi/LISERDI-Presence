@@ -46,6 +46,7 @@ jobs:
           name: LISERDI-Presence-win-x64
           path: |
             artifacts/publish/LISERDI-Presence.exe
+            artifacts/publish/LISERDI-Presence-Net10.exe
             artifacts/publish/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -77,7 +78,7 @@ jobs:
 
           ## Важливо
           - Для автоматичного визначення AION 2 потрібен окремо встановлений Npcap.
-          - Застосунок самодостатній і не потребує окремого встановлення .NET Desktop Runtime.
+          - Без .NET 10 Desktop Runtime використовується самодостатній EXE. Після одноразового встановлення .NET 10 Desktop Runtime (x64) наступні оновлення можуть бути компактнішими.
           - Перед встановленням оновлення EXE перевіряється за SHA-256.
           - Застосунок не підписаний цифровим сертифікатом.
           "@
@@ -99,5 +100,6 @@ jobs:
           generate_release_notes: false
           files: |
             artifacts/publish/LISERDI-Presence.exe
+            artifacts/publish/LISERDI-Presence-Net10.exe
             artifacts/publish/SHA256SUMS.txt
           body_path: artifacts/release-notes.md

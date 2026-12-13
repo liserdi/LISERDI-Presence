@@ -51,6 +51,7 @@ public sealed class TcpFlowTracker
     public event Action<Aion2FlowKey>? GameFlowDetected;
     public event Action<Aion2CharacterIdentity>? IdentityDetected;
     public event Action<Aion2SessionDataUpdate>? SessionDataDetected;
+    public event Action<ushort, int, DateTimeOffset>? ProtocolRecordObserved;
     public event Action<Aion2FlowKey>? GameFlowRedirectDetected;
     public event Action<Aion2FlowKey>? GameFlowEnded;
 
@@ -111,7 +112,7 @@ public sealed class TcpFlowTracker
                     RemoveOldestFlow();
                 }
 
-                flow = new FlowState(key, OnIdentityDetected, OnSessionDataDetected, OnServerRedirectDetected);
+                flow = new FlowState(key, OnIdentityDetected, OnSessionDataDetected, OnServerRedirectDetected, OnProtocolRecordObserved);
                 _flows.Add(key, flow);
             }
 
@@ -223,6 +224,11 @@ public sealed class TcpFlowTracker
         SessionDataDetected?.Invoke(update);
     }
 
+    private void OnProtocolRecordObserved(ushort opcode, int frameLength, DateTimeOffset observedAtUtc)
+    {
+        ProtocolRecordObserved?.Invoke(opcode, frameLength, observedAtUtc);
+    }
+
     private void OnServerRedirectDetected(Aion2FlowKey key)
     {
         if (ActiveFlow is not { } active || active != key)
@@ -286,10 +292,12 @@ public sealed class TcpFlowTracker
             Aion2FlowKey key,
             Action<Aion2CharacterIdentity> identitySink,
             Action<Aion2SessionDataUpdate> sessionDataSink,
-            Action<Aion2FlowKey> redirectSink)
+            Action<Aion2FlowKey> redirectSink,
+            Action<ushort, int, DateTimeOffset> recordSink)
         {
             Decoder.IdentityDetected += identitySink;
             Decoder.SessionDataDetected += sessionDataSink;
+            Decoder.ProtocolRecordObserved += recordSink;
             Decoder.ServerRedirectDetected += () =>
             {
                 IsRedirecting = true;

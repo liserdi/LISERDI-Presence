@@ -32,9 +32,11 @@ public sealed class Aion2RuntimeService : IDisposable
         _capture.StatusChanged += OnCaptureStatusChanged;
         _capture.IdentityDetected += OnIdentityDetected;
         _capture.SessionDataDetected += OnSessionDataDetected;
+        _capture.ProtocolRecordObserved += OnProtocolRecordObserved;
     }
 
     public event Action<Aion2RuntimeSnapshot>? SnapshotChanged;
+    public event Action<ushort, int, DateTimeOffset>? ProtocolRecordObserved;
 
     public Aion2RuntimeSnapshot CurrentSnapshot
     {
@@ -129,6 +131,11 @@ public sealed class Aion2RuntimeService : IDisposable
 
         _api.InvalidateCharacterCache();
         return LoadProfileAsync(identity, cancellationToken);
+    }
+
+    private void OnProtocolRecordObserved(ushort opcode, int frameLength, DateTimeOffset observedAtUtc)
+    {
+        ProtocolRecordObserved?.Invoke(opcode, frameLength, observedAtUtc);
     }
 
     private void OnCaptureStatusChanged(NpcapCaptureStatus status)
@@ -350,6 +357,7 @@ public sealed class Aion2RuntimeService : IDisposable
         _capture.StatusChanged -= OnCaptureStatusChanged;
         _capture.IdentityDetected -= OnIdentityDetected;
         _capture.SessionDataDetected -= OnSessionDataDetected;
+        _capture.ProtocolRecordObserved -= OnProtocolRecordObserved;
         _capture.Dispose();
         _api.Dispose();
     }

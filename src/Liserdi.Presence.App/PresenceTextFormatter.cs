@@ -24,6 +24,9 @@ internal static class PresenceTextFormatter
 
         var apiData = snapshot.ApiData;
 
+        if (settings.ShowLegion && !string.IsNullOrWhiteSpace(apiData?.LegionName))
+            parts.Add($"Легіон {apiData.LegionName}");
+
         if (settings.ShowLocation && !string.IsNullOrWhiteSpace(snapshot.LocationNameUk))
             parts.Add(snapshot.LocationNameUk);
 
@@ -101,6 +104,9 @@ internal static class PresenceTextFormatter
 
         if (settings.ShowFaction && LocalizeFaction(apiData?.FactionName) is { } faction)
             parts.Add($"Фракція: {faction}");
+
+        if (settings.ShowLegion && !string.IsNullOrWhiteSpace(apiData?.LegionName))
+            parts.Add($"Легіон: {apiData.LegionName}");
 
         if (settings.ShowItemLevel && snapshot.EffectiveItemLevel is int itemLevel && itemLevel > 0)
             parts.Add($"GS (Gear Score): {FormatCompactGearScore(itemLevel)}");

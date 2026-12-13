@@ -304,6 +304,7 @@
                                               Content="GS (Gear Score)"
                                               ToolTip="Показує Gear Score. Якщо профільне значення недоступне, використовується значення з групового списку лише за точного збігу персонажа." />
                                     <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" />
+                                    <CheckBox x:Name="ShowLegionCheckBox" Content="Легіон" ToolTip="Показує назву легіона, якщо NCSOFT повертає її у відкритому профілі персонажа." />
                                     <CheckBox x:Name="ShowPartySizeCheckBox"
                                               Content="Кількість гравців у групі"
                                               ToolTip="Показує кількість учасників з розпізнаного повідомлення групи. Максимальна кількість місць наразі невідома." />
@@ -381,6 +382,16 @@
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
                                            Margin="0,6,0,12" />
+                                <TextBlock x:Name="DotNetRuntimeStatusText"
+                                           Text="Перевіряю .NET 10 Desktop Runtime…"
+                                           FontSize="11"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,8,0,0" />
+                                <TextBlock FontSize="12" Margin="0,8,0,12">
+                                    <Hyperlink NavigateUri="https://dotnet.microsoft.com/en-us/download/dotnet/10.0"
+                                               RequestNavigate="OpenDeveloperPortal">Завантажити .NET 10 Desktop Runtime x64 для менших майбутніх оновлень</Hyperlink>
+                                </TextBlock>
                                 <ProgressBar x:Name="UpdateProgressBar"
                                              Height="7"
                                              Minimum="0"
@@ -453,6 +464,7 @@
                                   Header="Діагностика для розробника"
                                   Visibility="Collapsed"
                                   IsExpanded="False"
+                                  Expanded="DeveloperDiagnosticsExpander_Expanded"
                                   Margin="0,14,0,0">
                             <Border Background="{StaticResource SurfaceSubtleBrush}"
                                     BorderBrush="{StaticResource BorderBrush}"
@@ -497,6 +509,18 @@
                                                Foreground="{StaticResource SecondaryTextBrush}"
                                                TextWrapping="Wrap"
                                                Margin="0,4,0,12" />
+                                    <Button x:Name="ProtocolCollectionButton"
+                                            Content="Почати збір типів записів"
+                                            Click="ProtocolCollectionButton_Click"
+                                            HorizontalAlignment="Left"
+                                            Padding="16,9"
+                                            Margin="0,0,0,8" />
+                                    <TextBlock x:Name="ProtocolCollectionStatusText"
+                                               Text="Збір вимкнено. Записуються лише типи кадрів і їхні довжини — без вмісту пакетів, IP та імен."
+                                               FontSize="11"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,12" />
                                     <Button Content="Скопіювати діагностичний звіт"
                                             Click="CopyDiagnosticReport_Click"
                                             HorizontalAlignment="Left"

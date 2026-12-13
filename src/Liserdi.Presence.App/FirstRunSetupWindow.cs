@@ -7,7 +7,7 @@ namespace Liserdi.Presence.App;
 
 internal sealed class FirstRunSetupWindow : Window
 {
-    public FirstRunSetupWindow(bool npcapInstalled)
+    public FirstRunSetupWindow(bool npcapInstalled, bool desktopRuntimeInstalled)
     {
         Title = "LISERDI Presence — перший запуск";
         Width = 500;
@@ -62,10 +62,29 @@ internal sealed class FirstRunSetupWindow : Window
             content.Children.Add(downloadButton);
         }
 
-        AddStep(content, "2. Discord Desktop",
+        AddStep(content, "2. .NET 10 Desktop Runtime (x64) — необов’язково",
+            desktopRuntimeInstalled
+                ? ".NET 10 Desktop Runtime уже встановлений. Наступні оновлення зможуть використовувати компактніший формат."
+                : "Програма працюватиме й без нього. Якщо встановити Runtime один раз, наступні оновлення зможуть бути значно меншими — не доведеться щоразу завантажувати весь .NET.");
+
+        if (!desktopRuntimeInstalled)
+        {
+            var runtimeDownloadButton = new WpfControls.Button
+            {
+                Content = "Завантажити .NET 10 Desktop Runtime",
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
+                Padding = new Thickness(14, 8, 14, 8),
+                Margin = new Thickness(0, 0, 0, 16)
+            };
+            runtimeDownloadButton.Click += (_, _) =>
+                Process.Start(new ProcessStartInfo("https://dotnet.microsoft.com/en-us/download/dotnet/10.0") { UseShellExecute = true });
+            content.Children.Add(runtimeDownloadButton);
+        }
+
+        AddStep(content, "3. Discord Desktop",
             "Залиш Discord Desktop запущеним. Application ID уже вбудований у програму — вводити його або створювати власний Discord-застосунок не потрібно.");
 
-        AddStep(content, "3. AION 2",
+        AddStep(content, "4. AION 2",
             "Запусти гру та увійди у світ. Коли героя буде визначено, активність з'явиться у твоєму Discord.");
 
         content.Children.Add(new WpfControls.TextBlock
