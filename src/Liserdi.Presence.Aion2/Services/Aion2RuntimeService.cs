@@ -52,6 +52,7 @@ public sealed class Aion2RuntimeService : IDisposable
 
     public void Start()
     {
+        CancellationTokenSource refreshLoop;
         lock (_gate)
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
@@ -61,11 +62,12 @@ public sealed class Aion2RuntimeService : IDisposable
             }
 
             _started = true;
-            _profileRefreshLoopCancellation = new CancellationTokenSource();
+            refreshLoop = new CancellationTokenSource();
+            _profileRefreshLoopCancellation = refreshLoop;
         }
 
         _ = Task.Run(StartCaptureSafely);
-        _ = Task.Run(() => RefreshProfileLoopAsync(_profileRefreshLoopCancellation!.Token));
+        _ = Task.Run(() => RefreshProfileLoopAsync(refreshLoop));
     }
 
     private void StartCaptureSafely()
@@ -136,8 +138,9 @@ public sealed class Aion2RuntimeService : IDisposable
         return LoadProfileAsync(identity, cancellationToken);
     }
 
-    private async Task RefreshProfileLoopAsync(CancellationToken cancellationToken)
+    private async Task RefreshProfileLoopAsync(CancellationTokenSource refreshLoop)
     {
+        var cancellationToken = refreshLoop.Token;
         using var timer = new PeriodicTimer(ProfileRefreshInterval);
         try
         {
@@ -168,6 +171,10 @@ public sealed class Aion2RuntimeService : IDisposable
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // Normal shutdown or capture restart.
+        }
+        finally
+        {
+            refreshLoop.Dispose();
         }
     }
 
