@@ -1,5 +1,6 @@
 using Liserdi.Presence.Aion2.Models;
 using Liserdi.Presence.App;
+using Aion2GameClass = Liserdi.Presence.Aion2.Models.Aion2Class;
 using Xunit;
 
 namespace Liserdi.Presence.App.Tests;
@@ -7,17 +8,17 @@ namespace Liserdi.Presence.App.Tests;
 public sealed class DiscordPresenceAssetsTests
 {
     [Theory]
-    [InlineData(Aion2Class.Gladiator, "class_gladiator", "Гладіатор", "gladiator")]
-    [InlineData(Aion2Class.Templar, "class_templar", "Темплар", "templar")]
-    [InlineData(Aion2Class.Ranger, "class_ranger", "Стрілець", "ranger")]
-    [InlineData(Aion2Class.Assassin, "class_assassin", "Асасин", "assassin")]
-    [InlineData(Aion2Class.Elementalist, "class_spiritmaster", "Елементаліст", "elementalist")]
-    [InlineData(Aion2Class.Sorcerer, "class_sorcerer", "Чарівник", "sorcerer")]
-    [InlineData(Aion2Class.Cleric, "class_cleric", "Клірик", "cleric")]
-    [InlineData(Aion2Class.Chanter, "class_chanter", "Чародій", "chanter")]
-    [InlineData(Aion2Class.Brawler, "class_brawler", "Боєць", "brawler")]
+    [InlineData(Aion2GameClass.Gladiator, "class_gladiator", "Гладіатор", "gladiator")]
+    [InlineData(Aion2GameClass.Templar, "class_templar", "Темплар", "templar")]
+    [InlineData(Aion2GameClass.Ranger, "class_ranger", "Стрілець", "ranger")]
+    [InlineData(Aion2GameClass.Assassin, "class_assassin", "Асасин", "assassin")]
+    [InlineData(Aion2GameClass.Elementalist, "class_spiritmaster", "Елементаліст", "elementalist")]
+    [InlineData(Aion2GameClass.Sorcerer, "class_sorcerer", "Чарівник", "sorcerer")]
+    [InlineData(Aion2GameClass.Cleric, "class_cleric", "Клірик", "cleric")]
+    [InlineData(Aion2GameClass.Chanter, "class_chanter", "Чародій", "chanter")]
+    [InlineData(Aion2GameClass.Brawler, "class_brawler", "Боєць", "brawler")]
     public void UploadedArtAssetIsUsedAsSmallImageForEverySupportedClass(
-        Aion2Class gameClass,
+        Aion2GameClass gameClass,
         string expectedAssetKey,
         string expectedClassName,
         string expectedClassId)
@@ -64,7 +65,7 @@ public sealed class DiscordPresenceAssetsTests
                 "TestHero",
                 "1314",
                 "eu",
-                Aion2Class.Gladiator,
+                Aion2GameClass.Gladiator,
                 DateTimeOffset.UtcNow)
         };
 
