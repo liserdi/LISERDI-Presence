@@ -38,7 +38,7 @@ public sealed class DiscordPresenceAssetsTests
 
         Assert.NotNull(assets);
         Assert.Equal(expectedAssetKey, assets["small_image"]);
-        Assert.Equal($"Клас: {expectedClassName} · Персонаж: TestHero", assets["small_text"]);
+        Assert.Equal($"Клас: {expectedClassName}", assets["small_text"]);
         Assert.False(assets.ContainsKey("large_image"));
 
         var catalogEntry = Aion2ClassCatalog.Find(expectedClassId);
