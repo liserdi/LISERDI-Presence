@@ -424,3 +424,10 @@ Npcap при цьому все одно встановлюється окрем�
 - The Preview tab now uses a full-area soft gradient canvas with a wide Discord-style activity card, larger class emblem and clearer text hierarchy.
 - Existing preview element names and the data formatting path are preserved; no game logic or outgoing Discord Presence fields changed.
 - Verify the visual balance at the user's normal Windows display scaling before considering the layout final.
+
+
+### Class emblem accent in the app Preview — 2026-12-13
+
+- The Preview tab adds a restrained class-specific halo and tinted frame around the existing official class emblem.
+- The underlying official NCSOFT CDN image is unchanged. This is a local WPF visual effect only; Discord Rich Presence still references the original monochrome CDN image.
+- No altered game-art files are included or redistributed. For colored emblems inside Discord itself, obtain authorized/custom images and upload them as assets for the shared Discord application, then switch the Rich Presence payload to those asset keys.

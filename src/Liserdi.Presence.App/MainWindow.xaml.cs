@@ -42,6 +42,20 @@ public partial class MainWindow : Window
     private bool _firstRunSetupPending;
     private string? _previewClassImageUrl;
 
+    private static readonly IReadOnlyDictionary<string, MediaColor> PreviewClassAccentColors =
+        new Dictionary<string, MediaColor>(StringComparer.Ordinal)
+        {
+            ["gladiator"] = MediaColor.FromRgb(244, 111, 78),
+            ["templar"] = MediaColor.FromRgb(225, 185, 104),
+            ["ranger"] = MediaColor.FromRgb(104, 194, 139),
+            ["assassin"] = MediaColor.FromRgb(177, 132, 226),
+            ["elementalist"] = MediaColor.FromRgb(83, 190, 213),
+            ["sorcerer"] = MediaColor.FromRgb(117, 143, 236),
+            ["cleric"] = MediaColor.FromRgb(235, 205, 126),
+            ["chanter"] = MediaColor.FromRgb(222, 137, 182),
+            ["brawler"] = MediaColor.FromRgb(210, 125, 91)
+        };
+
     public MainWindow(bool startInTray = false)
     {
         InitializeComponent();
@@ -461,16 +475,19 @@ public partial class MainWindow : Window
         {
             PreviewClassImageBorder.Visibility = Visibility.Collapsed;
             _previewClassImageUrl = null;
+            ApplyPreviewClassAccent(null);
             return;
         }
 
         PreviewClassImageBorder.Visibility = Visibility.Visible;
         var selectedClass = Aion2ClassCatalog.Find(classId);
         var assetUrl = selectedClass?.AssetUrl;
+        ApplyPreviewClassAccent(string.IsNullOrWhiteSpace(assetUrl) ? null : classId);
 
         if (string.IsNullOrWhiteSpace(assetUrl))
         {
             _previewClassImageUrl = null;
+            ApplyPreviewClassAccent(null);
             PreviewClassImage.Source = new BitmapImage(
                 new Uri("pack://application:,,,/Assets/LiserdiPresence.ico", UriKind.Absolute));
             return;
@@ -495,6 +512,7 @@ public partial class MainWindow : Window
                 {
                     if (string.Equals(_previewClassImageUrl, assetUrl, StringComparison.Ordinal))
                     {
+                        ApplyPreviewClassAccent(null);
                         PreviewClassImage.Source = new BitmapImage(
                             new Uri("pack://application:,,,/Assets/LiserdiPresence.ico", UriKind.Absolute));
                     }
@@ -505,14 +523,42 @@ public partial class MainWindow : Window
         }
         catch (UriFormatException)
         {
+            ApplyPreviewClassAccent(null);
             PreviewClassImage.Source = new BitmapImage(
                 new Uri("pack://application:,,,/Assets/LiserdiPresence.ico", UriKind.Absolute));
         }
         catch (InvalidOperationException)
         {
+            ApplyPreviewClassAccent(null);
             PreviewClassImage.Source = new BitmapImage(
                 new Uri("pack://application:,,,/Assets/LiserdiPresence.ico", UriKind.Absolute));
         }
+    }
+
+    private void ApplyPreviewClassAccent(string? classId)
+    {
+        if (classId is null || !PreviewClassAccentColors.TryGetValue(classId, out var accent))
+        {
+            PreviewClassImage.Effect = null;
+            PreviewClassImageBorder.Background = new SolidColorBrush(MediaColor.FromRgb(58, 61, 68));
+            PreviewClassImageBorder.BorderBrush = null;
+            PreviewClassImageBorder.BorderThickness = new Thickness(0);
+            return;
+        }
+
+        // Keep the official emblem pixels untouched; add only a class-colored halo around its transparent silhouette.
+        PreviewClassImage.Effect = new System.Windows.Media.Effects.DropShadowEffect
+        {
+            Color = accent,
+            BlurRadius = 22,
+            ShadowDepth = 0,
+            Opacity = 0.82
+        };
+        PreviewClassImageBorder.Background = new SolidColorBrush(
+            MediaColor.FromArgb(58, accent.R, accent.G, accent.B));
+        PreviewClassImageBorder.BorderBrush = new SolidColorBrush(
+            MediaColor.FromArgb(170, accent.R, accent.G, accent.B));
+        PreviewClassImageBorder.BorderThickness = new Thickness(1);
     }
 
     private async Task CheckForUpdatesAsync()

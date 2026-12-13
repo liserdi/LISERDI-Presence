@@ -531,3 +531,15 @@ Project: src/Liserdi.Presence.Aion2.
 - Increased the class emblem display from 64px to 112px and improved spacing/type hierarchy for the app name, character details, activity and optional session timer.
 - Kept the existing code-behind element names and existing presence formatters, so preview content continues to reflect the same data the app sends to Discord. No new informational copy or fake status values were introduced.
 - Only the Preview tab XAML and project notes changed; navigation, Settings, Diagnostics, capture, protocol decoding and update behavior remain unchanged.
+
+
+## Class-colored emblem accent in Preview — 2026-12-13
+
+- Added a restrained, class-specific colored halo and tinted frame around the existing official class emblem in the app's Preview tab. The emblem image itself remains unchanged.
+- Added palettes for Gladiator, Templar, Ranger, Assassin, Elementalist, Sorcerer, Cleric, Chanter and Brawler. Unknown classes and image fallbacks retain the neutral frame.
+- Discord's actual Rich Presence image URL remains the original NCSOFT CDN asset; this local WPF effect does not recolor the image shown in other Discord clients. No modified game-art files are redistributed.
+- CI build/tests and release publication must pass before sharing an updated executable; visual review on Windows is still required.
+
+## Release highlights
+
+- У «Прев’ю» додано м’яке підсвічування емблеми кольором відповідного класу. Сам офіційний символ не змінюється.
