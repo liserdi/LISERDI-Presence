@@ -100,7 +100,7 @@ public partial class MainWindow : Window
 
         Loaded += async (_, _) =>
         {
-            VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}  ·  Npcap встановлюється окремо";
+            VersionText.Text = $"v{AppUpdateService.CurrentVersionLabel}";
             UpdateSystemDiagnostics();
 
             try
