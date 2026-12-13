@@ -540,6 +540,14 @@ Project: src/Liserdi.Presence.Aion2.
 - Discord's actual Rich Presence image URL remains the original NCSOFT CDN asset; this local WPF effect does not recolor the image shown in other Discord clients. No modified game-art files are redistributed.
 - CI build/tests and release publication must pass before sharing an updated executable; visual review on Windows is still required.
 
+## Discord Rich Presence — application icon with class overlay — 2026-12-13
+
+- Corrected the Rich Presence image layout to use the AION 2 application icon configured in Discord Developer Portal as the default main image; the payload no longer sends the NCSOFT CDN class emblem as `large_image`.
+- When class icons are enabled, the active class is sent through `assets.small_image` using the uploaded lowercase Art Asset keys: `class_gladiator`, `class_templar`, `class_ranger`, `class_assassin`, `class_spiritmaster`, `class_sorcerer`, `class_cleric`, `class_chanter`, and `class_brawler`.
+- The class tooltip is sent as `small_text`; class detection remains automatic and no manual selector was added.
+- Kept the NCSOFT CDN image URLs only for the app's local Preview. Added the official Brawler CDN filename mapping (`fighter`) without changing the Discord-facing name/key.
+- Added tests for all nine class-to-asset mappings, Brawler's CDN mapping, and the small-image-only Rich Presence asset payload.
+
 ## Release highlights
 
-- У «Прев’ю» додано м’яке підсвічування емблеми кольором відповідного класу. Сам офіційний символ не змінюється.
+- У Discord основною іконкою активності є іконка AION 2 із Developer Portal; емблема автоматично визначеного класу відображається окремим малим значком поверх неї.

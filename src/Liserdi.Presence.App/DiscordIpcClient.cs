@@ -177,16 +177,37 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
             activity["timestamps"] = new { start = sessionStartedAtUtc.ToUnixTimeSeconds() };
         }
 
-        if (settings.ShowClassIcon && selectedClass is { AssetUrl.Length: > 0 })
+        var assets = BuildAssets(snapshot, settings);
+        if (assets is not null)
         {
-            activity["assets"] = new
-            {
-                large_image = selectedClass.AssetUrl,
-                large_text = PresenceTextFormatter.BuildTooltipText(snapshot, settings)
-            };
+            activity["assets"] = assets;
         }
 
         await SendCommandAsync(activity, cancellationToken).ConfigureAwait(false);
+    }
+
+    internal static Dictionary<string, object?>? BuildAssets(
+        Aion2RuntimeSnapshot snapshot,
+        PresenceSettings settings)
+    {
+        if (!settings.ShowClassIcon || snapshot.Identity is null)
+        {
+            return null;
+        }
+
+        var selectedClass = Aion2ClassCatalog.Find(snapshot.Identity.ClassId);
+        if (selectedClass is null || string.IsNullOrWhiteSpace(selectedClass.DiscordAssetKey))
+        {
+            return null;
+        }
+
+        // No large_image is intentional: Discord uses the app icon configured in General Information.
+        // The uploaded class Art Asset is shown as the small overlay on top of that app icon.
+        return new Dictionary<string, object?>
+        {
+            ["small_image"] = selectedClass.DiscordAssetKey,
+            ["small_text"] = PresenceTextFormatter.BuildTooltipText(snapshot, settings)
+        };
     }
 
     private static string? LocalizeRegion(string? source) => source?.Trim().ToLowerInvariant() switch

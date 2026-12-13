@@ -128,6 +128,15 @@ AION 2 adapter витягує з підтримуваних повідомлен
 
 За поточним кодом доступні окремі налаштування для імені героя, сервера, локації, Combat Power, Gear Score, фракції, легіона, кількості учасників групи, рівня героя, регіону, іконки класу та таймера. Гра AION 2 і визначений клас є основою присутності. Відсутні дані пропускаються.
 
+### Discord application icon and class overlay — 2026-12-13
+
+- The Discord Application Name and Application Icon are configured once in General Information for the shared application.
+- The Rich Presence payload intentionally omits `large_image`, allowing Discord to use the configured Application Icon as the main activity image.
+- When class-icon display is enabled, the app sends the uploaded class Art Asset key in `assets.small_image` and class/player metadata in `assets.small_text`.
+- Expected lowercase Art Asset keys: `class_gladiator`, `class_templar`, `class_ranger`, `class_assassin`, `class_spiritmaster`, `class_sorcerer`, `class_cleric`, `class_chanter`, and `class_brawler`.
+- NCSOFT CDN URLs are retained only for the local Preview. Brawler's CDN filename is `class_icon_fighter.png`, while its Discord asset key and in-game name remain Brawler.
+- If the keys shown in the Developer Portal differ, update `Aion2ClassCatalog` to match the portal's exact lowercase keys.
+
 Додано пасивне розпізнавання двох конкретних дій активного героя: збирання ресурсів і власного крафту. Вони показуються в окремому рядку Discord лише після відповідних серверних повідомлень. Синтетичні тести не замінюють перевірку в живій Global EU сесії; до такої перевірки не називати ці функції підтвердженими на комп'ютері користувача. Не виводити назви предметів, рецептів або кількість ресурсів.
 
 Для іконки застосунку використовується наявний файл Assets/LiserdiPresence.ico; не створювати арт без потреби.

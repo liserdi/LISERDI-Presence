@@ -1,6 +1,10 @@
 namespace Liserdi.Presence.App;
 
-internal sealed record Aion2Class(string Id, string DisplayName, string AssetUrl);
+internal sealed record Aion2Class(
+    string Id,
+    string DisplayName,
+    string DiscordAssetKey,
+    string AssetUrl);
 
 internal static class Aion2ClassCatalog
 {
@@ -14,12 +18,18 @@ internal static class Aion2ClassCatalog
             ["templar"] = Create("templar", "Темплар"),
             ["ranger"] = Create("ranger", "Стрілець"),
             ["assassin"] = Create("assassin", "Асасин"),
-            ["elementalist"] = Create("elementalist", "Елементаліст"),
+            ["elementalist"] = Create(
+                "elementalist",
+                "Елементаліст",
+                discordAssetKey: "class_spiritmaster"),
             ["sorcerer"] = Create("sorcerer", "Чарівник"),
             ["cleric"] = Create("cleric", "Клірик"),
             ["chanter"] = Create("chanter", "Чародій"),
-            // The wire class is supported, but an official CDN emblem URL has not yet been verified.
-            ["brawler"] = new Aion2Class("brawler", "Боєць", string.Empty)
+            // NCSOFT uses "fighter" in the CDN filename; the in-game class and Discord key are Brawler.
+            ["brawler"] = Create(
+                "brawler",
+                "Боєць",
+                cdnAssetName: "fighter")
         };
 
     public static Aion2Class? Find(string? id)
@@ -29,11 +39,16 @@ internal static class Aion2ClassCatalog
             : null;
     }
 
-    private static Aion2Class Create(string assetName, string displayName)
+    private static Aion2Class Create(
+        string classId,
+        string displayName,
+        string? cdnAssetName = null,
+        string? discordAssetKey = null)
     {
         return new Aion2Class(
-            assetName,
+            classId,
             displayName,
-            $"{AssetBaseUrl}{assetName}.png");
+            discordAssetKey ?? $"class_{classId}",
+            $"{AssetBaseUrl}{cdnAssetName ?? classId}.png");
     }
 }
