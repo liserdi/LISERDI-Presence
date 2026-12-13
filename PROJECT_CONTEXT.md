@@ -5,7 +5,7 @@
 
 ## 1. З чого починати наступний чат
 
-**Стан на 13.12.2026:** у публічному репозиторії опубліковано v0.4.123 з двома Windows x64 варіантами EXE; CI #123 успішний. Головне вікно має три вкладки: «Прев’ю», «Налаштування» та «Діагностика». Поточна правка фіксує вертикальну панель вкладок і вирівнює вміст розділів по центру. Перед висновками про готовність завжди перевіряти фактичний HEAD, останній Actions run та публічний реліз. Візуальну поведінку на реальному Windows-комп’ютері має підтвердити користувач.
+**Стан на 13.12.2026:** у публічному репозиторії опубліковано v0.4.124 з двома Windows x64 варіантами EXE; CI #124 успішний. Після невдалої спроби центрування вмісту відновлюється попереднє компонування. Поточна правка обмежена бічним меню: фіксує його ліву орієнтацію та прибирає прокручування навколо трьох пунктів. Перевірити відображення на Windows після оновлення.
 
 **Discord integration:** shared Application ID is embedded in `DiscordApplication.cs`; players must not enter or provide their own ID.
 
@@ -38,15 +38,15 @@ https://github.com/liserdi/LISERDI-Presence-Releases
 
 Стан публікації перед поточною переробкою UI:
 - Головна гілка: main; не припускати актуальний SHA без перевірки GitHub.
-- Останній перевірений успішний CI перед поточною правкою: run #123, включно з тестами та обома Windows x64 publish варіантами.
-- Останній перевірений публічний реліз: v0.4.123.
-- Self-contained EXE у v0.4.123: приблизно 72,2 MiB; framework-dependent .NET 10 EXE: приблизно 0,87 MiB. Компактний файл вимагає .NET 10 Windows Desktop Runtime x64.
+- Останній перевірений успішний CI перед поточною правкою: run #124, включно з тестами та обома Windows x64 publish варіантами.
+- Останній перевірений публічний реліз: v0.4.124.
+- Self-contained EXE у v0.4.124: приблизно 72,2 MiB; framework-dependent .NET 10 EXE: приблизно 0,87 MiB. Компактний файл вимагає .NET 10 Windows Desktop Runtime x64.
 - Публічний реліз містить обидва сумісні EXE та SHA256SUMS.txt; вихідний код лишається приватним.
 - Автооновлення вибирає компактний файл за наявності Runtime, інакше — самодостатній fallback. Повний live end-to-end тест оновлення на Windows і rollback ще потрібен.
 
 Посилання:
 - CI #119: https://github.com/liserdi/LISERDI-Voice/actions/runs/49017263511
-- Коміт: https://github.com/liserdi/LISERDI-Voice/commit/ddef4743b512be867f2393295230ae846690bd80
+- Коміт: https://github.com/liserdi/LISERDI-Voice/commit/39ab1f111620bd2ca3aee1438ea406057f43c2df
 - Реліз v0.4.119: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.119
 
 Публікація в інший репозиторій використовує GitHub Actions secret з назвою PRESENCE_RELEASES_TOKEN. Він має бути налаштований у приватному репозиторії та мати Contents: read/write лише для LISERDI-Presence-Releases. Ніколи не просити користувача надсилати значення токена в чат і не виводити його у логи.
@@ -411,3 +411,9 @@ Npcap при цьому все одно встановлюється окрем�
 - The tab sidebar uses `TabStripPlacement="Left"` to match the custom WPF template. The header `TabPanel` is no longer hosted in a nested `ScrollViewer`, preventing focus-driven auto-scroll or menu movement.
 - Preview, Settings and Diagnostics use consistent centered content widths. The Preview activity card remains left-aligned internally so it continues to resemble Discord.
 - Only XAML layout/styles and project notes changed; capture, protocol decoding, Discord IPC and update logic remain untouched.
+
+## UI layout correction — 2026-12-13
+
+- MainWindow.xaml is restored to the pre-centering layout (the v0.4.123 layout) with only `TabStripPlacement="Left"` retained to match the WPF sidebar template.
+- App.xaml removes only the ScrollViewer around the three tab headers; its padding is preserved as a TabPanel margin. Other styles and page content remain unchanged.
+- No forced centering or max-width changes remain. Confirm the resulting menu behavior visually on Windows.

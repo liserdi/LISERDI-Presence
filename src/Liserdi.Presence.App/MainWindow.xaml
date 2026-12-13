@@ -61,12 +61,12 @@
                 <ScrollViewer VerticalScrollBarVisibility="Visible"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
-                    <StackPanel Margin="24" MaxWidth="680" HorizontalAlignment="Center">
+                    <StackPanel Margin="24">
 
 
                         <Grid>
                             <Border MaxWidth="680"
-                                    HorizontalAlignment="Stretch"
+                                    HorizontalAlignment="Left"
                                     Background="#2B2D31"
                                     BorderBrush="#202127"
                                     BorderThickness="1"
@@ -134,12 +134,10 @@
                 <ScrollViewer VerticalScrollBarVisibility="Visible"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
-                    <StackPanel Margin="24" MaxWidth="760" HorizontalAlignment="Center">
+                    <StackPanel Margin="24">
                         <TextBlock Text="Налаштування"
                                    FontSize="21"
-                                   FontWeight="SemiBold"
-                                   HorizontalAlignment="Center"
-                                   TextAlignment="Center" />
+                                   FontWeight="SemiBold" />
 
 
                         
@@ -154,19 +152,15 @@
                                 <TextBlock Text="ВИДИМІСТЬ У DISCORD"
                                            FontSize="10"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}"
-                                           HorizontalAlignment="Center"
-                                           TextAlignment="Center" />
+                                           Foreground="{StaticResource MutedBrush}" />
                                 <TextBlock Text="Увімкни лише ті поля, якими хочеш ділитися."
                                            FontSize="14"
                                            FontWeight="SemiBold"
-                                           TextAlignment="Center"
                                            Margin="0,8,0,4" />
                                 <TextBlock Text="Гра та клас додаються автоматично. Іконку й таймер можна вмикати окремо."
                                            FontSize="11"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
-                                           TextAlignment="Center"
                                            Margin="0,0,0,12" />
                                 <UniformGrid Columns="2">
                                     <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я героя" />
@@ -189,20 +183,17 @@
                                 <Button Content="Зберегти налаштування"
                                         Click="SaveSettings_Click"
                                         Style="{StaticResource PrimaryButtonStyle}"
-                                        HorizontalAlignment="Center"
+                                        HorizontalAlignment="Left"
                                         Padding="20,10"
                                         Margin="0,17,0,0" />
                                 <TextBlock x:Name="SettingsSaveStatusText"
                                            FontSize="11"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
-                                           TextAlignment="Center"
-                                           HorizontalAlignment="Center"
                                            Margin="0,8,0,0" />
                                 <TextBlock Text="Налаштування зберігаються локально на цьому комп’ютері."
                                            FontSize="11"
                                            Foreground="{StaticResource MutedBrush}"
-                                           TextAlignment="Center"
                                            Margin="0,9,0,0" />
                             </StackPanel>
                         </Border>
@@ -217,28 +208,22 @@
                                 <TextBlock Text="АВТОЗАПУСК WINDOWS"
                                            FontSize="10"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}"
-                                           HorizontalAlignment="Center"
-                                           TextAlignment="Center" />
+                                           Foreground="{StaticResource MutedBrush}" />
                                 <CheckBox x:Name="StartWithWindowsCheckBox"
                                           Content="Запускати LISERDI Presence разом із Windows"
                                           Checked="StartWithWindows_Changed"
                                           Unchecked="StartWithWindows_Changed"
-                                          HorizontalAlignment="Center"
                                           Margin="0,12,0,0" />
                                 <TextBlock x:Name="StartupStatusText"
                                            Text="Перевіряю налаштування автозапуску…"
                                            FontSize="12"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
-                                           TextAlignment="Center"
-                                           HorizontalAlignment="Center"
                                            Margin="0,8,0,0" />
                                 <TextBlock Text="Параметр зберігається одразу після перемикання. Після входу у Windows програма відкривається приховано в треї."
                                            FontSize="11"
                                            Foreground="{StaticResource MutedBrush}"
                                            TextWrapping="Wrap"
-                                           TextAlignment="Center"
                                            Margin="0,7,0,0" />
                             </StackPanel>
                         </Border>
@@ -253,27 +238,21 @@
                                 <TextBlock Text="ОНОВЛЕННЯ"
                                            FontSize="10"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}"
-                                           HorizontalAlignment="Center"
-                                           TextAlignment="Center" />
+                                           Foreground="{StaticResource MutedBrush}" />
                                 <TextBlock Text="Перевірка нових версій"
                                            FontSize="14"
                                            FontWeight="SemiBold"
-                                           TextAlignment="Center"
                                            Margin="0,8,0,0" />
                                 <TextBlock Text="Оновлення не завантажується без твоєї згоди. Після підтвердження програма сама встановить його та перезапуститься."
                                            FontSize="11"
                                            Foreground="{StaticResource MutedBrush}"
                                            TextWrapping="Wrap"
-                                           TextAlignment="Center"
                                            Margin="0,6,0,0" />
                                 <TextBlock x:Name="UpdateStatusText"
                                            Text="Перевіряю наявність оновлень…"
                                            FontSize="12"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
-                                           TextAlignment="Center"
-                                           HorizontalAlignment="Center"
                                            Margin="0,6,0,12" />
                                 
                                 
@@ -283,7 +262,7 @@
                                              Maximum="100"
                                              Visibility="Collapsed"
                                              Margin="0,0,0,12" />
-                                <WrapPanel HorizontalAlignment="Center">
+                                <WrapPanel>
                                     <Button x:Name="CheckUpdatesButton"
                                             Content="Перевірити оновлення"
                                             Click="CheckUpdates_Click"
@@ -304,49 +283,49 @@
                 <ScrollViewer VerticalScrollBarVisibility="Visible"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
-                    <StackPanel Margin="24" MaxWidth="760" HorizontalAlignment="Center">
-                        <TextBlock Text="Стан компонентів" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,16" />
+                    <StackPanel Margin="24">
+                        <TextBlock Text="Стан компонентів" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                             <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,8,8">
                                 <StackPanel>
-                                    <TextBlock Text="КЛІЄНТ AION 2" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" TextAlignment="Center" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                    <TextBlock Text="КЛІЄНТ AION 2" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                         <TextBlock x:Name="GameClientStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                                        <TextBlock x:Name="GameClientStatusText" Text="Очікую клієнт AION 2" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                        <TextBlock x:Name="GameClientStatusText" Text="Очікую клієнт AION 2" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
                             <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="8,0,0,8">
                                 <StackPanel>
-                                    <TextBlock Text="DISCORD DESKTOP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" TextAlignment="Center" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                    <TextBlock Text="DISCORD DESKTOP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                         <TextBlock x:Name="DiscordStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                                        <TextBlock x:Name="DiscordStatusText" Text="Очікую Discord Desktop" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                        <TextBlock x:Name="DiscordStatusText" Text="Очікую Discord Desktop" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
                             <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,8,8,0">
                                 <StackPanel>
-                                    <TextBlock Text=".NET 10 DESKTOP RUNTIME x64" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" TextAlignment="Center" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                    <TextBlock Text=".NET 10 DESKTOP RUNTIME x64" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                         <TextBlock x:Name="DotNetRuntimeStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                                        <TextBlock x:Name="DotNetRuntimeStatusText" Text="Перевіряю .NET 10 Desktop Runtime…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                        <TextBlock x:Name="DotNetRuntimeStatusText" Text="Перевіряю .NET 10 Desktop Runtime…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <TextBlock FontSize="11" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,8,0,0">
+                                    <TextBlock FontSize="11" Margin="27,8,0,0">
                                         <Hyperlink NavigateUri="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" RequestNavigate="OpenDeveloperPortal">Завантажити .NET 10 Desktop Runtime x64</Hyperlink>
                                     </TextBlock>
                                 </StackPanel>
                             </Border>
                             <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="8,8,0,0">
                                 <StackPanel>
-                                    <TextBlock Text="NPCAP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" TextAlignment="Center" />
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                    <TextBlock Text="NPCAP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                         <TextBlock x:Name="NpcapStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                                        <TextBlock x:Name="NpcapStatusText" Text="Перевіряю Npcap…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                                        <TextBlock x:Name="NpcapStatusText" Text="Перевіряю Npcap…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <TextBlock FontSize="11" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,8,0,0">
+                                    <TextBlock FontSize="11" Margin="27,8,0,0">
                                         <Hyperlink NavigateUri="https://npcap.com/#download" RequestNavigate="OpenDeveloperPortal">Завантажити Npcap</Hyperlink>
                                     </TextBlock>
                                 </StackPanel>
@@ -362,20 +341,16 @@
                                 <TextBlock Text="РЕЖИМ РОЗРОБНИКА"
                                            FontSize="10"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}"
-                                           HorizontalAlignment="Center"
-                                           TextAlignment="Center" />
+                                           Foreground="{StaticResource MutedBrush}" />
                                 <CheckBox x:Name="DeveloperModeCheckBox"
                                           Content="Режим розробника"
                                           Checked="DeveloperMode_Changed"
                                           Unchecked="DeveloperMode_Changed"
-                                          HorizontalAlignment="Center"
                                           Margin="0,10,0,0" />
                                 <TextBlock Text="Показує технічні дані для пошуку помилок. Звичайному гравцю вмикати не потрібно."
                                            FontSize="11"
                                            Foreground="{StaticResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
-                                           TextAlignment="Center"
                                            Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
@@ -464,8 +439,7 @@
                    Text="LISERDI Presence"
                    FontSize="10"
                    Foreground="{StaticResource MutedBrush}"
-                   HorizontalAlignment="Center"
-                   TextAlignment="Center"
+                   HorizontalAlignment="Right"
                    Margin="0,10,2,0" />
     </Grid>
 </Window>

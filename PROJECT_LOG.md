@@ -5,12 +5,12 @@
 - Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
 - `main` is the single active integration branch; use the live branch ref and workflow history as the source of truth.
 - Product version is generated at publish time as **0.4.<GitHub Actions run number>**; the source project retains 0.4.0 as its local development default.
-- Latest verified CI before the 2026-12-13 additions: Windows build run **#123**, successful.
-- Latest public release before the 2026-12-13 additions: [v0.4.123](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.123).
-- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/download/v0.4.123/LISERDI-Presence.exe).
-- EXE size: 75,711,933 bytes (~72.2 MiB); compact .NET 10 variant: 913,022 bytes (~0.87 MiB). Both assets were published in v0.4.123.
-- CI #119: https://github.com/liserdi/LISERDI-Voice/actions/runs/49088736744
-- Base commit: `ddef4743b512be867f2393295230ae846690bd80`.
+- Latest verified CI before the 2026-12-13 additions: Windows build run **#124**, successful.
+- Latest public release before the 2026-12-13 additions: [v0.4.124](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.124).
+- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/download/v0.4.124/LISERDI-Presence.exe).
+- EXE size: 75,712,006 bytes (~72.2 MiB); compact .NET 10 variant: 913,022 bytes (~0.87 MiB). Both assets were published in v0.4.124.
+- CI #119: https://github.com/liserdi/LISERDI-Voice/actions/runs/49089904568
+- Base commit: `39ab1f111620bd2ca3aee1438ea406057f43c2df`.
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
 - CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC, real Gear Score roster matching, and actual Discord class-image rendering remain manual validation items.
 
@@ -476,12 +476,12 @@ Project: src/Liserdi.Presence.Aion2.
 
 ## Release highlights
 
-- Зафіксовано ліву панель навігації: три вкладки більше не прокручуються та не зміщуються під час перемикання. Вміст основних розділів має спільну максимальну ширину й центральне вирівнювання.
+- Відновлено попереднє компонування вмісту без примусового центрування. Для бічного меню залишено лише точкове виправлення: прибрано прокручуваний контейнер навколо трьох вкладок.
 - Спрощено головне вікно до трьох вкладок: «Прев’ю», «Налаштування» та «Діагностика»; прибрано напис LOCAL-FIRST і зайві пояснення.
 - Перевірки клієнта AION 2, Discord Desktop, .NET 10 Desktop Runtime x64 та Npcap зібрано в окремій вкладці «Діагностика».
 - У «Налаштуваннях» залишено видимість полів Discord, автозапуск Windows та оновлення; пояснювальний блок підключення Discord прибрано.
 - Попередній перегляд скорочено до самої картки активності Discord; таймер не займає місце до визначення героя.
-- Вирівняно область вкладок і прокручування, щоб перемикання між розділами не змінювало ширину/позицію заголовків.
+- Усунуто прокручуваний контейнер навколо трьох пунктів меню; навігація працює як фіксована ліва панель.
 - Підтвердження збереження налаштувань тепер показується безпосередньо у вкладці «Налаштування».
 - Додано необов’язкове відображення назви легіона з `profile.regionName`; сумнівні регіональні коди та порожні значення пропускаються.
 - Додано ручний локальний збір метаданих протоколу в Developer Mode: opcode, довжина кадру, кількість і часові мітки; без збереження вмісту пакетів, IP чи імен.
@@ -516,9 +516,9 @@ Project: src/Liserdi.Presence.Aion2.
 - CI build, tests, publishing and the resulting public release must be verified before sharing an updated executable. A visual check on the user's Windows desktop is still required.
 
 
-## Tab navigation and visual alignment — 2026-12-13
+## Visual rollback and navigation-only correction — 2026-12-13
 
-- Fixed the tab strip orientation to `Left`, matching the custom sidebar template.
-- Removed the nested scrolling container around the tab headers. With three fixed destinations, the sidebar remains static and selection can no longer auto-scroll the menu.
-- Centered the content area in Preview, Settings and Diagnostics with consistent maximum widths; centered section titles, status cards and primary controls while preserving Discord-like left alignment inside the Preview activity card.
-- No game capture, Discord IPC, update, settings persistence or presence formatting logic changed.
+- Reverted the over-broad centering changes from commit `39ab1f1` and restored the known-good page layout from v0.4.123.
+- Kept only the narrow navigation changes: the tab strip is explicitly left-oriented to match the custom WPF template, and the ScrollViewer around the three fixed tab headers is removed. Its spacing is retained as a margin.
+- No page cards, text alignment, content widths, status indicators, or button positions are force-centered.
+- This is a layout-only correction. A visual check on the user's Windows desktop is still needed to confirm the menu no longer shifts.
