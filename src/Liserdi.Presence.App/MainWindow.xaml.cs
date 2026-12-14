@@ -36,6 +36,7 @@ public partial class MainWindow : Window
     private DateTimeOffset? _gameNotRunningSinceUtc;
     private DateTimeOffset? _gameProcessDetectedAtUtc;
     private DateTimeOffset? _discordConnectedSinceUtc;
+    private DateTimeOffset? _lastProtocolRecordAtUtc;
     private bool _updateCheckInProgress;
     private bool _isClosing;
     private bool _allowClose;
@@ -109,10 +110,11 @@ public partial class MainWindow : Window
         {
             await RefreshDiscordAsync();
             UpdatePreview();
+            UpdateDataSyncLed();
         };
 
         _runtime.SnapshotChanged += OnRuntimeSnapshotChanged;
-        _runtime.ProtocolRecordObserved += _protocolObservations.Record;
+        _runtime.ProtocolRecordObserved += OnProtocolRecordObserved;
 
         Loaded += async (_, _) =>
         {
@@ -155,7 +157,7 @@ public partial class MainWindow : Window
             _discordTimer.Stop();
             _lifetime.Cancel();
             _runtime.SnapshotChanged -= OnRuntimeSnapshotChanged;
-            _runtime.ProtocolRecordObserved -= _protocolObservations.Record;
+            _runtime.ProtocolRecordObserved -= OnProtocolRecordObserved;
             if (_protocolObservations.IsRecording)
             {
                 try
@@ -267,6 +269,55 @@ public partial class MainWindow : Window
         _allowClose = true;
         _trayIcon.Visible = false;
         Close();
+    }
+
+    private void OnProtocolRecordObserved(ushort opcode, int frameLength, DateTimeOffset observedAtUtc)
+    {
+        _protocolObservations.Record(opcode, frameLength, observedAtUtc);
+        _lastProtocolRecordAtUtc = observedAtUtc;
+        if (!_isClosing)
+        {
+            _ = Dispatcher.InvokeAsync(UpdateDataSyncLed);
+        }
+    }
+
+    private void UpdateDataSyncLed()
+    {
+        if (_isClosing || !IsLoaded)
+        {
+            return;
+        }
+
+        var capture = _snapshot.CaptureStatus;
+        if (capture.State is Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Error
+            or Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Stopped
+            || !Liserdi.Presence.Aion2.Capture.NpcapCaptureService.IsNpcapInstalled()
+            || _gameProcessDetectedAtUtc is null)
+        {
+            DataSyncLed.Fill = new SolidColorBrush(MediaColor.FromRgb(239, 68, 68));
+            DataSyncLed.ToolTip = capture.State == Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Error
+                ? "Немає зв’язку: помилка захоплення Npcap."
+                : "Немає зв’язку з клієнтом AION 2.";
+            return;
+        }
+
+        var lastDataAt = _lastProtocolRecordAtUtc ?? _gameProcessDetectedAtUtc.Value;
+        var silence = DateTimeOffset.UtcNow - lastDataAt;
+        if (silence <= TimeSpan.FromSeconds(25))
+        {
+            DataSyncLed.Fill = new SolidColorBrush(MediaColor.FromRgb(34, 197, 94));
+            DataSyncLed.ToolTip = "Синхронізація даних працює.";
+        }
+        else if (silence <= TimeSpan.FromSeconds(60))
+        {
+            DataSyncLed.Fill = new SolidColorBrush(MediaColor.FromRgb(234, 179, 8));
+            DataSyncLed.ToolTip = "Дані давно не оновлювалися. Перевіряю з’єднання…";
+        }
+        else
+        {
+            DataSyncLed.Fill = new SolidColorBrush(MediaColor.FromRgb(239, 68, 68));
+            DataSyncLed.ToolTip = "Зв’язок втрачено: дані AION 2 не надходять понад хвилину.";
+        }
     }
 
     private void OnRuntimeSnapshotChanged(Aion2RuntimeSnapshot snapshot)

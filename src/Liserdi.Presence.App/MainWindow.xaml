@@ -114,11 +114,25 @@
                             </Border>
                         </Grid>
 
-                        <StackPanel Margin="0,22,0,10">
-                            <TextBlock Text="Попередній перегляд Discord" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="Так інші бачитимуть твою активність у Discord."
-                                       FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
-                        </StackPanel>
+                        <Grid Margin="0,22,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Попередній перегляд Discord" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="Так інші бачитимуть твою активність у Discord."
+                                           FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Ellipse x:Name="DataSyncLed"
+                                     Grid.Column="1"
+                                     Width="11"
+                                     Height="11"
+                                     Fill="#808080"
+                                     VerticalAlignment="Center"
+                                     Margin="14,0,3,0"
+                                     ToolTip="Очікую дані AION 2" />
+                        </Grid>
                         <Border CornerRadius="18" Padding="22" Margin="0,0,0,4">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">

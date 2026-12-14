@@ -463,3 +463,12 @@ Npcap при цьому все одно встановлюється окрем�
 - Discord visibility checkboxes are on the same page and save/apply immediately. Rapid changes are serialized before writing settings.json, preventing overlapping temporary-file writes.
 - Windows startup and update actions remain available on the main page. Detailed diagnostics and Developer Mode remain on their own tab.
 - No capture, protocol parsing, API or Discord IPC behavior was changed.
+
+
+## Data synchronization LED — 2026-12-14
+
+- Added a small round LED next to the Discord preview heading.
+- Green: a recognized AION 2 protocol record arrived within 25 seconds.
+- Yellow: no recognized record for 25–60 seconds.
+- Red: Npcap stopped/error/not installed, AION 2 process not detected, or no recognized records for over 60 seconds.
+- Tooltip explains the current state. UI updates on protocol records and the regular UI refresh cycle.
