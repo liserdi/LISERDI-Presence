@@ -287,6 +287,7 @@ public partial class MainWindow : Window
         }
 
         _snapshot = snapshot;
+        UpdateNpcapCaptureStatus();
         UpdatePreview();
         if (_settings.DeveloperMode && DeveloperDiagnosticsExpander.IsExpanded)
         {
@@ -305,15 +306,54 @@ public partial class MainWindow : Window
                 ? ".NET 10 Desktop Runtime x64 встановлено · доступні компактні оновлення."
                 : ".NET 10 Desktop Runtime x64 не встановлено · оновлення завантажуватимуться повним EXE.");
 
-        var npcapInstalled = Liserdi.Presence.Aion2.Capture.NpcapCaptureService.IsNpcapInstalled();
-        SetHealthIndicator(
-            NpcapStatusIcon,
-            NpcapStatusText,
-            npcapInstalled,
-            npcapInstalled
-                ? "Npcap встановлено."
-                : "Npcap не встановлено · визначення ігрової сесії недоступне.",
-            error: !npcapInstalled);
+        UpdateNpcapCaptureStatus();
+    }
+
+    private void UpdateNpcapCaptureStatus()
+    {
+        var installed = Liserdi.Presence.Aion2.Capture.NpcapCaptureService.IsNpcapInstalled();
+        if (!installed)
+        {
+            SetHealthIndicator(
+                NpcapStatusIcon,
+                NpcapStatusText,
+                ready: false,
+                "Npcap не встановлено · захоплення трафіку недоступне.",
+                error: true);
+            return;
+        }
+
+        var capture = _snapshot.CaptureStatus;
+        switch (capture.State)
+        {
+            case Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Capturing:
+                SetHealthIndicator(NpcapStatusIcon, NpcapStatusText, true, "Захоплення трафіку AION 2 активне.");
+                break;
+            case Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Listening:
+                SetHealthIndicator(NpcapStatusIcon, NpcapStatusText, true, "Слухаю мережу · очікую AION 2.");
+                break;
+            case Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Starting:
+                SetHealthIndicator(NpcapStatusIcon, NpcapStatusText, false, "Npcap запускається…");
+                break;
+            case Liserdi.Presence.Aion2.Capture.NpcapCaptureState.Error:
+                SetHealthIndicator(
+                    NpcapStatusIcon,
+                    NpcapStatusText,
+                    ready: false,
+                    string.IsNullOrWhiteSpace(capture.Message)
+                        ? "Npcap встановлено, але захоплення не запустилося."
+                        : capture.Message,
+                    error: true);
+                break;
+            default:
+                SetHealthIndicator(
+                    NpcapStatusIcon,
+                    NpcapStatusText,
+                    ready: false,
+                    "Npcap встановлено · очікую запуску.",
+                    neutral: true);
+                break;
+        }
     }
 
     private void MainTabs_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
