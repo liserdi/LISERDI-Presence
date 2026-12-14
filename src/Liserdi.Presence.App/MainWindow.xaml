@@ -220,54 +220,7 @@
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
                     <StackPanel Margin="24">
-                        <TextBlock Text="Стан компонентів" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16" />
-                        <Grid>
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                            <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,8,8">
-                                <StackPanel>
-                                    <TextBlock Text="КЛІЄНТ AION 2" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="GameClientStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                                        <TextBlock x:Name="GameClientStatusText" Text="Очікую клієнт AION 2" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="8,0,0,8">
-                                <StackPanel>
-                                    <TextBlock Text="DISCORD DESKTOP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="DiscordStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                                        <TextBlock x:Name="DiscordStatusText" Text="Очікую Discord Desktop" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,8,8,0">
-                                <StackPanel>
-                                    <TextBlock Text=".NET 10 DESKTOP RUNTIME x64" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="DotNetRuntimeStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                                        <TextBlock x:Name="DotNetRuntimeStatusText" Text="Перевіряю .NET 10 Desktop Runtime…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <TextBlock FontSize="11" Margin="27,8,0,0">
-                                        <Hyperlink NavigateUri="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" RequestNavigate="OpenDeveloperPortal">Завантажити .NET 10 Desktop Runtime x64</Hyperlink>
-                                    </TextBlock>
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="8,8,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="NPCAP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="NpcapStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
-                                        <TextBlock x:Name="NpcapStatusText" Text="Перевіряю Npcap…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <TextBlock FontSize="11" Margin="27,8,0,0">
-                                        <Hyperlink NavigateUri="https://npcap.com/#download" RequestNavigate="OpenDeveloperPortal">Завантажити Npcap</Hyperlink>
-                                    </TextBlock>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-<Border Background="{StaticResource SurfaceBrush}"
+                        <Border Background="{StaticResource SurfaceBrush}"
                                 BorderBrush="{StaticResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="13"
