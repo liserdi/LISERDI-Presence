@@ -57,228 +57,164 @@
                     VerticalContentAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
                     TabStripPlacement="Left">
-            <TabItem Header="Прев’ю">
-                <Grid MinHeight="520" Background="#F1F3F8">
-                    <Border Margin="24"
-                            CornerRadius="22">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#F0F1F7" Offset="0" />
-                                <GradientStop Color="#E7EAF3" Offset="1" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-
-                        <Border Margin="32"
-                                MinHeight="248"
-                                VerticalAlignment="Center"
-                                Background="#2B2D31"
-                                BorderBrush="#202127"
-                                BorderThickness="1"
-                                CornerRadius="20"
-                                Padding="34">
-                            <Grid VerticalAlignment="Center">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <Border x:Name="PreviewClassImageBorder"
-                                        Width="112"
-                                        Height="112"
-                                        CornerRadius="20"
-                                        Background="#3A3D44"
-                                        Padding="5"
-                                        VerticalAlignment="Center">
-                                    <Image x:Name="PreviewClassImage"
-                                           Source="Assets/LiserdiPresence.ico"
-                                           Stretch="Uniform"
-                                           Width="102"
-                                           Height="102" />
-                                </Border>
-
-                                <StackPanel Grid.Column="1"
-                                            Margin="24,0,0,0"
-                                            VerticalAlignment="Center">
-                                    <TextBlock Text="AION 2"
-                                               FontSize="23"
-                                               FontWeight="Bold"
-                                               Foreground="White" />
-                                    <TextBlock x:Name="PreviewClassText"
-                                               Text="Клас визначиться автоматично"
-                                               FontSize="16"
-                                               FontWeight="SemiBold"
-                                               Foreground="White"
-                                               TextWrapping="Wrap"
-                                               Margin="0,9,0,0" />
-                                    <TextBlock x:Name="PreviewActivityText"
-                                               Text=""
-                                               Visibility="Collapsed"
-                                               FontSize="14"
-                                               Foreground="#DBDEE3"
-                                               TextWrapping="Wrap"
-                                               Margin="0,8,0,0" />
-                                    <TextBlock x:Name="PreviewSessionTimeText"
-                                               Visibility="Collapsed"
-                                               Text=""
-                                               FontSize="12"
-                                               Foreground="#B5BAC1"
-                                               Margin="0,16,0,0" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </Border>
-                </Grid>
-            </TabItem>
-
-            <TabItem Header="Налаштування">
-                <ScrollViewer VerticalScrollBarVisibility="Visible"
+            <TabItem Header="Головна">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
                     <StackPanel Margin="24">
-                        <TextBlock Text="Налаштування"
-                                   FontSize="21"
-                                   FontWeight="SemiBold" />
+                        <StackPanel Margin="0,0,0,14">
+                            <TextBlock Text="Стан підключення" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="Основні компоненти LISERDI Presence та AION 2."
+                                       FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,8,8">
+                                <StackPanel>
+                                    <TextBlock Text="КЛІЄНТ AION 2" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <TextBlock x:Name="GameClientStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                                        <TextBlock x:Name="GameClientStatusText" Text="Очікую клієнт AION 2" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="8,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="DISCORD DESKTOP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <TextBlock x:Name="DiscordStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                                        <TextBlock x:Name="DiscordStatusText" Text="Очікую Discord Desktop" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,8,8,0">
+                                <StackPanel>
+                                    <TextBlock Text=".NET 10 DESKTOP RUNTIME x64" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <TextBlock x:Name="DotNetRuntimeStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                                        <TextBlock x:Name="DotNetRuntimeStatusText" Text="Перевіряю .NET 10 Desktop Runtime…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="11" Margin="27,8,0,0">
+                                        <Hyperlink NavigateUri="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" RequestNavigate="OpenDeveloperPortal">Завантажити .NET 10 Desktop Runtime x64</Hyperlink>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="16" Margin="8,8,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="NPCAP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <TextBlock x:Name="NpcapStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                                        <TextBlock x:Name="NpcapStatusText" Text="Перевіряю Npcap…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="11" Margin="27,8,0,0">
+                                        <Hyperlink NavigateUri="https://npcap.com/#download" RequestNavigate="OpenDeveloperPortal">Завантажити Npcap</Hyperlink>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
 
+                        <StackPanel Margin="0,22,0,10">
+                            <TextBlock Text="Попередній перегляд Discord" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="Так інші бачитимуть твою активність у Discord."
+                                       FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Border CornerRadius="18" Padding="22" Margin="0,0,0,4">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#F0F1F7" Offset="0" />
+                                    <GradientStop Color="#E5E9F2" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border MaxWidth="820" MinHeight="194" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Background="#2B2D31" BorderBrush="#202127" BorderThickness="1" CornerRadius="18" Padding="30">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <Border x:Name="PreviewClassImageBorder" Width="104" Height="104" CornerRadius="19"
+                                            Background="#3A3D44" Padding="5" VerticalAlignment="Center">
+                                        <Image x:Name="PreviewClassImage" Source="Assets/LiserdiPresence.ico"
+                                               Stretch="Uniform" Width="94" Height="94" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="22,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="AION 2" FontSize="22" FontWeight="Bold" Foreground="White" />
+                                        <TextBlock x:Name="PreviewClassText" Text="Клас визначиться автоматично"
+                                                   FontSize="16" FontWeight="SemiBold" Foreground="White"
+                                                   TextWrapping="Wrap" Margin="0,8,0,0" />
+                                        <TextBlock x:Name="PreviewActivityText" Text="" Visibility="Collapsed"
+                                                   FontSize="14" Foreground="#DBDEE3" TextWrapping="Wrap" Margin="0,7,0,0" />
+                                        <TextBlock x:Name="PreviewSessionTimeText" Visibility="Collapsed" Text=""
+                                                   FontSize="12" Foreground="#B5BAC1" Margin="0,14,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Border>
 
-                        
-
-                        <Border Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="13"
-                                Padding="18"
-                                Margin="0,14,0,0">
+                        <StackPanel Margin="0,20,0,10">
+                            <TextBlock Text="Налаштування активності" FontSize="20" FontWeight="SemiBold" />
+                            <TextBlock Text="Перемикай потрібні поля — зміни застосовуються та зберігаються автоматично."
+                                       FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="13" Padding="18">
                             <StackPanel>
-                                <TextBlock Text="ВИДИМІСТЬ У DISCORD"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}" />
-                                <TextBlock Text="Увімкни лише ті поля, якими хочеш ділитися."
-                                           FontSize="14"
-                                           FontWeight="SemiBold"
-                                           Margin="0,8,0,4" />
-                                <TextBlock Text="Гра та клас додаються автоматично. Іконку й таймер можна вмикати окремо."
-                                           FontSize="11"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,0,0,12" />
-                                <UniformGrid Columns="2">
-                                    <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я героя" />
-                                    <CheckBox x:Name="ShowServerCheckBox" Content="Сервер" />
-                                    <CheckBox x:Name="ShowLocationCheckBox" Content="Локація" />
-                                    <CheckBox x:Name="ShowCombatPowerCheckBox" Content="CP (Combat Power)" />
-                                    <CheckBox x:Name="ShowItemLevelCheckBox"
-                                              Content="GS (Gear Score)"
-                                              ToolTip="Показує Gear Score. Якщо профільне значення недоступне, використовується значення з групового списку лише за точного збігу персонажа." />
-                                    <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" />
-                                    <CheckBox x:Name="ShowLegionCheckBox" Content="Легіон" ToolTip="Показує назву легіона, якщо NCSOFT повертає її у відкритому профілі персонажа." />
-                                    <CheckBox x:Name="ShowPartySizeCheckBox"
-                                              Content="Кількість гравців у групі"
-                                              ToolTip="Показує кількість учасників з розпізнаного повідомлення групи. Максимальна кількість місць наразі невідома." />
-                                    <CheckBox x:Name="ShowCharacterLevelCheckBox" Content="Рівень героя" />
-                                    <CheckBox x:Name="ShowRegionCheckBox" Content="Регіон сервера" />
-                                    <CheckBox x:Name="ShowClassIconCheckBox" Content="Іконка класу" />
-                                    <CheckBox x:Name="ShowSessionTimerCheckBox" Content="Таймер сесії" />
+                                <TextBlock Text="ВИДИМІСТЬ У DISCORD" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                <UniformGrid Columns="2" Margin="0,12,0,0">
+                                    <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я героя" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowServerCheckBox" Content="Сервер" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowLocationCheckBox" Content="Локація" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowCombatPowerCheckBox" Content="CP (Combat Power)" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowItemLevelCheckBox" Content="GS (Gear Score)" ToolTip="Показує Gear Score. Якщо профільне значення недоступне, використовується значення з групового списку лише за точного збігу персонажа." Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowFactionCheckBox" Content="Фракція" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowLegionCheckBox" Content="Легіон" ToolTip="Показує назву легіона, якщо NCSOFT повертає її у відкритому профілі персонажа." Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowPartySizeCheckBox" Content="Кількість гравців у групі" ToolTip="Показує кількість учасників з розпізнаного повідомлення групи. Максимальна кількість місць наразі невідома." Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowCharacterLevelCheckBox" Content="Рівень героя" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowRegionCheckBox" Content="Регіон сервера" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowClassIconCheckBox" Content="Іконка класу" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
+                                    <CheckBox x:Name="ShowSessionTimerCheckBox" Content="Таймер сесії" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
                                 </UniformGrid>
-                                <Button Content="Зберегти налаштування"
-                                        Click="SaveSettings_Click"
-                                        Style="{StaticResource PrimaryButtonStyle}"
-                                        HorizontalAlignment="Left"
-                                        Padding="20,10"
-                                        Margin="0,17,0,0" />
-                                <TextBlock x:Name="SettingsSaveStatusText"
-                                           FontSize="11"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,8,0,0" />
-                                <TextBlock Text="Налаштування зберігаються локально на цьому комп’ютері."
-                                           FontSize="11"
-                                           Foreground="{StaticResource MutedBrush}"
-                                           Margin="0,9,0,0" />
+                                <TextBlock x:Name="SettingsSaveStatusText" Text="Зміни зберігаються автоматично."
+                                           FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap" Margin="0,10,0,0" />
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="13"
-                                Padding="18"
-                                Margin="0,14,0,0">
-                            <StackPanel>
-                                <TextBlock Text="АВТОЗАПУСК WINDOWS"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}" />
-                                <CheckBox x:Name="StartWithWindowsCheckBox"
-                                          Content="Запускати LISERDI Presence разом із Windows"
-                                          Checked="StartWithWindows_Changed"
-                                          Unchecked="StartWithWindows_Changed"
-                                          Margin="0,12,0,0" />
-                                <TextBlock x:Name="StartupStatusText"
-                                           Text="Перевіряю налаштування автозапуску…"
-                                           FontSize="12"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,8,0,0" />
-                                <TextBlock Text="Параметр зберігається одразу після перемикання. Після входу у Windows програма відкривається приховано в треї."
-                                           FontSize="11"
-                                           Foreground="{StaticResource MutedBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,7,0,0" />
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="13"
-                                Padding="18"
-                                Margin="0,14,0,0">
-                            <StackPanel>
-                                <TextBlock Text="ОНОВЛЕННЯ"
-                                           FontSize="10"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}" />
-                                <TextBlock Text="Перевірка нових версій"
-                                           FontSize="14"
-                                           FontWeight="SemiBold"
-                                           Margin="0,8,0,0" />
-                                <TextBlock Text="Оновлення не завантажується без твоєї згоди. Після підтвердження програма сама встановить його та перезапуститься."
-                                           FontSize="11"
-                                           Foreground="{StaticResource MutedBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,6,0,0" />
-                                <TextBlock x:Name="UpdateStatusText"
-                                           Text="Перевіряю наявність оновлень…"
-                                           FontSize="12"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,6,0,12" />
-                                
-                                
-                                <ProgressBar x:Name="UpdateProgressBar"
-                                             Height="7"
-                                             Minimum="0"
-                                             Maximum="100"
-                                             Visibility="Collapsed"
-                                             Margin="0,0,0,12" />
-                                <WrapPanel>
-                                    <Button x:Name="CheckUpdatesButton"
-                                            Content="Перевірити оновлення"
-                                            Click="CheckUpdates_Click"
-                                            Padding="16,9"
-                                            Margin="0,0,9,0" />
-                                </WrapPanel>
-                            </StackPanel>
-                        </Border>
-
-                        
-
-                        
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1" CornerRadius="13" Padding="18" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="АВТОЗАПУСК WINDOWS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <CheckBox x:Name="StartWithWindowsCheckBox" Content="Запускати LISERDI Presence разом із Windows"
+                                              Checked="StartWithWindows_Changed" Unchecked="StartWithWindows_Changed" Margin="0,12,0,0" />
+                                    <TextBlock x:Name="StartupStatusText" Text="Перевіряю налаштування автозапуску…"
+                                               FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap" Margin="0,8,0,0" />
+                                    <TextBlock Text="Після входу у Windows програма відкривається приховано в треї."
+                                               FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               TextWrapping="Wrap" Margin="0,7,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1" CornerRadius="13" Padding="18" Margin="8,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="ОНОВЛЕННЯ" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="Перевірка нових версій" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                    <TextBlock Text="Оновлення завантажується лише після твого підтвердження."
+                                               FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                    <TextBlock x:Name="UpdateStatusText" Text="Перевіряю наявність оновлень…"
+                                               FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                               TextWrapping="Wrap" Margin="0,6,0,12" />
+                                    <ProgressBar x:Name="UpdateProgressBar" Height="7" Minimum="0" Maximum="100"
+                                                 Visibility="Collapsed" Margin="0,0,0,12" />
+                                    <Button x:Name="CheckUpdatesButton" Content="Перевірити оновлення"
+                                            Click="CheckUpdates_Click" Padding="16,9" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
-        
+
             <TabItem Header="Діагностика">
                 <ScrollViewer VerticalScrollBarVisibility="Visible"
                               HorizontalScrollBarVisibility="Disabled"

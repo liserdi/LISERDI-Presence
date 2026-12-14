@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Threading;
 using System.IO;
 using System.Globalization;
 using System.Windows;
@@ -26,6 +27,7 @@ public partial class MainWindow : Window
     private readonly ProtocolObservationCollector _protocolObservations = new();
     private readonly DispatcherTimer _discordTimer;
     private readonly CancellationTokenSource _lifetime = new();
+    private readonly SemaphoreSlim _settingsSaveGate = new(1, 1);
     private readonly Forms.NotifyIcon _trayIcon;
     private readonly bool _startInTray;
     private PresenceSettings _settings;
@@ -316,7 +318,7 @@ public partial class MainWindow : Window
 
     private void MainTabs_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (!ReferenceEquals(sender, MainTabs) || _isClosing || !IsLoaded || MainTabs.SelectedIndex != 2)
+        if (!ReferenceEquals(sender, MainTabs) || _isClosing || !IsLoaded || MainTabs.SelectedIndex != 1)
         {
             return;
         }
@@ -677,32 +679,45 @@ public partial class MainWindow : Window
         await CheckForUpdatesAsync();
     }
 
-    private async void SaveSettings_Click(object sender, RoutedEventArgs e)
+    private async void DiscordVisibility_Changed(object sender, RoutedEventArgs e)
     {
-        var updated = new PresenceSettings(
-            Aion2ClassId: _settings.Aion2ClassId,
-            ShowCharacterName: ShowCharacterNameCheckBox.IsChecked == true,
-            ShowServer: ShowServerCheckBox.IsChecked == true,
-            ShowLocation: ShowLocationCheckBox.IsChecked == true,
-            ShowCombatPower: ShowCombatPowerCheckBox.IsChecked == true,
-            ShowItemLevel: ShowItemLevelCheckBox.IsChecked == true,
-            ShowFaction: ShowFactionCheckBox.IsChecked == true,
-            ShowLegion: ShowLegionCheckBox.IsChecked == true,
-            ShowPartySize: ShowPartySizeCheckBox.IsChecked == true,
-            ShowCharacterLevel: ShowCharacterLevelCheckBox.IsChecked == true,
-            ShowRegion: ShowRegionCheckBox.IsChecked == true,
-            ShowClassIcon: ShowClassIconCheckBox.IsChecked == true,
-            ShowSessionTimer: ShowSessionTimerCheckBox.IsChecked == true,
-            StartWithWindows: StartWithWindowsCheckBox.IsChecked == true,
-            DeveloperMode: DeveloperModeCheckBox.IsChecked == true,
-            HasCompletedSetup: _settings.HasCompletedSetup);
+        if (_initializingControls || _isClosing)
+        {
+            return;
+        }
 
+        var gateAcquired = false;
         try
         {
+            // Serialize rapid checkbox changes so the final saved state always matches
+            // the controls, even when several options are toggled in quick succession.
+            await _settingsSaveGate.WaitAsync(_lifetime.Token);
+            gateAcquired = true;
+            if (_isClosing)
+            {
+                return;
+            }
+
+            var updated = _settings with
+            {
+                ShowCharacterName = ShowCharacterNameCheckBox.IsChecked == true,
+                ShowServer = ShowServerCheckBox.IsChecked == true,
+                ShowLocation = ShowLocationCheckBox.IsChecked == true,
+                ShowCombatPower = ShowCombatPowerCheckBox.IsChecked == true,
+                ShowItemLevel = ShowItemLevelCheckBox.IsChecked == true,
+                ShowFaction = ShowFactionCheckBox.IsChecked == true,
+                ShowLegion = ShowLegionCheckBox.IsChecked == true,
+                ShowPartySize = ShowPartySizeCheckBox.IsChecked == true,
+                ShowCharacterLevel = ShowCharacterLevelCheckBox.IsChecked == true,
+                ShowRegion = ShowRegionCheckBox.IsChecked == true,
+                ShowClassIcon = ShowClassIconCheckBox.IsChecked == true,
+                ShowSessionTimer = ShowSessionTimerCheckBox.IsChecked == true
+            };
+
             await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
             _settings = updated;
             UpdatePreview();
-            SettingsSaveStatusText.Text = "Налаштування збережено.";
+            SettingsSaveStatusText.Text = "Зміни застосовано й збережено.";
             await RefreshDiscordAsync();
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
@@ -711,7 +726,17 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
-            SettingsSaveStatusText.Text = $"Не вдалося зберегти налаштування: {exception.Message}";
+            SettingsSaveStatusText.Text = $"Не вдалося зберегти зміни: {exception.Message}";
+            _initializingControls = true;
+            ApplySettingsToControls();
+            _initializingControls = false;
+        }
+        finally
+        {
+            if (gateAcquired)
+            {
+                _settingsSaveGate.Release();
+            }
         }
     }
 

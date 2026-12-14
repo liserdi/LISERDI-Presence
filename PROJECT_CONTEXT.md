@@ -453,3 +453,13 @@ Npcap при цьому все одно встановлюється окрем�
 - The runtime now refreshes the active character's public NCSOFT profile every five minutes without waiting for a map transition or repeated identity packet.
 - This scheduled refresh affects only API-derived profile data. Game-owned live values still update when AION 2 sends their corresponding server records; the passive Npcap reader does not send requests to the game or fabricate a full map snapshot.
 - The loop is cancellation-aware and stops with the runtime service. Existing in-memory map/session state is retained during profile refresh.
+
+
+## Main tab layout and instant settings — 2026-12-14
+
+- The former Preview and Settings tabs are consolidated into a scrollable Головна tab.
+- Four component status tiles are displayed first: AION 2 client, Discord Desktop, .NET 10 Desktop Runtime x64 and Npcap.
+- The Discord activity preview appears below the status tiles in its own visually distinct panel.
+- Discord visibility checkboxes are on the same page and save/apply immediately. Rapid changes are serialized before writing settings.json, preventing overlapping temporary-file writes.
+- Windows startup and update actions remain available on the main page. Detailed diagnostics and Developer Mode remain on their own tab.
+- No capture, protocol parsing, API or Discord IPC behavior was changed.

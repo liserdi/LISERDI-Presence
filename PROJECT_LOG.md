@@ -559,3 +559,15 @@ Project: src/Liserdi.Presence.Aion2.
 - The refresh loop uses the existing API client/cache and existing identity guard; it does not clear map, party, activity, CP or GS state. It stops with the runtime service and cancels any in-flight request.
 - Live game-protocol fields (map, activity, party, CP and GS) continue to update only when the corresponding server packets arrive. A full map-load snapshot is event-driven and cannot be actively requested by this passive reader.
 - No packet injection, game-memory access, raw traffic recording, boss tracker or DPS feature was added. Await Windows CI and verify profile refresh behavior in a live session.
+
+
+## Головна сторінка: статус, Discord-прев’ю та миттєві налаштування — 2026-12-14
+
+- Об'єднано колишні вкладки «Прев’ю» та «Налаштування» в одну прокручувану вкладку «Головна».
+- Чотири індикатори стану (клієнт AION 2, Discord Desktop, .NET 10 Desktop Runtime x64 та Npcap) переміщено у верхню частину головної сторінки.
+- Discord-прев’ю розташоване нижче статусів та має окремий візуальний блок, а не займає порожню сторінку самостійно.
+- Налаштування видимості полів перенесено на головну сторінку. Кнопку ручного збереження прибрано: кожна зміна чекбокса одразу застосовується до локального прев’ю та Discord Presence і зберігається в локальному settings.json.
+- Додав послідовне збереження, щоб швидке перемикання декількох чекбоксів не спричиняло конфліктів запису тимчасового файла.
+- Автозапуск Windows та перевірка оновлень також доступні на головній сторінці. Детальна діагностика та режим розробника залишилися окремою вкладкою.
+- Захоплення Npcap, протокол AION 2, API, Discord IPC та логіка визначення героя не змінювалися.
+- Перевірити Windows CI та після публікації переглянути головну сторінку на звичайному масштабуванні Windows.
