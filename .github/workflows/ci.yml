@@ -41,6 +41,8 @@ jobs:
 
       - name: Upload executable artifact
         if: github.event_name != 'pull_request'
+        # Secondary convenience artifact; quota exhaustion must not block public release publication.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: LISERDI-Presence-win-x64
@@ -67,23 +69,26 @@ jobs:
           $highlights = @(
             $match.Groups['content'].Value -split '\r?\n' |
               Where-Object { $_.Trim() -match '^-\s+' } |
-              ForEach-Object { $_.Trim() }
+              Select-Object -First 3 |
+              ForEach-Object {
+                $text = $_.Trim() -replace '^-\s+', ''
+                if ($text.Length -gt 140) {
+                  $cutoff = $text.LastIndexOf(' ', 139)
+                  if ($cutoff -lt 70) {
+                    $cutoff = 139
+                  }
+                  $text = $text.Substring(0, $cutoff).TrimEnd() + "…"
+                }
+                "- $text"
+              }
           )
           if ($highlights.Count -eq 0) {
             throw "The Release highlights section must contain at least one bullet."
           }
 
           $body = @"
-          LISERDI Presence v0.4.$env:GITHUB_RUN_NUMBER — Windows x64.
-
           ## Що нового
           $($highlights -join [Environment]::NewLine)
-
-          ## Важливо
-          - Для автоматичного визначення AION 2 потрібен окремо встановлений Npcap.
-          - Без .NET 10 Desktop Runtime використовується самодостатній EXE. Після одноразового встановлення .NET 10 Desktop Runtime (x64) наступні оновлення можуть бути компактнішими.
-          - Перед встановленням оновлення EXE перевіряється за SHA-256.
-          - Застосунок не підписаний цифровим сертифікатом.
           "@
 
           New-Item -ItemType Directory -Path artifacts -Force | Out-Null

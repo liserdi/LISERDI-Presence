@@ -299,31 +299,87 @@ internal static class AppUpdateService
         }
     }
 
-    private static string FormatReleaseNotes(string? markdown)
+    internal static string FormatReleaseNotes(string? markdown)
     {
+        const int maximumBullets = 3;
+        const int maximumBulletLength = 140;
+        const string emptyNotes = "Короткий опис змін не додано.";
+
         if (string.IsNullOrWhiteSpace(markdown))
         {
-            return "Опис змін не додано.";
+            return emptyNotes;
         }
 
         var lines = markdown
             .Replace("\r\n", "\n", StringComparison.Ordinal)
-            .Split('\n')
-            .Select(static line => line.Trim())
-            .Where(static line => line.Length > 0)
-            .Select(static line => line.StartsWith("### ", StringComparison.Ordinal)
-                ? line[4..]
-                : line.StartsWith("## ", StringComparison.Ordinal)
-                    ? line[3..]
-                    : line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal)
-                        ? "• " + line[2..]
-                        : line)
-            .Take(6)
-            .ToArray();
+            .Split('\n');
+        var hasHighlightsHeading = lines.Any(IsReleaseHighlightsHeading);
+        var insideHighlights = !hasHighlightsHeading;
+        var bullets = new List<string>(maximumBullets);
 
-        var summary = string.Join(Environment.NewLine, lines);
-        return summary.Length <= 900 ? summary : summary[..897] + "…";
+        foreach (var rawLine in lines)
+        {
+            var line = rawLine.Trim();
+            if (line.StartsWith("## ", StringComparison.Ordinal))
+            {
+                if (insideHighlights)
+                {
+                    break;
+                }
+
+                insideHighlights = IsReleaseHighlightsHeading(line);
+                continue;
+            }
+
+            if (!insideHighlights)
+            {
+                continue;
+            }
+
+            string? bullet = null;
+            if (line.StartsWith("- ", StringComparison.Ordinal) ||
+                line.StartsWith("* ", StringComparison.Ordinal) ||
+                line.StartsWith("• ", StringComparison.Ordinal))
+            {
+                bullet = line[2..].Trim();
+            }
+
+            if (string.IsNullOrWhiteSpace(bullet))
+            {
+                continue;
+            }
+
+            bullet = bullet.Replace("**", string.Empty, StringComparison.Ordinal).Trim();
+
+            if (bullet.Length > maximumBulletLength)
+            {
+                var preferredCutoff = maximumBulletLength - 1;
+                var cutoff = bullet.LastIndexOf(' ', preferredCutoff);
+                if (cutoff < maximumBulletLength / 2)
+                {
+                    cutoff = preferredCutoff;
+                }
+
+                bullet = bullet[..cutoff].TrimEnd() + "…";
+            }
+
+            bullets.Add("• " + bullet);
+            if (bullets.Count == maximumBullets)
+            {
+                break;
+            }
+        }
+
+        return bullets.Count == 0
+            ? emptyNotes
+            : string.Join(Environment.NewLine, bullets);
     }
+
+    private static bool IsReleaseHighlightsHeading(string heading) =>
+        string.Equals(heading, "## Що нового", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(heading, "## What's new", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(heading, "## What’s new", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(heading, "## Release highlights", StringComparison.OrdinalIgnoreCase);
 
     private static HttpClient CreateHttpClient()
     {
