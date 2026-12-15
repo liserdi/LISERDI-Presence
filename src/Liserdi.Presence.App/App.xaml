@@ -272,17 +272,19 @@
                                 BorderThickness="1"
                                 CornerRadius="11"
                                 Padding="{TemplateBinding Padding}">
-                            <ContentPresenter ContentSource="Header"
-                                              VerticalAlignment="Center"
-                                              HorizontalAlignment="Left"
-                                              RecognizesAccessKey="True" />
-                            <Border x:Name="TabIndicator"
-                                    Width="3"
-                                    Margin="0,8,0,8"
-                                    HorizontalAlignment="Left"
-                                    Background="{StaticResource AccentBrush}"
-                                    CornerRadius="2"
-                                    Visibility="Collapsed" />
+                            <Grid>
+                                <ContentPresenter ContentSource="Header"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalAlignment="Left"
+                                                  RecognizesAccessKey="True" />
+                                <Border x:Name="TabIndicator"
+                                        Width="3"
+                                        Margin="0,8,0,8"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource AccentBrush}"
+                                        CornerRadius="2"
+                                        Visibility="Collapsed" />
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
