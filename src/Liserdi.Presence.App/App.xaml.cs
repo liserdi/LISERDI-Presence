@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 using Application = System.Windows.Application;
 using MessageBox = System.Windows.MessageBox;
 using MessageBoxButton = System.Windows.MessageBoxButton;
@@ -19,6 +20,7 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
 
         if (SelfUpdateInstaller.IsApplyCommand(e.Args))
         {
@@ -71,6 +73,47 @@ public partial class App : Application
         _activateEvent?.Dispose();
         _instanceMutex?.Dispose();
         base.OnExit(e);
+    }
+
+    internal static string WriteErrorLog(string context, Exception exception)
+    {
+        var logPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "LISERDI",
+            "Presence",
+            "app-errors.log");
+
+        try
+        {
+            var directory = Path.GetDirectoryName(logPath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.AppendAllText(
+                logPath,
+                $"[{DateTimeOffset.Now:O}] {context}{Environment.NewLine}{exception}{Environment.NewLine}{Environment.NewLine}");
+            return logPath;
+        }
+        catch
+        {
+            return "не вдалося створити локальний журнал помилок";
+        }
+    }
+
+    private void OnDispatcherUnhandledException(
+        object sender,
+        DispatcherUnhandledExceptionEventArgs e)
+    {
+        var logPath = WriteErrorLog("Unhandled WPF dispatcher exception", e.Exception);
+        e.Handled = true;
+
+        MessageBox.Show(
+            $"Сталася помилка інтерфейсу. Програма спробувала продовжити роботу.\n\nДеталі: {logPath}\n\n{e.Exception.Message}",
+            "LISERDI Presence — помилка інтерфейсу",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
     }
 
     private bool TryBecomeSingleInstance(bool startInTray)

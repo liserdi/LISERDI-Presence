@@ -653,3 +653,17 @@ Project: src/Liserdi.Presence.Aion2.
 - Published [v0.4.146](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.146).
 - Release assets: `LISERDI-Presence.exe` (75,727,781 bytes), `LISERDI-Presence-Net10.exe` (949,886 bytes) and `SHA256SUMS.txt`.
 - CI validates compilation, automated tests and publishing. Actual on-device WPF appearance, used-code interaction and Rich Presence button visibility still need a manual Windows/Discord check.
+
+
+## Coupon-tab stability and visible UI revision — 2026-12-15
+
+- Increased the app's visual differentiation with a clearer violet navigation state, wider sidebar, larger window frame and a visible version chip; retained the light theme and avoided heavy effects.
+- Coupon refresh now forces card-template creation inside its guarded path and records the full exception locally if feed or card rendering fails.
+- Added a WPF dispatcher exception log so a UI exception is captured in %LOCALAPPDATA%\\LISERDI\\Presence\\app-errors.log instead of disappearing without diagnostics.
+- Added a Windows STA smoke test that creates and lays out a real coupon card template before a release is published.
+
+## Release highlights
+
+- Помітніше оновлено оформлення вікна, навігації та версійного індикатора.
+- Виправлено діагностику й обробку помилок відображення вкладки промокодів.
+- Додано Windows UI smoke test для карток промокодів.

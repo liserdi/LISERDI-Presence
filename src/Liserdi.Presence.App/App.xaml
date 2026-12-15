@@ -3,18 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
     <Application.Resources>
-        <SolidColorBrush x:Key="WindowBrush" Color="#F5F6FA" />
+        <SolidColorBrush x:Key="WindowBrush" Color="#F7F7FC" />
         <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
         <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#FAFBFE" />
-        <SolidColorBrush x:Key="SidebarBrush" Color="#F1F3F8" />
-        <SolidColorBrush x:Key="BorderBrush" Color="#E5E8F0" />
+        <SolidColorBrush x:Key="SidebarBrush" Color="#F0EDFF" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#E4E1F0" />
         <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1B2030" />
         <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5D687B" />
         <SolidColorBrush x:Key="MutedBrush" Color="#858FA0" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#665DF0" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#554CE2" />
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#F1EFFF" />
-        <SolidColorBrush x:Key="HoverBrush" Color="#F2F4F8" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#6252E8" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#5142D6" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#EEEAFE" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#F1EEFF" />
 
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
@@ -42,7 +42,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="11"
+                                CornerRadius="12"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -214,11 +214,13 @@
                                 SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="214" />
+                                    <ColumnDefinition Width="226" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0"
                                         Background="{StaticResource SidebarBrush}"
+                                        BorderBrush="{StaticResource BorderBrush}"
+                                        BorderThickness="0,0,1,0"
                                         CornerRadius="18,0,0,18">
                                     <DockPanel LastChildFill="True">
                                         <StackPanel DockPanel.Dock="Top" Margin="18,20,18,12">
@@ -252,8 +254,8 @@
         </Style>
 
         <Style TargetType="{x:Type TabItem}">
-            <Setter Property="Width" Value="190" />
-            <Setter Property="Height" Value="44" />
+            <Setter Property="Width" Value="202" />
+            <Setter Property="Height" Value="48" />
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
@@ -274,11 +276,19 @@
                                               VerticalAlignment="Center"
                                               HorizontalAlignment="Left"
                                               RecognizesAccessKey="True" />
+                            <Border x:Name="TabIndicator"
+                                    Width="3"
+                                    Margin="0,8,0,8"
+                                    HorizontalAlignment="Left"
+                                    Background="{StaticResource AccentBrush}"
+                                    CornerRadius="2"
+                                    Visibility="Collapsed" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource SurfaceBrush}" />
-                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#DCD6FF" />
+                                <Setter TargetName="TabIndicator" Property="Visibility" Value="Visible" />
                                 <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>

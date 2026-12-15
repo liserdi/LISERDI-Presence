@@ -720,6 +720,9 @@ public partial class MainWindow : Window
                 .ToArray();
 
             CouponItemsControl.ItemsSource = cards;
+            // Force DataTemplate creation while this refresh is still guarded.
+            // A malformed template must not escape later as an unhandled dispatcher exception.
+            CouponItemsControl.UpdateLayout();
             NoCouponsText.Visibility = cards.Length == 0
                 ? Visibility.Visible
                 : Visibility.Collapsed;
@@ -736,11 +739,14 @@ public partial class MainWindow : Window
         {
             // The application is closing.
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             _lastCouponRefreshAttemptUtc = null;
-            CouponFeedStatusText.Text =
-                "Не вдалося завантажити список. Перевір інтернет і натисни «Оновити список».";
+            var logPath = App.WriteErrorLog("Coupon feed refresh or card rendering", exception);
+            CouponItemsControl.ItemsSource = Array.Empty<CouponCardViewModel>();
+            NoCouponsText.Text = "Не вдалося відобразити список промокодів.";
+            NoCouponsText.Visibility = Visibility.Visible;
+            CouponFeedStatusText.Text = $"Помилка вкладки промокодів. Деталі записано: {logPath}";
         }
         finally
         {
