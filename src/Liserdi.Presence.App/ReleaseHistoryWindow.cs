@@ -124,7 +124,7 @@ internal sealed class ReleaseHistoryWindow : Window
         var footer = new WpfControls.StackPanel
         {
             Orientation = WpfControls.Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Right,
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
             Margin = new Thickness(0, 14, 0, 0)
         };
         var closeButton = new WpfControls.Button
