@@ -53,13 +53,12 @@ jobs:
                 '',
                 'Перевір вручну, що оголошення стосується AION 2 Global, а код, нагороди й термін дії відповідають першоджерелу.',
                 'Цей монітор лише знаходить кандидатів і не публікує неперевірені коди як активні.'
-              ].join('\\n');
+              ].join('\n');
               await github.rest.issues.create({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 title,
                 body,
-                labels: ['coupon-review']
               });
             }
 

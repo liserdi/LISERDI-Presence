@@ -15,10 +15,10 @@ SOURCES = [
     ("AION 2 Steam News", "https://store.steampowered.com/feeds/news/app/3393110/?l=english", "xml"),
 ]
 CODE_PATTERN = re.compile(
-    r"(?i)(?:coupon\\s*code|redeem\\s+code|enter\\s+the\\s+code|code\\s+in[- ]game)"
-    r"[\\s:：=\\-]{0,100}([A-Z0-9][A-Z0-9\\-]{5,31})"
+    r"(?i)(?:coupon\s*code|redeem\s+code|enter\s+the\s+code|code\s+in[- ]game)"
+    r"[\s:：=\-]{0,100}([A-Z0-9][A-Z0-9\-]{5,31})"
 )
-SPACE = re.compile(r"\\s+")
+SPACE = re.compile(r"\s+")
 
 class Extractor(HTMLParser):
     def __init__(self):
@@ -58,7 +58,7 @@ def main():
                     docs.append((name, link, clean(title + " " + desc)))
             else:
                 docs.append((name, url, clean(raw)))
-                links = sorted(set(re.findall(r"""href=["']([^"']*/feed/\\d+[^"']*)["']""", raw)))
+                links = sorted(set(re.findall(r"""href=["']([^"']*/feed/\d+[^"']*)["']""", raw)))
                 for link in links[:30]:
                     if link.startswith("/"):
                         link = "https://lounge.plaync.com" + link
@@ -88,8 +88,8 @@ def main():
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as handle:
-            handle.write(f"candidate_count={len(candidates)}\\n")
-            handle.write(f"source_error_count={len(errors)}\\n")
+            handle.write(f"candidate_count={len(candidates)}\n")
+            handle.write(f"source_error_count={len(errors)}\n")
     print(json.dumps({"candidate_codes": sorted(candidates), "source_errors": errors}, ensure_ascii=False))
 
 if __name__ == "__main__":
