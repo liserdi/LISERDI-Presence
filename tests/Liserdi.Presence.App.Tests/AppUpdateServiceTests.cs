@@ -67,8 +67,8 @@ public sealed class AppUpdateServiceTests
                 draft = false,
                 prerelease = index == 6,
                 body = index is 1 or 2
-                    ? "## Що нового\\n- Однакова зміна."
-                    : $"## Що нового\\n- Зміна релізу {150 - index}."
+                    ? "## Що нового" + Environment.NewLine + "- Однакова зміна."
+                    : $"## Що нового{Environment.NewLine}- Зміна релізу {150 - index}."
             })
             .Append(new
             {
@@ -76,7 +76,7 @@ public sealed class AppUpdateServiceTests
                 published_at = DateTimeOffset.Parse("2026-12-14T17:00:00Z"),
                 draft = true,
                 prerelease = false,
-                body = "## Що нового\\n- Чернетка не має показуватися."
+                body = "## Що нового" + Environment.NewLine + "- Чернетка не має показуватися."
             });
 
         var json = System.Text.Json.JsonSerializer.Serialize(releases);
