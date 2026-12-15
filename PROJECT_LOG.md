@@ -775,3 +775,16 @@ Project: src/Liserdi.Presence.Aion2.
 - Власник підтвердив додавання GitHub Actions secret `PRESENCE_FEEDBACK_WEBHOOK`. Значення webhook не записується в журнал, код або коміти.
 - Запускається новий Windows build, у якому скрипт має згенерувати масковану адресу webhook, після чого пройдуть Build, Test, публікація EXE та створення релізу.
 - Реальне доставлення повідомлення в Discord ще потребує контрольної відправки після публікації.
+
+
+### CI correction — PowerShell webhook validation — 2026-12-16
+
+- CI #165 confirmed that GitHub Actions passes the configured `PRESENCE_FEEDBACK_WEBHOOK` secret into the build job, but the endpoint preparation script failed to parse because the multiline PowerShell `if` expression placed `-or` at the start of continuation lines.
+- Reworked URI parsing and validation into an explicit absolute-URI check followed by a parenthesized, operator-continued validation expression. The webhook value itself remains absent from logs and source history.
+- The failed run stopped before Restore, Build, Test, packaging, or release publication. A new CI run is required to validate the corrected script end-to-end.
+
+## Release highlights
+
+- Додано анонімну форму зворотного зв’язку з категоріями «Помилка», «Пропозиція» та «Інше».
+- Відгук надсилається напряму в Discord і містить лише текст, категорію та версію програми.
+- Webhook передається через GitHub Actions secret; адреса не зберігається у відкритому вигляді в репозиторії.
