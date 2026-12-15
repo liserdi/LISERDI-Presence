@@ -5,7 +5,7 @@
 
 ## 1. З чого починати наступний чат
 
-**Стан на 15.12.2026:** публічний канал оновлень на v0.4.144. Поточна версія main містить три вкладки («Головна», «Промокоди», «Діагностика»), автоматичний моніторинг офіційних джерел промокодів через GitHub Actions, Windows-сповіщення про нові підтверджені коди та оновлений UI/локальні позначки використання промокодів у коміті 112191e. Перша перевірка Build для цього коміту (#145) виявила некоректний disposal тимчасових директорій у двох тестах; виправлення входить до наступного коміту. Не поширювати збірку, доки CI не стане успішним і не з'явиться новий публічний реліз.
+**Стан на 15.12.2026:** публічний канал оновлень на v0.4.146. Додано фоновий моніторинг офіційних джерел промокодів, Windows-сповіщення, позначки використаних промокодів із локальним збереженням, оновлене оформлення та кнопку завантаження програми в Discord Rich Presence. CI #146 успішний: Restore, Build, Test, Windows x64 publish і публікація релізу. Публічний реліз v0.4.146 містить self-contained EXE, компактний .NET 10 EXE та SHA256SUMS.txt. Постійне посилання на Discord-сервер ще потрібне для другої Rich Presence кнопки.
 
 **Discord integration:** shared Application ID is embedded in `DiscordApplication.cs`; players must not enter or provide their own ID.
 
@@ -38,16 +38,16 @@ https://github.com/liserdi/LISERDI-Presence-Releases
 
 Стан публікації на 15.12.2026:
 - Головна гілка: main; не припускати актуальний SHA без перевірки GitHub.
-- Останній перевірений успішний CI до поточного UI-оновлення: run #144, включно з тестами та обома Windows x64 publish варіантами.
-- Останній перевірений публічний реліз: v0.4.144.
-- Self-contained EXE у v0.4.144: приблизно 72,2 MiB; framework-dependent .NET 10 EXE: приблизно 0,90 MiB. Компактний файл вимагає .NET 10 Windows Desktop Runtime x64.
+- Останній перевірений успішний CI: run #146, включно з тестами та обома Windows x64 publish варіантами.
+- Останній перевірений публічний реліз: v0.4.146.
+- Self-contained EXE у v0.4.146: приблизно 72,2 MiB; framework-dependent .NET 10 EXE: приблизно 0,91 MiB. Компактний файл вимагає .NET 10 Windows Desktop Runtime x64.
 - Публічний реліз містить обидва сумісні EXE та SHA256SUMS.txt; вихідний код лишається приватним.
 - Автооновлення вибирає компактний файл за наявності Runtime, інакше — самодостатній fallback. Повний live end-to-end тест оновлення на Windows і rollback ще потрібен.
 
 Посилання:
-- CI #144: https://github.com/liserdi/LISERDI-Voice/actions/runs/49434224926
-- Базовий коміт перед оновленням: https://github.com/liserdi/LISERDI-Voice/commit/28496759f5554cb235d4fe0f9ebba480a23591e4
-- Реліз v0.4.144: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.144
+- CI #146: https://github.com/liserdi/LISERDI-Voice/actions/runs/49568318529
+- Базовий коміт перед оновленням: https://github.com/liserdi/LISERDI-Voice/commit/212b0006a2111258825e0c79c60dfa80bd477236
+- Реліз v0.4.144: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.146
 
 Публікація в інший репозиторій використовує GitHub Actions secret з назвою PRESENCE_RELEASES_TOKEN. Він має бути налаштований у приватному репозиторії та мати Contents: read/write лише для LISERDI-Presence-Releases. Ніколи не просити користувача надсилати значення токена в чат і не виводити його у логи.
 

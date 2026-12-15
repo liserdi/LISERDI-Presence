@@ -5,12 +5,12 @@
 - Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
 - `main` is the single active integration branch; use the live branch ref and workflow history as the source of truth.
 - Product version is generated at publish time as **0.4.<GitHub Actions run number>**; the source project retains 0.4.0 as its local development default.
-- Latest verified CI before this UI and coupon update: Windows build run **#144**, successful.
-- Latest public release before this UI and coupon update: [v0.4.144](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.144).
-- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/download/v0.4.144/LISERDI-Presence.exe).
-- EXE size: 75,723,341 bytes (~72.2 MiB); compact .NET 10 variant: 941,694 bytes (~0.90 MiB). Both assets were published in v0.4.144.
+- Latest verified CI: Windows build run **#146**, successful.
+- Latest public release: [v0.4.146](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.146).
+- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/download/v0.4.146/LISERDI-Presence.exe).
+- EXE size: 75,727,781 bytes (~72.2 MiB); compact .NET 10 variant: 949,886 bytes (~0.91 MiB). Both assets were published in v0.4.146.
 - CI #119: https://github.com/liserdi/LISERDI-Voice/actions/runs/49089904568
-- Base commit: `28496759f5554cb235d4fe0f9ebba480a23591e4`.
+- Base commit: `212b0006a2111258825e0c79c60dfa80bd477236`.
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
 - CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC, real Gear Score roster matching, and actual Discord class-image rendering remain manual validation items.
 
@@ -645,3 +645,11 @@ Project: src/Liserdi.Presence.Aion2.
 - Оновлено оформлення LISERDI Presence: картки, кнопки, навігацію та кольорову палітру.
 - Додано позначку використаних промокодів із локальним збереженням стану.
 - Додано кнопку завантаження LISERDI Presence до Discord Rich Presence.
+
+## Release verification — 2026-12-15
+
+- CI #145 failed at Build only because the new tests treated `DirectoryInfo` as `IDisposable`. Replaced that helper with explicit temporary-directory creation and cleanup in `finally`.
+- CI #146 passed Restore, Build, Test, self-contained Windows x64 publish, artifact upload, release-note preparation and public release publication.
+- Published [v0.4.146](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.146).
+- Release assets: `LISERDI-Presence.exe` (75,727,781 bytes), `LISERDI-Presence-Net10.exe` (949,886 bytes) and `SHA256SUMS.txt`.
+- CI validates compilation, automated tests and publishing. Actual on-device WPF appearance, used-code interaction and Rich Presence button visibility still need a manual Windows/Discord check.
