@@ -223,7 +223,7 @@ public partial class MainWindow : Window
 
         icon.BalloonTipClicked += (_, _) => _ = Dispatcher.InvokeAsync(() =>
         {
-            MainTabs.SelectedItem = DiagnosticsTab;
+            MainTabs.SelectedItem = CouponsTab;
             RestoreFromTray();
         });
 
