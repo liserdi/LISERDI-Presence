@@ -8,14 +8,20 @@ if ([string]::IsNullOrWhiteSpace($webhookUrl)) {
 
 $webhookUrl = $webhookUrl.Trim()
 $uri = $null
-if (-not [Uri]::TryCreate($webhookUrl, [UriKind]::Absolute, [ref]$uri)
-    -or $uri.Scheme -ne 'https'
-    -or $uri.Host -ne 'discord.com'
-    -or $uri.Port -ne 443
-    -or -not [string]::IsNullOrEmpty($uri.UserInfo)
-    -or -not [string]::IsNullOrEmpty($uri.Query)
-    -or -not [string]::IsNullOrEmpty($uri.Fragment)
-    -or $uri.AbsolutePath -notmatch '^/api/webhooks/[0-9]+/[A-Za-z0-9._-]+$') {
+$uriCreated = [Uri]::TryCreate($webhookUrl, [UriKind]::Absolute, [ref]$uri)
+if (-not $uriCreated) {
+    throw 'The configured feedback endpoint is not a valid absolute URI.'
+}
+
+if (
+    $uri.Scheme -ne 'https' -or
+    $uri.Host -ne 'discord.com' -or
+    $uri.Port -ne 443 -or
+    -not [string]::IsNullOrEmpty($uri.UserInfo) -or
+    -not [string]::IsNullOrEmpty($uri.Query) -or
+    -not [string]::IsNullOrEmpty($uri.Fragment) -or
+    $uri.AbsolutePath -notmatch '^/api/webhooks/[0-9]+/[A-Za-z0-9._-]+$'
+) {
     throw 'The configured feedback endpoint is not a valid Discord webhook URL.'
 }
 
