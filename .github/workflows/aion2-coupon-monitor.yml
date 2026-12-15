@@ -14,13 +14,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  scan-official-sources:
+  scan-sources:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Scan official AION 2 sources
+      - name: Scan official and backup AION 2 coupon sources
         id: scan
         run: python3 .github/scripts/scan_aion2_coupons.py
 
@@ -31,29 +31,36 @@ jobs:
           script: |
             const fs = require('fs');
             const data = JSON.parse(fs.readFileSync('coupon-candidates.json', 'utf8'));
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'all',
+              per_page: 100
+            });
+
             for (const candidate of data.candidates) {
-              const title = `Перевірити новий промокод AION 2: ${candidate.code}`;
-              const existing = await github.rest.issues.listForRepo({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                state: 'all',
-                per_page: 100
-              });
+              const title = 'Перевірити новий промокод AION 2: ' + candidate.code;
               if (existing.data.some(issue => issue.title === title)) continue;
+
+              const isCommunity = candidate.source_type === 'community-discovery';
               const body = [
-                `Автоматичний монітор знайшов можливий новий код у джерелі: **${candidate.source_name}**.`,
+                'Автоматичний монітор знайшов можливий новий код у джерелі: ' + candidate.source_name + '.',
+                isCommunity
+                  ? 'Це незалежний резервний трекер, а не офіційне джерело. Використовуй його лише як сигнал для пошуку оригінального оголошення.'
+                  : 'Джерело належить до офіційних каналів AION 2.',
                 '',
-                `**Код-кандидат:** \`${candidate.code}\``,
-                `**Джерело:** ${candidate.source_url}`,
+                'Код-кандидат: ' + candidate.code,
+                'Джерело: ' + candidate.source_url,
                 '',
-                '**Фрагмент оголошення:**',
-                '```text',
+                'Фрагмент джерела:',
+                '---',
                 candidate.excerpt,
-                '```',
+                '---',
                 '',
-                'Перевір вручну, що оголошення стосується AION 2 Global, а код, нагороди й термін дії відповідають першоджерелу.',
-                'Цей монітор лише знаходить кандидатів і не публікує неперевірені коди як активні.'
+                'Перед додаванням в активний список перевір оригінальне оголошення NCSOFT/Steam, регіон Global, точну нагороду та термін дії.',
+                'Цей монітор ніколи не публікує неперевірені коди у клієнтський JSON.'
               ].join('\n');
+
               await github.rest.issues.create({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -64,4 +71,4 @@ jobs:
 
       - name: Report source availability
         if: steps.scan.outputs.source_error_count != '0'
-        run: echo "::warning::One or more official sources could not be checked."
+        run: echo "::warning::One or more official or backup coupon sources could not be checked."

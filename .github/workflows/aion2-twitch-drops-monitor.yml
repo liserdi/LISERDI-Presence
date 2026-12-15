@@ -1,0 +1,84 @@
+name: AION 2 Twitch Drops monitor
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: aion2-twitch-drops-monitor
+  cancel-in-progress: false
+
+jobs:
+  scan-sources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check official announcements and discovery trackers
+        id: scan
+        run: python3 .github/scripts/scan_aion2_twitch_drops.py
+
+      - name: Update the rolling source review issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('twitch-drops-source-snapshot.json', 'utf8'));
+            const title = 'AION 2 Twitch Drops — стан джерел';
+
+            const rows = data.sources.map(source => [
+              '### ' + source.name,
+              '- Тип: ' + (source.sourceType === 'official' ? 'офіційне' : 'незалежне джерело для виявлення'),
+              '- Стан: ' + (source.status === 'ok' ? 'відповідає' : 'помилка перевірки'),
+              '- Посилання: ' + source.url,
+              source.fingerprint ? '- Fingerprint: ' + source.fingerprint : '',
+              '',
+              source.excerpt
+            ].filter(Boolean).join('\n'));
+
+            const body = [
+              'Це службовий знімок джерел AION 2 Twitch Drops. Він не публікує дані автоматично у клієнтський фід.',
+              'Офіційні анонси NCSOFT/Steam мають пріоритет. DropScope і TwitchDrops.app використовуються лише для виявлення кампаній та пропусків.',
+              'Перед оновленням data/aion2-twitch-drops.json вручну підтверди назву, тип нагороди, регіон, вікна перегляду та дедлайн отримання.',
+              '',
+              ...rows,
+              '',
+              data.errors.length
+                ? '## Помилки джерел\n' + data.errors.map(error => '- ' + error).join('\n')
+                : 'Усі перевірки джерел пройшли.'
+            ].join('\n');
+
+            const issues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'all',
+              per_page: 100
+            });
+            const existing = issues.data.find(issue => issue.title === title);
+
+            if (!existing) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body
+              });
+            } else if (existing.body !== body || existing.state !== 'open') {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                state: 'open',
+                body
+              });
+            }
+
+      - name: Report source availability
+        if: steps.scan.outputs.source_error_count != '0'
+        run: echo "::warning::One or more Twitch Drops sources could not be checked."

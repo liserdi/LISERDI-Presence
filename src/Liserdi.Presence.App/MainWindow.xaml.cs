@@ -26,11 +26,14 @@ public partial class MainWindow : Window
     private readonly DiscordPresenceService _discord = new();
     private readonly ProtocolObservationCollector _protocolObservations = new();
     private readonly CouponFeedClient _couponFeedClient = new();
+    private readonly TwitchDropsFeedClient _twitchDropsFeedClient = new();
     private readonly CouponUsageStore _couponUsageStore = new();
     private readonly HashSet<string> _usedCouponCodes = new(StringComparer.OrdinalIgnoreCase);
     private readonly DispatcherTimer _discordTimer;
     private DateTimeOffset? _lastCouponRefreshAttemptUtc;
     private bool _couponRefreshInProgress;
+    private DateTimeOffset? _lastTwitchDropsRefreshAttemptUtc;
+    private bool _twitchDropsRefreshInProgress;
     private readonly HashSet<string> _knownCouponCodes = new(StringComparer.OrdinalIgnoreCase);
     private bool _hasLoadedCouponBaseline;
     private readonly CancellationTokenSource _lifetime = new();
@@ -73,6 +76,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _usedCouponCodes.UnionWith(_couponUsageStore.Load());
         CouponItemsControl.ItemsSource = Array.Empty<CouponCardViewModel>();
+        TwitchDropsItemsControl.ItemsSource = Array.Empty<TwitchDropCardViewModel>();
 
         _startInTray = startInTray;
         _trayIcon = CreateTrayIcon();
@@ -128,6 +132,12 @@ public partial class MainWindow : Window
             {
                 _ = RefreshCouponsAsync(forceRefresh: false);
             }
+
+            if (_lastTwitchDropsRefreshAttemptUtc is null
+                || DateTimeOffset.UtcNow - _lastTwitchDropsRefreshAttemptUtc >= TimeSpan.FromHours(1))
+            {
+                _ = RefreshTwitchDropsAsync(forceRefresh: false);
+            }
         };
 
         _runtime.SnapshotChanged += OnRuntimeSnapshotChanged;
@@ -159,6 +169,7 @@ public partial class MainWindow : Window
             _discordTimer.Start();
             _ = CheckForUpdatesAsync();
             _ = RefreshCouponsAsync(forceRefresh: true);
+            _ = RefreshTwitchDropsAsync(forceRefresh: true);
 
             if (_startInTray)
             {
@@ -439,6 +450,10 @@ public partial class MainWindow : Window
         else if (ReferenceEquals(MainTabs.SelectedItem, CouponsTab))
         {
             _ = RefreshCouponsAsync(forceRefresh: false);
+        }
+        else if (ReferenceEquals(MainTabs.SelectedItem, TwitchDropsTab))
+        {
+            _ = RefreshTwitchDropsAsync(forceRefresh: false);
         }
     }
 
@@ -757,6 +772,81 @@ public partial class MainWindow : Window
             {
                 RefreshCouponsButton.IsEnabled = true;
                 RefreshCouponsButton.Content = "Оновити список";
+            }
+        }
+    }
+
+    private async void RefreshTwitchDrops_Click(object sender, RoutedEventArgs e)
+    {
+        await RefreshTwitchDropsAsync(forceRefresh: true);
+    }
+
+    private async Task RefreshTwitchDropsAsync(bool forceRefresh)
+    {
+        if (_twitchDropsRefreshInProgress || _isClosing)
+        {
+            return;
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        if (!forceRefresh
+            && _lastTwitchDropsRefreshAttemptUtc is DateTimeOffset lastAttempt
+            && now - lastAttempt < TimeSpan.FromHours(1))
+        {
+            return;
+        }
+
+        _twitchDropsRefreshInProgress = true;
+        _lastTwitchDropsRefreshAttemptUtc = now;
+        RefreshTwitchDropsButton.IsEnabled = false;
+        RefreshTwitchDropsButton.Content = "Оновлюю…";
+        TwitchDropsFeedStatusText.Text = "Перевіряю актуальні кампанії…";
+
+        try
+        {
+            var result = await _twitchDropsFeedClient.RefreshAsync(_lifetime.Token);
+            var refreshedAt = DateTimeOffset.UtcNow;
+            var visibleCampaigns = TwitchDropsFeedClient.GetVisibleCampaigns(
+                result.Feed,
+                refreshedAt);
+            var cards = visibleCampaigns
+                .Select(campaign => new TwitchDropCardViewModel(campaign, refreshedAt))
+                .ToArray();
+
+            TwitchDropsItemsControl.ItemsSource = cards;
+            TwitchDropsItemsControl.UpdateLayout();
+            NoTwitchDropsText.Visibility = cards.Length == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            var updatedAt = result.Feed.UpdatedAtUtc
+                .ToLocalTime()
+                .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA"));
+
+            TwitchDropsFeedStatusText.Text = result.IsFromCache
+                ? $"Офлайн · показано збережені дані від {updatedAt}. Перевір офіційну сторінку перед отриманням нагород."
+                : $"Оновлено: {updatedAt} · кампаній для показу: {cards.Length}.";
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The application is closing.
+        }
+        catch (Exception exception)
+        {
+            _lastTwitchDropsRefreshAttemptUtc = null;
+            var logPath = App.WriteErrorLog("Twitch Drops feed refresh or card rendering", exception);
+            TwitchDropsItemsControl.ItemsSource = Array.Empty<TwitchDropCardViewModel>();
+            NoTwitchDropsText.Text = "Не вдалося завантажити список Twitch Drops.";
+            NoTwitchDropsText.Visibility = Visibility.Visible;
+            TwitchDropsFeedStatusText.Text = $"Помилка вкладки Twitch Drops. Деталі записано: {logPath}";
+        }
+        finally
+        {
+            _twitchDropsRefreshInProgress = false;
+            if (!_isClosing)
+            {
+                RefreshTwitchDropsButton.IsEnabled = true;
+                RefreshTwitchDropsButton.Content = "Оновити список";
             }
         }
     }

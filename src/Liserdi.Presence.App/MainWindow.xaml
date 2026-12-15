@@ -450,6 +450,144 @@
                 </Grid>
             </TabItem>
 
+            
+            <TabItem x:Name="TwitchDropsTab" Header="Twitch Drops">
+                <Grid Margin="24">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                        <TextBlock Text="Twitch Drops AION 2" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="Активні кампанії, нагороди для отримання та дедлайни. Безкоштовні ігрові нагороди відокремлені від платних Twitch-бейджів."
+                                   FontSize="12"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Grid Grid.Row="1" Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="TwitchDropsFeedStatusText"
+                                   Text="Завантажую список Twitch Drops…"
+                                   FontSize="12"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,12,0" />
+                        <Button x:Name="RefreshTwitchDropsButton"
+                                Grid.Column="1"
+                                Content="Оновити список"
+                                Click="RefreshTwitchDrops_Click"
+                                Padding="14,8" />
+                    </Grid>
+                    <ScrollViewer Grid.Row="2"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  CanContentScroll="False">
+                        <StackPanel>
+                            <TextBlock x:Name="NoTwitchDropsText"
+                                       Text="Поки що немає активних кампаній або нагород, які ще можна забрати."
+                                       FontSize="13"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,8,0,0"
+                                       Visibility="Collapsed" />
+                            <ItemsControl x:Name="TwitchDropsItemsControl">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource SurfaceBrush}"
+                                                BorderBrush="{StaticResource BorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="16"
+                                                Padding="18"
+                                                Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Title}"
+                                                                   FontSize="17"
+                                                                   FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding StatusLabel}"
+                                                                   FontSize="10"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{StaticResource AccentBrush}"
+                                                                   Margin="0,5,0,0" />
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1"
+                                                            Background="{StaticResource AccentSoftBrush}"
+                                                            BorderBrush="#DED8F6"
+                                                            BorderThickness="1"
+                                                            CornerRadius="10"
+                                                            Padding="10,7"
+                                                            Margin="12,0,0,0"
+                                                            VerticalAlignment="Top">
+                                                        <TextBlock Text="{Binding TypeLabel}"
+                                                                   FontSize="9"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{StaticResource AccentBrush}"
+                                                                   TextWrapping="Wrap"
+                                                                   MaxWidth="190" />
+                                                    </Border>
+                                                </Grid>
+                                                <TextBlock Text="{Binding Description}"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,12,0,0" />
+                                                <TextBlock Text="{Binding RegionText}"
+                                                           FontSize="11"
+                                                           Foreground="{StaticResource MutedBrush}"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,9,0,0" />
+                                                <TextBlock Text="{Binding ScheduleText}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,9,0,0" />
+                                                <TextBlock Text="Нагороди"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"
+                                                           Margin="0,14,0,5" />
+                                                <TextBlock Text="{Binding RewardsText}"
+                                                           FontSize="12"
+                                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                                           TextWrapping="Wrap" />
+                                                <WrapPanel Margin="0,12,0,0">
+                                                    <TextBlock FontSize="11" Margin="0,0,16,0">
+                                                        <Hyperlink NavigateUri="{Binding OfficialUrl}"
+                                                                   RequestNavigate="OpenDeveloperPortal">Офіційна сторінка / Twitch</Hyperlink>
+                                                    </TextBlock>
+                                                    <TextBlock FontSize="11">
+                                                        <Run Text="Джерело даних: " />
+                                                        <Hyperlink NavigateUri="{Binding SourceUrl}"
+                                                                   RequestNavigate="OpenDeveloperPortal">
+                                                            <Run Text="{Binding SourceName, Mode=OneWay}" />
+                                                        </Hyperlink>
+                                                    </TextBlock>
+                                                </WrapPanel>
+                                                <TextBlock Text="{Binding VerifiedText}"
+                                                           FontSize="10"
+                                                           Foreground="{StaticResource MutedBrush}"
+                                                           Margin="0,8,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+
             <TabItem x:Name="DiagnosticsTab" Header="Діагностика">
                 <ScrollViewer VerticalScrollBarVisibility="Visible"
                               HorizontalScrollBarVisibility="Disabled"
