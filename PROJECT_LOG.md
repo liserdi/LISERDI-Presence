@@ -667,3 +667,14 @@ Project: src/Liserdi.Presence.Aion2.
 - Помітніше оновлено оформлення вікна, навігації та версійного індикатора.
 - Виправлено аварійне падіння вкладки «Промокоди»: прив’язку назви джерела переведено в режим OneWay.
 - Додано Windows UI smoke test для карток промокодів.
+
+## Виправлення падіння промокодів і реліз v0.4.150 — 2026-12-15
+
+- UI smoke test на Windows відтворив причину аварійного завершення при відкритті вкладки «Промокоди»: Run.Text успадковував режим TwoWay для read-only властивості CouponCardViewModel.SourceName.
+- Виправлено binding на Mode=OneWay. Після зміни WPF STA smoke test пройшов.
+- Додано контрольоване створення карток усередині coupon refresh, локальний журнал UI-помилок %LOCALAPPDATA%\LISERDI\Presence\app-errors.log і зрозуміле повідомлення замість тихого падіння.
+- Помітніше оновлено інтерфейс: збільшено основне вікно й логотип, розширено бокову навігацію, активна вкладка виділяється фіолетовим, версія винесена в окремий індикатор у шапці.
+- CI #150 успішний: Restore, Build, Test, self-contained Windows x64 publish, artifact upload, release-note generation і public release publication.
+- Опубліковано [v0.4.150](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.150).
+- Assets: LISERDI-Presence.exe (75,726,506 bytes), LISERDI-Presence-Net10.exe (949,886 bytes), SHA256SUMS.txt.
+- Результат CI підтверджує збірку й тестування WPF-шаблону на Windows runner; фактичне відображення вікна на пристрої власника потрібно перевірити вручну.
