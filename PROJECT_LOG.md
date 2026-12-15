@@ -761,3 +761,10 @@ Project: src/Liserdi.Presence.Aion2.
 
 - Після явного додавання `System.Net.Http` CI дійшов до компіляції WPF та виявив неоднозначність `MessageBox` між Windows Forms і WPF.
 - У feedback window додано явний alias на `System.Windows.MessageBox`. Новий CI має перевірити фінальний стан коду та тестів.
+
+
+### WPF smoke-test consolidation — 2026-12-16
+
+- Новий CI Build пройшов, але app test run виявив, що два незалежні WPF smoke-тести створюють по `Application`, а WPF не дозволяє другий екземпляр у тому самому AppDomain.
+- Перевірку нової форми зворотного зв’язку об’єднано з наявним coupon UI smoke test: обидва вікна тепер перевіряються послідовно в одному STA-потоці та з одним екземпляром `App`.
+- Окремий дублюючий `FeedbackWindowUiSmokeTests.cs` видалено. Наступний CI має перевірити виправлення.

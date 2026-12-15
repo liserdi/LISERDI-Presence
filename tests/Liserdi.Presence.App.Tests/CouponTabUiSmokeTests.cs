@@ -57,6 +57,29 @@ public sealed class CouponTabUiSmokeTests
                     window.Arrange(new Rect(0, 0, 1180, 820));
                     window.UpdateLayout();
                     couponItems.UpdateLayout();
+
+                var feedbackWindow = new FeedbackWindow();
+                try
+                {
+                    var categories = feedbackWindow.FindName("CategoryComboBox") as ComboBox
+                        ?? throw new InvalidOperationException("CategoryComboBox was not found.");
+                    var feedbackMessage = feedbackWindow.FindName("FeedbackMessageTextBox") as TextBox
+                        ?? throw new InvalidOperationException("FeedbackMessageTextBox was not found.");
+                    var submitButton = feedbackWindow.FindName("SubmitButton") as Button
+                        ?? throw new InvalidOperationException("SubmitButton was not found.");
+
+                    Assert.Equal(3, categories.Items.Count);
+                    Assert.Equal(1500, feedbackMessage.MaxLength);
+                    Assert.Equal("Надіслати", submitButton.Content);
+
+                    feedbackWindow.Measure(new Size(560, 540));
+                    feedbackWindow.Arrange(new Rect(0, 0, 560, 540));
+                    feedbackWindow.UpdateLayout();
+                }
+                finally
+                {
+                    feedbackWindow.Close();
+                }
                 }
                 finally
                 {
