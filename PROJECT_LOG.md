@@ -755,3 +755,9 @@ Project: src/Liserdi.Presence.Aion2.
 
 - Перший CI після додавання feedback-form зупинився на Build: `HttpClient` не був знайдений у `FeedbackSubmissionService.cs`, оскільки проєкт WPF не надав цей namespace через implicit usings.
 - Додано явний `using System.Net.Http;` у сервіс і тестовий файл. Після виправлення запущено новий CI; до його завершення збірка й публічний реліз залишаються непідтвердженими.
+
+
+### CI correction — WPF MessageBox alias — 2026-12-16
+
+- Після явного додавання `System.Net.Http` CI дійшов до компіляції WPF та виявив неоднозначність `MessageBox` між Windows Forms і WPF.
+- У feedback window додано явний alias на `System.Windows.MessageBox`. Новий CI має перевірити фінальний стан коду та тестів.
