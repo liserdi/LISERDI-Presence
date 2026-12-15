@@ -356,7 +356,7 @@
                                                                 <Run Text="Джерело: " />
                                                                 <Hyperlink NavigateUri="{Binding SourceUrl}"
                                                                            RequestNavigate="OpenDeveloperPortal">
-                                                                    <Run Text="{Binding SourceName}" />
+                                                                    <Run Text="{Binding SourceName, Mode=OneWay}" />
                                                                 </Hyperlink>
                                                             </TextBlock>
                                                         </StackPanel>
