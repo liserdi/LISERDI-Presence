@@ -639,3 +639,9 @@ Project: src/Liserdi.Presence.Aion2.
 - The existing official Npcap download link remains next to the .NET 10 Runtime link on the main page; both use the same hyperlink style.
 - Added the Discord Rich Presence download button pointing to the latest public release. The second community button is pending the owner's permanent Discord invite URL.
 - Added tests for the Rich Presence button label/URL limits and local used-code storage. CI and publication of a new version must be checked before distribution.
+
+## Release highlights
+
+- Оновлено оформлення LISERDI Presence: картки, кнопки, навігацію та кольорову палітру.
+- Додано позначку використаних промокодів із локальним збереженням стану.
+- Додано кнопку завантаження LISERDI Presence до Discord Rich Presence.
