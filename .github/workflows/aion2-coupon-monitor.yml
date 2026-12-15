@@ -1,0 +1,68 @@
+name: AION 2 coupon monitor
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: aion2-coupon-monitor
+  cancel-in-progress: false
+
+jobs:
+  scan-official-sources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Scan official AION 2 sources
+        id: scan
+        run: python3 .github/scripts/scan_aion2_coupons.py
+
+      - name: Create review issue for new candidates
+        if: steps.scan.outputs.candidate_count != '0'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('coupon-candidates.json', 'utf8'));
+            for (const candidate of data.candidates) {
+              const title = `Перевірити новий промокод AION 2: ${candidate.code}`;
+              const existing = await github.rest.issues.listForRepo({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'all',
+                per_page: 100
+              });
+              if (existing.data.some(issue => issue.title === title)) continue;
+              const body = [
+                `Автоматичний монітор знайшов можливий новий код у джерелі: **${candidate.source_name}**.`,
+                '',
+                `**Код-кандидат:** \`${candidate.code}\``,
+                `**Джерело:** ${candidate.source_url}`,
+                '',
+                '**Фрагмент оголошення:**',
+                '```text',
+                candidate.excerpt,
+                '```',
+                '',
+                'Перевір вручну, що оголошення стосується AION 2 Global, а код, нагороди й термін дії відповідають першоджерелу.',
+                'Цей монітор лише знаходить кандидатів і не публікує неперевірені коди як активні.'
+              ].join('\\n');
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['coupon-review']
+              });
+            }
+
+      - name: Report source availability
+        if: steps.scan.outputs.source_error_count != '0'
+        run: echo "::warning::One or more official sources could not be checked."

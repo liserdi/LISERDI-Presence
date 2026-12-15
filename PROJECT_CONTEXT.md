@@ -491,3 +491,6 @@ Npcap при цьому все одно встановлюється окрем�
 - Seen coupon codes are persisted in %LOCALAPPDATA%\\LISERDI\\Presence\\known-coupon-codes.json so restarts do not repeat notifications.
 - Clicking the existing tray balloon uses the existing BalloonTipClicked handler to restore the app. The coupon tab can then be selected by the user.
 - Official monitoring sources: PURPLE Lounge AION2 feed and AION 2 Steam news. Automated monitoring is implemented separately from the desktop client; candidates must be checked against the original official announcement before being added to the active JSON feed.
+
+- A scheduled GitHub Actions workflow checks official PURPLE Lounge and AION 2 Steam News sources every 30 minutes. It creates a review issue for a newly detected code candidate; it deliberately does not publish candidate text into the active feed without human verification of Global region, rewards and expiry.
+- The desktop app checks the remote coupon feed hourly while running, including while minimized to the system tray.

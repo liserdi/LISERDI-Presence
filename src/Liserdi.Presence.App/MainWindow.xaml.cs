@@ -117,6 +117,12 @@ public partial class MainWindow : Window
             await RefreshDiscordAsync();
             UpdatePreview();
             UpdateDataSyncLed();
+
+            if (_lastCouponRefreshAttemptUtc is null
+                || DateTimeOffset.UtcNow - _lastCouponRefreshAttemptUtc >= TimeSpan.FromHours(1))
+            {
+                _ = RefreshCouponsAsync(forceRefresh: false);
+            }
         };
 
         _runtime.SnapshotChanged += OnRuntimeSnapshotChanged;
@@ -678,7 +684,7 @@ public partial class MainWindow : Window
         var now = DateTimeOffset.UtcNow;
         if (!forceRefresh
             && _lastCouponRefreshAttemptUtc is DateTimeOffset lastAttempt
-            && now - lastAttempt < TimeSpan.FromHours(6))
+            && now - lastAttempt < TimeSpan.FromHours(1))
         {
             return;
         }
