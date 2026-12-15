@@ -26,6 +26,8 @@ public partial class MainWindow : Window
     private readonly DiscordPresenceService _discord = new();
     private readonly ProtocolObservationCollector _protocolObservations = new();
     private readonly CouponFeedClient _couponFeedClient = new();
+    private readonly CouponUsageStore _couponUsageStore = new();
+    private readonly HashSet<string> _usedCouponCodes = new(StringComparer.OrdinalIgnoreCase);
     private readonly DispatcherTimer _discordTimer;
     private DateTimeOffset? _lastCouponRefreshAttemptUtc;
     private bool _couponRefreshInProgress;
@@ -67,6 +69,7 @@ public partial class MainWindow : Window
     public MainWindow(bool startInTray = false)
     {
         InitializeComponent();
+        _usedCouponCodes.UnionWith(_couponUsageStore.Load());
         CouponItemsControl.ItemsSource = Array.Empty<CouponCardViewModel>();
 
         _startInTray = startInTray;
@@ -712,7 +715,8 @@ public partial class MainWindow : Window
                     coupon.VerifiedAtUtc!.Value,
                     coupon.Rewards!,
                     coupon.SourceName,
-                    coupon.SourceUrl))
+                    coupon.SourceUrl,
+                    _usedCouponCodes.Contains(coupon.Code)))
                 .ToArray();
 
             CouponItemsControl.ItemsSource = cards;
@@ -835,6 +839,53 @@ public partial class MainWindow : Window
         catch (Exception)
         {
             CouponFeedStatusText.Text = "Не вдалося скопіювати код. Виділи його та скопіюй вручну.";
+        }
+    }
+
+    private void CouponUsed_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.CheckBox
+            {
+                Tag: string code,
+                DataContext: CouponCardViewModel card
+            }
+            || string.IsNullOrWhiteSpace(code))
+        {
+            return;
+        }
+
+        var isUsed = card.IsUsed;
+        if (isUsed)
+        {
+            _usedCouponCodes.Add(code);
+        }
+        else
+        {
+            _usedCouponCodes.Remove(code);
+        }
+
+        try
+        {
+            _couponUsageStore.Save(_usedCouponCodes);
+            CouponFeedStatusText.Text = isUsed
+                ? $"Промокод {code} позначено використаним."
+                : $"Позначку про використання {code} знято.";
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException)
+        {
+            if (isUsed)
+            {
+                _usedCouponCodes.Remove(code);
+            }
+            else
+            {
+                _usedCouponCodes.Add(code);
+            }
+
+            card.IsUsed = !isUsed;
+            CouponFeedStatusText.Text =
+                "Не вдалося зберегти позначку. Перевір доступ до папки даних програми.";
         }
     }
 

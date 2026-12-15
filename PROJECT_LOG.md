@@ -5,12 +5,12 @@
 - Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
 - `main` is the single active integration branch; use the live branch ref and workflow history as the source of truth.
 - Product version is generated at publish time as **0.4.<GitHub Actions run number>**; the source project retains 0.4.0 as its local development default.
-- Latest verified CI before the 2026-12-13 additions: Windows build run **#124**, successful.
-- Latest public release before the 2026-12-13 additions: [v0.4.124](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.124).
-- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/download/v0.4.124/LISERDI-Presence.exe).
-- EXE size: 75,712,006 bytes (~72.2 MiB); compact .NET 10 variant: 913,022 bytes (~0.87 MiB). Both assets were published in v0.4.124.
+- Latest verified CI before this UI and coupon update: Windows build run **#144**, successful.
+- Latest public release before this UI and coupon update: [v0.4.144](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.144).
+- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/download/v0.4.144/LISERDI-Presence.exe).
+- EXE size: 75,723,341 bytes (~72.2 MiB); compact .NET 10 variant: 941,694 bytes (~0.90 MiB). Both assets were published in v0.4.144.
 - CI #119: https://github.com/liserdi/LISERDI-Voice/actions/runs/49089904568
-- Base commit: `39ab1f111620bd2ca3aee1438ea406057f43c2df`.
+- Base commit: `28496759f5554cb235d4fe0f9ebba480a23591e4`.
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
 - CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC, real Gear Score roster matching, and actual Discord class-image rendering remain manual validation items.
 
@@ -627,3 +627,15 @@ Project: src/Liserdi.Presence.Aion2.
 
 - Додано фонову перевірку офіційних PURPLE Lounge та Steam News кожні 30 хвилин через GitHub Actions. Нові кандидати потрапляють у GitHub Issue на перевірку, а не автоматично в активний список.
 - LISERDI Presence перевіряє JSON зі списком промокодів щогодини, навіть коли згорнута в трей.
+
+
+## UI refinement, used promo-code state and Rich Presence link — 2026-12-15
+
+- Refined the global WPF theme with a softer neutral light palette, consistent rounded controls, a narrower fixed navigation rail, and clearer link hover states. Kept the design lightweight: no heavy animation or shadow effects.
+- Updated the header hierarchy and made status/settings card spacing more consistent.
+- Promo-code cards now have a check control to mark a code as used. Used cards show a muted, struck-through code; description, rewards, source and copy action collapse. The checkbox can reverse the state.
+- Used-code state is stored locally in `%LOCALAPPDATA%\\LISERDI\\Presence\\used-coupon-codes.json` through an atomic file replacement. Invalid/corrupt entries are ignored; tests cover persistence and validation.
+- Preserved the already implemented one-time-per-code Windows notification logic; it is not duplicated or conflated with the separate used-code state.
+- The existing official Npcap download link remains next to the .NET 10 Runtime link on the main page; both use the same hyperlink style.
+- Added the Discord Rich Presence download button pointing to the latest public release. The second community button is pending the owner's permanent Discord invite URL.
+- Added tests for the Rich Presence button label/URL limits and local used-code storage. CI and publication of a new version must be checked before distribution.

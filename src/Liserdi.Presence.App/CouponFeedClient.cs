@@ -1,4 +1,5 @@
 using System.IO;
+using System.ComponentModel;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -290,19 +291,61 @@ internal sealed record CouponFeedResult(
     CouponFeedDocument Feed,
     bool IsFromCache);
 
-public sealed record CouponCardViewModel(
-    string Code,
-    string Title,
-    string Region,
-    string ExpiryLabel,
-    DateTimeOffset VerifiedAtUtc,
-    IReadOnlyList<string> Rewards,
-    string SourceName,
-    string SourceUrl)
+public sealed class CouponCardViewModel : INotifyPropertyChanged
 {
+    private bool _isUsed;
+
+    public CouponCardViewModel(
+        string code,
+        string title,
+        string region,
+        string expiryLabel,
+        DateTimeOffset verifiedAtUtc,
+        IReadOnlyList<string> rewards,
+        string sourceName,
+        string sourceUrl,
+        bool isUsed = false)
+    {
+        Code = code;
+        Title = title;
+        Region = region;
+        ExpiryLabel = expiryLabel;
+        VerifiedAtUtc = verifiedAtUtc;
+        Rewards = rewards;
+        SourceName = sourceName;
+        SourceUrl = sourceUrl;
+        _isUsed = isUsed;
+    }
+
+    public string Code { get; }
+    public string Title { get; }
+    public string Region { get; }
+    public string ExpiryLabel { get; }
+    public DateTimeOffset VerifiedAtUtc { get; }
+    public IReadOnlyList<string> Rewards { get; }
+    public string SourceName { get; }
+    public string SourceUrl { get; }
+
+    public bool IsUsed
+    {
+        get => _isUsed;
+        set
+        {
+            if (_isUsed == value)
+            {
+                return;
+            }
+
+            _isUsed = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsUsed)));
+        }
+    }
+
     public string MetadataText =>
         $"{Region} · Діє до: {ExpiryLabel} · Перевірено: {VerifiedAtUtc.ToLocalTime():dd.MM.yyyy}";
 
     public string RewardsText =>
         string.Join(Environment.NewLine, Rewards.Select(reward => $"• {reward}"));
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }

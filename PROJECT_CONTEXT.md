@@ -1,6 +1,6 @@
 # LISERDI Presence — контекст проєкту для наступного чату ChatGPT
 
-**Дата цього знімка:** 14 грудня 2026 року  
+**Дата цього знімка:** 15 грудня 2026 року  
 **Призначення файлу:** швидко ввести новий чат у контекст проєкту. Це огляд, а не заміна вихідного коду, README чи детального журналу змін.
 
 ## 1. З чого починати наступний чат
@@ -36,11 +36,11 @@ https://github.com/liserdi/LISERDI-Presence-Releases
 
 Назва продукту — **LISERDI Presence**. Назву основного репозиторію LISERDI-Voice не змінювати без прохання користувача.
 
-Стан публікації перед поточною переробкою UI:
+Стан публікації на 15.12.2026:
 - Головна гілка: main; не припускати актуальний SHA без перевірки GitHub.
 - Останній перевірений успішний CI перед поточною правкою: run #124, включно з тестами та обома Windows x64 publish варіантами.
 - Останній перевірений публічний реліз: v0.4.124.
-- Self-contained EXE у v0.4.124: приблизно 72,2 MiB; framework-dependent .NET 10 EXE: приблизно 0,87 MiB. Компактний файл вимагає .NET 10 Windows Desktop Runtime x64.
+- Self-contained EXE у v0.4.144: приблизно 72,2 MiB; framework-dependent .NET 10 EXE: приблизно 0,90 MiB. Компактний файл вимагає .NET 10 Windows Desktop Runtime x64.
 - Публічний реліз містить обидва сумісні EXE та SHA256SUMS.txt; вихідний код лишається приватним.
 - Автооновлення вибирає компактний файл за наявності Runtime, інакше — самодостатній fallback. Повний live end-to-end тест оновлення на Windows і rollback ще потрібен.
 
@@ -494,3 +494,13 @@ Npcap при цьому все одно встановлюється окрем�
 
 - A scheduled GitHub Actions workflow checks official PURPLE Lounge and AION 2 Steam News sources every 30 minutes. It creates a review issue for a newly detected code candidate; it deliberately does not publish candidate text into the active feed without human verification of Global region, rewards and expiry.
 - The desktop app checks the remote coupon feed hourly while running, including while minimized to the system tray.
+
+
+## Наступний етап UI та промокодів — 2026-12-15
+
+- Оновити візуальну систему WPF: світлу нейтральну палітру, стриманий фіолетовий акцент, радіуси, розміри кнопок і навігацію. Не додавати важких анімацій чи тіней.
+- Вкладка «Промокоди» має локально зберігати відмітки використаних кодів у `%LOCALAPPDATA%\\LISERDI\\Presence\\used-coupon-codes.json`. Після встановлення позначки картка компактно показує перекреслений сірий код, а опис/нагороди/джерело й копіювання приховуються. Повторне натискання галочки знімає позначку.
+- Залишити наявний механізм Windows-сповіщень про нові Global-коди; не дублювати known-code tracking.
+- Npcap має використовувати те саме оформлення офіційного посилання, що й .NET 10. Посилання вже розташовані поруч на головній сторінці.
+- Discord Rich Presence може містити до двох кнопок. Додати кнопку на сторінку останнього релізу; другу кнопку «Наш Discord» додати після отримання постійного invite URL від власника.
+- Перед публікацією обов'язково перевірити Windows CI, тести та новий реліз. Власник має перевірити відображення кнопки в Discord через інший акаунт, оскільки власник своєї присутності не бачить кнопок.

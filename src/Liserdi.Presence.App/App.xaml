@@ -3,18 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
     <Application.Resources>
-        <SolidColorBrush x:Key="WindowBrush" Color="#F3F5F9" />
+        <SolidColorBrush x:Key="WindowBrush" Color="#F5F6FA" />
         <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#F8F9FC" />
-        <SolidColorBrush x:Key="SidebarBrush" Color="#F0F2F7" />
-        <SolidColorBrush x:Key="BorderBrush" Color="#E1E5ED" />
-        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#171B26" />
-        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#596477" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#7B8597" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#625BEF" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#5149DA" />
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#F0EFFF" />
-        <SolidColorBrush x:Key="HoverBrush" Color="#EFF2F7" />
+        <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#FAFBFE" />
+        <SolidColorBrush x:Key="SidebarBrush" Color="#F1F3F8" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#E5E8F0" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1B2030" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5D687B" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#858FA0" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#665DF0" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#554CE2" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#F1EFFF" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#F2F4F8" />
 
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
@@ -29,7 +29,7 @@
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="15,9" />
-            <Setter Property="Height" Value="40" />
+            <Setter Property="Height" Value="42" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
@@ -42,7 +42,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="9"
+                                CornerRadius="11"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -77,7 +77,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="9"
+                                CornerRadius="11"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -176,9 +176,27 @@
             </Setter>
         </Style>
 
+        <Style x:Key="CouponUsedCheckBoxStyle"
+               TargetType="{x:Type CheckBox}"
+               BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="ToolTip" Value="Позначити промокод як використаний" />
+        </Style>
+
         <Style TargetType="{x:Type Hyperlink}">
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
             <Setter Property="TextDecorations" Value="{x:Null}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource AccentHoverBrush}" />
+                    <Setter Property="TextDecorations" Value="Underline" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style TargetType="{x:Type TabControl}">
@@ -196,7 +214,7 @@
                                 SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="222" />
+                                    <ColumnDefinition Width="214" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border Grid.Column="0"
@@ -234,8 +252,8 @@
         </Style>
 
         <Style TargetType="{x:Type TabItem}">
-            <Setter Property="Width" Value="198" />
-            <Setter Property="Height" Value="46" />
+            <Setter Property="Width" Value="190" />
+            <Setter Property="Height" Value="44" />
             <Setter Property="Margin" Value="0,3" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
@@ -250,7 +268,7 @@
                                 Background="Transparent"
                                 BorderBrush="Transparent"
                                 BorderThickness="1"
-                                CornerRadius="10"
+                                CornerRadius="11"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter ContentSource="Header"
                                               VerticalAlignment="Center"
@@ -265,7 +283,7 @@
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="#E8EBF3" />
+                                <Setter TargetName="TabBorder" Property="Background" Value="#E9ECF4" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
