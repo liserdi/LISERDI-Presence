@@ -45,6 +45,8 @@ public partial class MainWindow : Window
     private DateTimeOffset? _discordConnectedSinceUtc;
     private DateTimeOffset? _lastProtocolRecordAtUtc;
     private bool _updateCheckInProgress;
+    private bool _manualSyncInProgress;
+    private bool _releaseHistoryLoading;
     private bool _isClosing;
     private bool _allowClose;
     private bool _trayNoticeShown;
