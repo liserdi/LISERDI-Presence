@@ -916,6 +916,15 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OpenFeedback_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new FeedbackWindow
+        {
+            Owner = this
+        };
+        window.ShowDialog();
+    }
+
     private async void RefreshCoupons_Click(object sender, RoutedEventArgs e)
     {
         await RefreshCouponsAsync(forceRefresh: true);

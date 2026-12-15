@@ -1,0 +1,96 @@
+<Window x:Class="Liserdi.Presence.App.FeedbackWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Зворотний зв’язок"
+        Width="560"
+        Height="540"
+        MinWidth="520"
+        MinHeight="500"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{StaticResource WindowBrush}"
+        Foreground="{StaticResource PrimaryTextBrush}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Зворотний зв’язок"
+                       FontSize="23"
+                       FontWeight="SemiBold" />
+            <TextBlock Text="Повідомлення анонімне для адміністратора каналу. Відповідь не передбачена."
+                       FontSize="12"
+                       Foreground="{StaticResource SecondaryTextBrush}"
+                       Margin="0,5,0,0"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="Discord отримує запит напряму й може обробляти мережеві метадані з’єднання."
+                       FontSize="10"
+                       Foreground="{StaticResource MutedBrush}"
+                       Margin="0,4,0,0"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,20,0,0">
+            <TextBlock Text="Тип повідомлення"
+                       FontSize="12"
+                       FontWeight="SemiBold" />
+            <ComboBox x:Name="CategoryComboBox"
+                      SelectedIndex="0"
+                      Height="40"
+                      Margin="0,7,0,16"
+                      Padding="10,5">
+                <ComboBoxItem Content="Повідомити про помилку" Tag="Bug" />
+                <ComboBoxItem Content="Запропонувати покращення" Tag="Suggestion" />
+                <ComboBoxItem Content="Інше" Tag="Other" />
+            </ComboBox>
+            <TextBlock Text="Повідомлення"
+                       FontSize="12"
+                       FontWeight="SemiBold" />
+        </StackPanel>
+
+        <TextBox x:Name="FeedbackMessageTextBox"
+                 Grid.Row="2"
+                 Margin="0,8,0,14"
+                 MinHeight="180"
+                 MaxLength="1500"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
+                 VerticalContentAlignment="Top"
+                 Padding="12"
+                 FontSize="13"
+                 ToolTip="Опиши, що сталося або яку зміну хотілося б побачити." />
+
+        <TextBlock x:Name="FeedbackStatusText"
+                   Grid.Row="3"
+                   FontSize="11"
+                   Foreground="{StaticResource SecondaryTextBrush}"
+                   TextWrapping="Wrap"
+                   Margin="0,0,0,16" />
+
+        <StackPanel Grid.Row="4"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
+            <Button Content="Скасувати"
+                    Click="Cancel_Click"
+                    Margin="0,0,10,0"
+                    MinWidth="110" />
+            <Button x:Name="SubmitButton"
+                    Content="Надіслати"
+                    Click="Submit_Click"
+                    MinWidth="130"
+                    Background="{StaticResource AccentBrush}"
+                    BorderBrush="{StaticResource AccentBrush}"
+                    Foreground="White" />
+        </StackPanel>
+    </Grid>
+</Window>
