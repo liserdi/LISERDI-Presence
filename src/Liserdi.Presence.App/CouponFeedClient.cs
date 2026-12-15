@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -112,7 +113,7 @@ internal sealed class CouponFeedClient
         CouponFeedDocument feed,
         DateTimeOffset now)
     {
-        return feed.Codes
+        return feed.Codes!
             .Where(coupon =>
                 coupon.ConfirmedActive
                 && string.Equals(coupon.Status, "active", StringComparison.OrdinalIgnoreCase)

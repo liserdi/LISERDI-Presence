@@ -701,7 +701,7 @@ public partial class MainWindow : Window
                     coupon.Region,
                     coupon.ExpiryLabel,
                     coupon.VerifiedAtUtc!.Value,
-                    coupon.Rewards,
+                    coupon.Rewards!,
                     coupon.SourceName,
                     coupon.SourceUrl))
                 .ToArray();
