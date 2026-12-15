@@ -25,7 +25,10 @@ public partial class MainWindow : Window
     private readonly IGameProcessDetector _gameDetector = new ProcessGameDetector();
     private readonly DiscordPresenceService _discord = new();
     private readonly ProtocolObservationCollector _protocolObservations = new();
+    private readonly CouponFeedClient _couponFeedClient = new();
     private readonly DispatcherTimer _discordTimer;
+    private DateTimeOffset? _lastCouponRefreshAttemptUtc;
+    private bool _couponRefreshInProgress;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly SemaphoreSlim _settingsSaveGate = new(1, 1);
     private readonly Forms.NotifyIcon _trayIcon;
@@ -62,6 +65,7 @@ public partial class MainWindow : Window
     public MainWindow(bool startInTray = false)
     {
         InitializeComponent();
+        CouponItemsControl.ItemsSource = Array.Empty<CouponCardViewModel>();
 
         _startInTray = startInTray;
         _trayIcon = CreateTrayIcon();
@@ -141,6 +145,7 @@ public partial class MainWindow : Window
             _runtime.Start();
             _discordTimer.Start();
             _ = CheckForUpdatesAsync();
+            _ = RefreshCouponsAsync(forceRefresh: true);
 
             if (_startInTray)
             {
@@ -210,7 +215,7 @@ public partial class MainWindow : Window
 
         icon.BalloonTipClicked += (_, _) => _ = Dispatcher.InvokeAsync(() =>
         {
-            MainTabs.SelectedIndex = 1;
+            MainTabs.SelectedItem = DiagnosticsTab;
             RestoreFromTray();
         });
 
@@ -409,12 +414,19 @@ public partial class MainWindow : Window
 
     private void MainTabs_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (!ReferenceEquals(sender, MainTabs) || _isClosing || !IsLoaded || MainTabs.SelectedIndex != 1)
+        if (!ReferenceEquals(sender, MainTabs) || _isClosing || !IsLoaded)
         {
             return;
         }
 
-        UpdateSystemDiagnostics();
+        if (ReferenceEquals(MainTabs.SelectedItem, DiagnosticsTab))
+        {
+            UpdateSystemDiagnostics();
+        }
+        else if (ReferenceEquals(MainTabs.SelectedItem, CouponsTab))
+        {
+            _ = RefreshCouponsAsync(forceRefresh: false);
+        }
     }
 
     private async Task RefreshDiscordAsync()
@@ -652,6 +664,104 @@ public partial class MainWindow : Window
         PreviewClassImageBorder.BorderBrush = new SolidColorBrush(
             MediaColor.FromArgb(170, accent.R, accent.G, accent.B));
         PreviewClassImageBorder.BorderThickness = new Thickness(1);
+    }
+
+    private async Task RefreshCouponsAsync(bool forceRefresh)
+    {
+        if (_couponRefreshInProgress || _isClosing)
+        {
+            return;
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        if (!forceRefresh
+            && _lastCouponRefreshAttemptUtc is DateTimeOffset lastAttempt
+            && now - lastAttempt < TimeSpan.FromHours(6))
+        {
+            return;
+        }
+
+        _couponRefreshInProgress = true;
+        _lastCouponRefreshAttemptUtc = now;
+        RefreshCouponsButton.IsEnabled = false;
+        RefreshCouponsButton.Content = "Оновлюю…";
+        CouponFeedStatusText.Text = "Перевіряю список промокодів…";
+
+        try
+        {
+            var result = await _couponFeedClient.RefreshAsync(_lifetime.Token);
+            var activeCoupons = CouponFeedClient.GetConfirmedActiveCoupons(
+                result.Feed,
+                DateTimeOffset.UtcNow);
+
+            var cards = activeCoupons
+                .Select(coupon => new CouponCardViewModel(
+                    coupon.Code,
+                    coupon.Title,
+                    coupon.Region,
+                    coupon.ExpiryLabel,
+                    coupon.VerifiedAtUtc!.Value,
+                    coupon.Rewards,
+                    coupon.SourceName,
+                    coupon.SourceUrl))
+                .ToArray();
+
+            CouponItemsControl.ItemsSource = cards;
+            NoCouponsText.Visibility = cards.Length == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            var updatedAt = result.Feed.UpdatedAtUtc
+                .ToLocalTime()
+                .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA"));
+
+            CouponFeedStatusText.Text = result.IsFromCache
+                ? $"Офлайн · показано збережений список від {updatedAt}. Перевір джерело перед використанням."
+                : $"Оновлено: {updatedAt} · активних кодів: {cards.Length}.";
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The application is closing.
+        }
+        catch (Exception)
+        {
+            _lastCouponRefreshAttemptUtc = null;
+            CouponFeedStatusText.Text =
+                "Не вдалося завантажити список. Перевір інтернет і натисни «Оновити список».";
+        }
+        finally
+        {
+            _couponRefreshInProgress = false;
+            if (!_isClosing)
+            {
+                RefreshCouponsButton.IsEnabled = true;
+                RefreshCouponsButton.Content = "Оновити список";
+            }
+        }
+    }
+
+    private async void RefreshCoupons_Click(object sender, RoutedEventArgs e)
+    {
+        await RefreshCouponsAsync(forceRefresh: true);
+    }
+
+    private void CopyCoupon_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: string code }
+            || string.IsNullOrWhiteSpace(code))
+        {
+            return;
+        }
+
+        try
+        {
+            System.Windows.Clipboard.SetText(code);
+            CouponFeedStatusText.Text = $"Код {code} скопійовано.";
+        }
+        catch (Exception)
+        {
+            CouponFeedStatusText.Text = "Не вдалося скопіювати код. Виділи його та скопіюй вручну.";
+        }
     }
 
     private async Task CheckForUpdatesAsync()

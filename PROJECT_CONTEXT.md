@@ -473,3 +473,13 @@ Npcap при цьому все одно встановлюється окрем�
 - Yellow: no recognized record for 25–60 seconds.
 - Red: Npcap stopped/error/not installed, AION 2 process not detected, or no recognized records for over 60 seconds.
 - Tooltip explains the current state. UI updates on protocol records and the regular UI refresh cycle.
+
+
+## Coupon tab — 2026-12-15
+
+- Added a dedicated «Промокоди» tab for confirmed active AION 2 Global coupons. Each card shows the code, rewards, expiry label, verification date and official source link, with one-click copy.
+- The app reads the JSON feed at `https://raw.githubusercontent.com/liserdi/LISERDI-Presence-Releases/main/data/aion2-coupons.json`. Updating coupon data in the public releases repository does not require a new application build.
+- The feed is refreshed on startup, when the tab is revisited after six hours, and on manual request. The app stores a validated cache under `%LOCALAPPDATA%\LISERDI\Presence` and uses it when the network is unavailable.
+- Only entries explicitly marked confirmed and active, with an HTTPS source on an approved official host, are displayed. Entries with an exact expired timestamp are hidden.
+- The feed contains the currently confirmed Global codes `SEASON2CELEBRATION` and `THANKSFROMAION2`. The first ends with the 10 March 2027 maintenance; the second ends 3 March 2027 at 08:00 CET.
+- Coupon feed parsing, source validation, active-state filtering and expiry filtering have unit tests. No player identity or game session information is sent to the feed host.

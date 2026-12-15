@@ -24,12 +24,15 @@ Npcap is not bundled with the application. During Npcap installation, keep the W
 
 ## Main window
 
-There are only two main sections:
+The application has three tabs:
 
-- Preview — a local rendering of the activity and fields that will be sent to Discord.
-- Settings — Discord connection, optional visible fields, Windows startup, updates and technical diagnostics.
+- Головна — live connection status, Discord activity preview, visible-field settings, Windows startup and app updates.
+- Промокоди — confirmed active AION 2 Global coupon codes, rewards, expiry, official source links and one-click copy.
+- Діагностика — technical capture/API details and optional Developer Mode.
 
-The two status indicators confirm the AION 2 process and the Discord IPC connection only after each has remained stable for several seconds. Technical capture/API details are kept in the collapsed diagnostics section.
+The coupon list is downloaded separately from the public JSON feed in the releases repository, so coupon changes do not require an application update. The app refreshes the feed on startup and when the tab is opened after the refresh interval; the list can also be refreshed manually. A validated local cache is used when the feed is temporarily unavailable. Only entries marked as confirmed and active are displayed.
+
+The status indicators confirm the AION 2 process and the Discord IPC connection only after each has remained stable for several seconds. Technical capture/API details stay in the separate Diagnostics tab.
 
 Closing the window hides the application in the notification area. Use Exit from the tray menu to stop capture and clear Discord Presence.
 
