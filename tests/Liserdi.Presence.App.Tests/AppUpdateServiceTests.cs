@@ -55,6 +55,41 @@ public sealed class AppUpdateServiceTests
         Assert.DoesNotContain("Системні вимоги", result);
     }
 
+
+    [Fact]
+    public void ParseRecentReleaseHistoryKeepsFiveNewestUniqueStableReleases()
+    {
+        var releases = Enumerable.Range(0, 8)
+            .Select(index => new
+            {
+                tag_name = $"v0.4.{150 - index}",
+                published_at = DateTimeOffset.Parse("2026-12-15T17:00:00Z").AddMinutes(-index),
+                draft = false,
+                prerelease = index == 6,
+                body = index is 1 or 2
+                    ? "## Що нового\\n- Однакова зміна."
+                    : $"## Що нового\\n- Зміна релізу {150 - index}."
+            })
+            .Append(new
+            {
+                tag_name = "v0.4.130",
+                published_at = DateTimeOffset.Parse("2026-12-14T17:00:00Z"),
+                draft = true,
+                prerelease = false,
+                body = "## Що нового\\n- Чернетка не має показуватися."
+            });
+
+        var json = System.Text.Json.JsonSerializer.Serialize(releases);
+        var history = AppUpdateService.ParseRecentReleaseHistory(json, maximumEntries: 5);
+
+        Assert.Equal(5, history.Count);
+        Assert.Equal(new[] { 150, 149, 147, 146, 145 },
+            history.Select(item => item.Version.Build));
+        Assert.DoesNotContain(history, item =>
+            item.ReleaseNotes.Contains("Чернетка", StringComparison.Ordinal));
+        Assert.All(history, item => Assert.False(string.IsNullOrWhiteSpace(item.ReleaseNotes)));
+    }
+
     [Fact]
     public void FormatReleaseNotesReturnsHelpfulFallbackWhenNoHighlightsExist()
     {

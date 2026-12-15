@@ -1011,6 +1011,91 @@ public partial class MainWindow : Window
         await CheckForUpdatesAsync();
     }
 
+    private async void ReleaseHistory_Click(object sender, RoutedEventArgs e)
+    {
+        if (_releaseHistoryLoading || _isClosing)
+        {
+            return;
+        }
+
+        _releaseHistoryLoading = true;
+        ReleaseHistoryButton.IsEnabled = false;
+        ReleaseHistoryButton.Content = "Завантажую…";
+        try
+        {
+            var history = await AppUpdateService.GetRecentReleaseHistoryAsync(
+                maximumEntries: 5,
+                cancellationToken: _lifetime.Token);
+            ReleaseHistoryWindow.ShowHistory(history, IsVisible ? this : null);
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The application is closing.
+        }
+        catch (Exception exception)
+        {
+            UpdateStatusText.Text = $"Не вдалося завантажити історію змін: {exception.Message}";
+        }
+        finally
+        {
+            _releaseHistoryLoading = false;
+            if (!_isClosing)
+            {
+                ReleaseHistoryButton.IsEnabled = true;
+                ReleaseHistoryButton.Content = "Історія змін";
+            }
+        }
+    }
+
+    private async void ManualSync_Click(object sender, RoutedEventArgs e)
+    {
+        if (_manualSyncInProgress || _isClosing)
+        {
+            return;
+        }
+
+        _manualSyncInProgress = true;
+        ManualSyncButton.IsEnabled = false;
+        ManualSyncButton.Content = "Синхронізую…";
+        ManualSyncStatusText.Text =
+            "Перезапускаю пасивне прослуховування AION 2 та перевіряю профіль NCSOFT…";
+
+        try
+        {
+            await _runtime.RefreshNowAsync(_lifetime.Token);
+            var snapshot = _runtime.CurrentSnapshot;
+            ApplySnapshot(snapshot);
+
+            if (snapshot.Identity is null)
+            {
+                ManualSyncStatusText.Text =
+                    "Повторний пошук запущено. Очікую дані від AION 2: гра має сама надіслати повідомлення про героя та карту.";
+            }
+            else
+            {
+                ManualSyncStatusText.Text =
+                    $"Профіль перевірено: {snapshot.ApiMessage} Локація та група оновлюються лише з повідомлень гри.";
+            }
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The application is closing.
+        }
+        catch (Exception exception)
+        {
+            ManualSyncStatusText.Text = $"Не вдалося повторити синхронізацію: {exception.Message}";
+        }
+        finally
+        {
+            _manualSyncInProgress = false;
+            if (!_isClosing)
+            {
+                ManualSyncButton.IsEnabled = true;
+                ManualSyncButton.Content = "Спробувати синхронізацію";
+            }
+        }
+    }
+
     private async void DiscordVisibility_Changed(object sender, RoutedEventArgs e)
     {
         if (_initializingControls || _isClosing)

@@ -138,6 +138,39 @@ public sealed class Aion2RuntimeService : IDisposable
         return LoadProfileAsync(identity, cancellationToken);
     }
 
+    public async Task RefreshNowAsync(CancellationToken cancellationToken = default)
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (!_started)
+            {
+                throw new InvalidOperationException("Захоплення AION 2 ще не запущено.");
+            }
+        }
+
+        // Re-arm passive capture and discard stale TCP reassembly state.
+        // This does not force the game server to resend a map or identity record.
+        await Task.Run(_capture.Restart, cancellationToken).ConfigureAwait(false);
+
+        Aion2CharacterIdentity? identity;
+        lock (_gate)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            identity = _current.Identity;
+        }
+
+        if (identity is not null)
+        {
+            _api.InvalidateCharacterCache();
+            await LoadProfileAsync(identity, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     private async Task RefreshProfileLoopAsync(CancellationTokenSource refreshLoop)
     {
         var cancellationToken = refreshLoop.Token;

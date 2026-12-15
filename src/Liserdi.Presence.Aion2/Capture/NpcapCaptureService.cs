@@ -68,6 +68,12 @@ public sealed class NpcapCaptureService : IDisposable
         return File.Exists(Path.Combine(systemDirectory, "Npcap", "wpcap.dll"));
     }
 
+    public void Restart()
+    {
+        Stop();
+        Start();
+    }
+
     public void Start()
     {
         lock (_gate)
@@ -403,7 +409,7 @@ public sealed class NpcapCaptureService : IDisposable
             }
         }
 
-        _tracker.ResetActiveFlow();
+        _tracker.Reset();
         SetStatus(new NpcapCaptureStatus(
             NpcapCaptureState.Stopped,
             "Захоплення Npcap зупинено.",

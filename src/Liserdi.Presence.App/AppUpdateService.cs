@@ -1,4 +1,5 @@
 using System.IO;
+using System.Globalization;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
@@ -15,10 +16,18 @@ internal sealed record AppUpdateRelease(
     long AssetSize,
     string ReleaseNotes);
 
+internal sealed record AppReleaseHistoryItem(
+    Version Version,
+    DateTimeOffset PublishedAtUtc,
+    string ReleaseNotes);
+
 internal static class AppUpdateService
 {
     private const string LatestReleaseUrl =
         "https://api.github.com/repos/liserdi/LISERDI-Presence-Releases/releases/latest";
+    private const string RecentReleasesUrl =
+        "https://api.github.com/repos/liserdi/LISERDI-Presence-Releases/releases?per_page=20";
+    private const int MaximumHistoryResponseBytes = 2 * 1024 * 1024;
     private const string AllowedAssetPrefix =
         "https://github.com/liserdi/LISERDI-Presence-Releases/releases/download/";
     private const string AssetName = "LISERDI-Presence.exe";
@@ -44,6 +53,113 @@ internal static class AppUpdateService
 
     public static string CurrentVersionLabel =>
         $"{CurrentVersion.Major}.{CurrentVersion.Minor}.{CurrentVersion.Build}";
+
+    public static async Task<IReadOnlyList<AppReleaseHistoryItem>> GetRecentReleaseHistoryAsync(
+        int maximumEntries = 5,
+        CancellationToken cancellationToken = default)
+    {
+        if (maximumEntries is < 1 or > 5)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximumEntries));
+        }
+
+        using var response = await HttpClient.GetAsync(
+            RecentReleasesUrl,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+
+        var json = await response.Content.ReadAsStringAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (System.Text.Encoding.UTF8.GetByteCount(json) > MaximumHistoryResponseBytes)
+        {
+            throw new InvalidDataException("Відповідь з історією релізів завелика.");
+        }
+
+        return ParseRecentReleaseHistory(json, maximumEntries);
+    }
+
+    internal static IReadOnlyList<AppReleaseHistoryItem> ParseRecentReleaseHistory(
+        string json,
+        int maximumEntries = 5)
+    {
+        ArgumentNullException.ThrowIfNull(json);
+        if (maximumEntries is < 1 or > 5)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximumEntries));
+        }
+
+        using var document = JsonDocument.Parse(json);
+        if (document.RootElement.ValueKind != JsonValueKind.Array)
+        {
+            throw new InvalidDataException("GitHub повернув некоректний список релізів.");
+        }
+
+        var result = new List<AppReleaseHistoryItem>(maximumEntries);
+        var uniqueChangeLists = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var release in document.RootElement.EnumerateArray())
+        {
+            if (release.ValueKind != JsonValueKind.Object ||
+                IsTrue(release, "draft") ||
+                IsTrue(release, "prerelease"))
+            {
+                continue;
+            }
+
+            var tagName = ReadString(release, "tag_name");
+            if (string.IsNullOrWhiteSpace(tagName) ||
+                !Version.TryParse(tagName.TrimStart('v', 'V'), out var parsedVersion) ||
+                parsedVersion.Build < 0)
+            {
+                continue;
+            }
+
+            var publishedAtText = ReadString(release, "published_at");
+            if (!DateTimeOffset.TryParse(
+                    publishedAtText,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+                    out var publishedAtUtc))
+            {
+                continue;
+            }
+
+            var releaseNotes = FormatReleaseNotes(ReadString(release, "body"));
+            // GitHub can contain multiple build tags with the same release notes.
+            // Keep the newest copy and do not repeat identical change lists.
+            if (!uniqueChangeLists.Add(releaseNotes))
+            {
+                continue;
+            }
+
+            result.Add(new AppReleaseHistoryItem(
+                new Version(parsedVersion.Major, parsedVersion.Minor, parsedVersion.Build, 0),
+                publishedAtUtc,
+                releaseNotes));
+
+            if (result.Count >= maximumEntries)
+            {
+                break;
+            }
+        }
+
+        return result;
+    }
+
+    private static string? ReadString(JsonElement element, string propertyName)
+    {
+        return element.TryGetProperty(propertyName, out var value) &&
+               value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
+    }
+
+    private static bool IsTrue(JsonElement element, string propertyName)
+    {
+        return element.TryGetProperty(propertyName, out var value) &&
+               value.ValueKind == JsonValueKind.True;
+    }
 
     public static async Task<AppUpdateRelease?> CheckForUpdateAsync(
         CancellationToken cancellationToken = default)

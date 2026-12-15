@@ -57,7 +57,7 @@
                                Foreground="{StaticResource MutedBrush}"
                                HorizontalAlignment="Right" />
                     <TextBlock x:Name="VersionText"
-                               Text="v0.4.146"
+                               Text="v0.4.150"
                                FontSize="13"
                                FontWeight="SemiBold"
                                Foreground="{StaticResource AccentBrush}"
@@ -82,11 +82,30 @@
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
                     <StackPanel Margin="24">
-                        <StackPanel Margin="0,0,0,14">
-                            <TextBlock Text="Стан підключення" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="Основні компоненти LISERDI Presence та AION 2."
-                                       FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
-                        </StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Стан підключення" FontSize="20" FontWeight="SemiBold" />
+                                <TextBlock Text="Основні компоненти LISERDI Presence та AION 2."
+                                           FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Button x:Name="ManualSyncButton"
+                                    Grid.Column="1"
+                                    Content="Спробувати синхронізацію"
+                                    Click="ManualSync_Click"
+                                    Padding="13,8"
+                                    VerticalAlignment="Center"
+                                    ToolTip="Перезапустити пасивне прослуховування та негайно оновити публічний профіль, якщо героя вже визначено." />
+                        </Grid>
+                        <TextBlock x:Name="ManualSyncStatusText"
+                                   Text="Дані профілю оновлюються автоматично. За потреби можна запустити повторну синхронізацію вручну."
+                                   FontSize="11"
+                                   Foreground="{StaticResource MutedBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,12" />
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
@@ -240,8 +259,19 @@
                                                TextWrapping="Wrap" Margin="0,6,0,12" />
                                     <ProgressBar x:Name="UpdateProgressBar" Height="7" Minimum="0" Maximum="100"
                                                  Visibility="Collapsed" Margin="0,0,0,12" />
-                                    <Button x:Name="CheckUpdatesButton" Content="Перевірити оновлення"
-                                            Click="CheckUpdates_Click" Padding="16,9" HorizontalAlignment="Left" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button x:Name="CheckUpdatesButton"
+                                                Content="Перевірити оновлення"
+                                                Click="CheckUpdates_Click"
+                                                Padding="13,8"
+                                                HorizontalAlignment="Left" />
+                                        <Button x:Name="ReleaseHistoryButton"
+                                                Content="Історія змін"
+                                                Click="ReleaseHistory_Click"
+                                                Padding="12,8"
+                                                Margin="8,0,0,0"
+                                                ToolTip="Показати п'ять останніх різних списків змін." />
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
                         </Grid>

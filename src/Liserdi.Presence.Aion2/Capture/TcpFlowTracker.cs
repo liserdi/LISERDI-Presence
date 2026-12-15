@@ -184,6 +184,33 @@ public sealed class TcpFlowTracker
         }
     }
 
+    public void Reset()
+    {
+        lock (_gate)
+        {
+            _flows.Clear();
+            ActiveFlow = null;
+            LastGameDataAtUtc = null;
+
+            Interlocked.Exchange(ref _heartbeatMatches, 0);
+            Interlocked.Exchange(ref _gameFlowsDetected, 0);
+            Interlocked.Exchange(ref _framesDecoded, 0);
+            Interlocked.Exchange(ref _invalidFrames, 0);
+            Interlocked.Exchange(ref _invalidBundles, 0);
+            Interlocked.Exchange(ref _identitiesDetected, 0);
+            Interlocked.Exchange(ref _mapUpdatesDetected, 0);
+            Interlocked.Exchange(ref _activityUpdatesDetected, 0);
+            Interlocked.Exchange(ref _partyUpdatesDetected, 0);
+            Interlocked.Exchange(ref _combatPowerUpdatesDetected, 0);
+            Interlocked.Exchange(ref _itemLevelUpdatesDetected, 0);
+
+            Volatile.Write(ref _lastMapId, 0);
+            Volatile.Write(ref _lastMapContentCode, -1);
+            Volatile.Write(ref _lastCombatPower, 0);
+            Volatile.Write(ref _lastItemLevel, 0);
+        }
+    }
+
     private void OnIdentityDetected(Aion2CharacterIdentity identity)
     {
         Interlocked.Increment(ref _identitiesDetected);

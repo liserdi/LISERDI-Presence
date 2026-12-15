@@ -138,6 +138,29 @@ public sealed class TcpFlowTrackerTests
         Assert.Equal(1_597, diagnostics.LastItemLevel);
     }
 
+
+    [Fact]
+    public void ResetClearsTrackedFlowsAndCaptureDiagnostics()
+    {
+        var tracker = new TcpFlowTracker();
+        byte[] stream = [.. Heartbeat(), .. Heartbeat(), .. Heartbeat(), .. MapLoad()];
+
+        tracker.AcceptSegment(Flow, 1000, true, false, [], Start);
+        tracker.AcceptSegment(Flow, 1001, false, false, stream, Start);
+        Assert.Equal(Flow, tracker.ActiveFlow);
+        Assert.Equal(1, tracker.GetDiagnostics().MapUpdatesDetected);
+
+        tracker.Reset();
+
+        var diagnostics = tracker.GetDiagnostics();
+        Assert.Null(tracker.ActiveFlow);
+        Assert.Null(tracker.LastGameDataAtUtc);
+        Assert.Equal(0, diagnostics.HeartbeatMatches);
+        Assert.Equal(0, diagnostics.FramesDecoded);
+        Assert.Equal(0, diagnostics.MapUpdatesDetected);
+        Assert.Null(diagnostics.LastMapId);
+    }
+
     [Fact]
     public void ReportsDecodedMapUpdatesInCaptureDiagnostics()
     {
