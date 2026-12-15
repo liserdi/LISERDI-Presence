@@ -483,3 +483,11 @@ Npcap при цьому все одно встановлюється окрем�
 - Only entries explicitly marked confirmed and active, with an HTTPS source on an approved official host, are displayed. Entries with an exact expired timestamp are hidden.
 - The feed contains the currently confirmed Global codes `SEASON2CELEBRATION` and `THANKSFROMAION2`. The first ends with the 10 March 2027 maintenance; the second ends 3 March 2027 at 08:00 CET.
 - Coupon feed parsing, source validation, active-state filtering and expiry filtering have unit tests. No player identity or game session information is sent to the feed host.
+
+
+## AION 2 coupon monitoring and notifications — 2026-12-15
+
+- Added tray balloon notifications for newly added confirmed active Global coupon codes. The first successful feed load establishes a baseline and does not notify about already-existing codes.
+- Seen coupon codes are persisted in %LOCALAPPDATA%\\LISERDI\\Presence\\known-coupon-codes.json so restarts do not repeat notifications.
+- Clicking the existing tray balloon uses the existing BalloonTipClicked handler to restore the app. The coupon tab can then be selected by the user.
+- Official monitoring sources: PURPLE Lounge AION2 feed and AION 2 Steam news. Automated monitoring is implemented separately from the desktop client; candidates must be checked against the original official announcement before being added to the active JSON feed.

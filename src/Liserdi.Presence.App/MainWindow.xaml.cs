@@ -29,6 +29,8 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _discordTimer;
     private DateTimeOffset? _lastCouponRefreshAttemptUtc;
     private bool _couponRefreshInProgress;
+    private readonly HashSet<string> _knownCouponCodes = new(StringComparer.OrdinalIgnoreCase);
+    private bool _hasLoadedCouponBaseline;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly SemaphoreSlim _settingsSaveGate = new(1, 1);
     private readonly Forms.NotifyIcon _trayIcon;
@@ -694,6 +696,7 @@ public partial class MainWindow : Window
                 result.Feed,
                 DateTimeOffset.UtcNow);
 
+            NotifyAboutNewCoupons(activeCoupons);
             var cards = activeCoupons
                 .Select(coupon => new CouponCardViewModel(
                     coupon.Code,
@@ -737,6 +740,71 @@ public partial class MainWindow : Window
                 RefreshCouponsButton.IsEnabled = true;
                 RefreshCouponsButton.Content = "Оновити список";
             }
+        }
+    }
+
+    private void NotifyAboutNewCoupons(IReadOnlyList<CouponFeedEntry> activeCoupons)
+    {
+        var currentCodes = activeCoupons
+            .Select(coupon => coupon.Code)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var knownPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "LISERDI",
+            "Presence",
+            "known-coupon-codes.json");
+
+        try
+        {
+            if (!_hasLoadedCouponBaseline)
+            {
+                if (File.Exists(knownPath))
+                {
+                    var savedCodes = System.Text.Json.JsonSerializer.Deserialize<List<string>>(
+                        File.ReadAllText(knownPath));
+                    if (savedCodes is not null)
+                    {
+                        _knownCouponCodes.UnionWith(savedCodes);
+                    }
+                }
+                else
+                {
+                    // First install: establish a baseline without announcing old codes as new.
+                    _knownCouponCodes.UnionWith(currentCodes);
+                }
+
+                _hasLoadedCouponBaseline = true;
+            }
+
+            var newlyAdded = currentCodes
+                .Except(_knownCouponCodes, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            foreach (var code in newlyAdded)
+            {
+                _trayIcon.BalloonTipTitle = "Новий промокод AION 2";
+                _trayIcon.BalloonTipText = $"{code} · Натисни, щоб відкрити вкладку «Промокоди».";
+                _trayIcon.ShowBalloonTip(6000);
+                _knownCouponCodes.Add(code);
+            }
+
+            var directory = Path.GetDirectoryName(knownPath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            var temporaryPath = knownPath + ".tmp";
+            File.WriteAllText(
+                temporaryPath,
+                System.Text.Json.JsonSerializer.Serialize(_knownCouponCodes.OrderBy(code => code)));
+            File.Move(temporaryPath, knownPath, overwrite: true);
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            // Coupon display must continue even when notification state cannot be persisted.
         }
     }
 
