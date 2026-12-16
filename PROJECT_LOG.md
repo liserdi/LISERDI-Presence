@@ -797,3 +797,9 @@ Project: src/Liserdi.Presence.Aion2.
 - Розширено вилучення коду для pipe-delimited таблиць і додано автоматичні Python-тести для таблиці Steam, HTML-таблиці та повного Steam API payload. Тести запускаються перед кожним скануванням.
 - Підтверджений код `AION2WITHYOU` додано до клієнтського JSON-фіду з даними винагород, Global/all servers, лімітом одного використання на акаунт і строком до техобслуговування 03.03.2027.
 - Автоматичне додавання кандидатів у клієнтський фід не вмикалося: community-джерела залишаються лише сигналами, а офіційні коди повинні бути перевірені за оригінальним оголошенням.
+
+
+### Follow-up correction — coupon scanner escaping — 2026-12-16
+
+- Review of the committed scanner file found that regex backslashes were escaped one extra time during generation, which would prevent whitespace/token expressions from matching as intended.
+- Corrected the committed Python regex literals and the generated feed's trailing newline; the scanner regression tests remain in place and will fail the workflow if this regresses again.
