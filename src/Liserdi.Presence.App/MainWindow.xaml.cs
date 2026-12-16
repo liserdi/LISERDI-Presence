@@ -29,6 +29,8 @@ public partial class MainWindow : Window
     private readonly TwitchDropsFeedClient _twitchDropsFeedClient = new();
     private readonly CouponUsageStore _couponUsageStore = new();
     private readonly HashSet<string> _usedCouponCodes = new(StringComparer.OrdinalIgnoreCase);
+    private readonly TwitchDropSeenStore _twitchDropSeenStore = new();
+    private readonly HashSet<string> _seenTwitchDropCampaignIds = new(StringComparer.OrdinalIgnoreCase);
     private readonly DispatcherTimer _discordTimer;
     private DateTimeOffset? _lastCouponRefreshAttemptUtc;
     private bool _couponRefreshInProgress;
@@ -75,6 +77,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _usedCouponCodes.UnionWith(_couponUsageStore.Load());
+        _seenTwitchDropCampaignIds.UnionWith(_twitchDropSeenStore.Load());
         CouponItemsControl.ItemsSource = Array.Empty<CouponCardViewModel>();
         TwitchDropsItemsControl.ItemsSource = Array.Empty<TwitchDropCardViewModel>();
 
@@ -810,7 +813,10 @@ public partial class MainWindow : Window
                 result.Feed,
                 refreshedAt);
             var cards = visibleCampaigns
-                .Select(campaign => new TwitchDropCardViewModel(campaign, refreshedAt))
+                .Select(campaign => new TwitchDropCardViewModel(
+                    campaign,
+                    refreshedAt,
+                    _seenTwitchDropCampaignIds.Contains(campaign.Id)))
                 .ToArray();
 
             TwitchDropsItemsControl.ItemsSource = cards;
@@ -992,6 +998,53 @@ public partial class MainWindow : Window
 
             card.IsUsed = !isUsed;
             CouponFeedStatusText.Text =
+                "Не вдалося зберегти позначку. Перевір доступ до папки даних програми.";
+        }
+    }
+
+    private void TwitchDropSeen_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.CheckBox
+            {
+                Tag: string campaignId,
+                DataContext: TwitchDropCardViewModel card
+            }
+            || string.IsNullOrWhiteSpace(campaignId))
+        {
+            return;
+        }
+
+        var isSeen = card.IsSeen;
+        if (isSeen)
+        {
+            _seenTwitchDropCampaignIds.Add(campaignId);
+        }
+        else
+        {
+            _seenTwitchDropCampaignIds.Remove(campaignId);
+        }
+
+        try
+        {
+            _twitchDropSeenStore.Save(_seenTwitchDropCampaignIds);
+            TwitchDropsFeedStatusText.Text = isSeen
+                ? "Кампанію позначено переглянутою."
+                : "Позначку про перегляд кампанії знято.";
+        }
+        catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException)
+        {
+            if (isSeen)
+            {
+                _seenTwitchDropCampaignIds.Remove(campaignId);
+            }
+            else
+            {
+                _seenTwitchDropCampaignIds.Add(campaignId);
+            }
+
+            card.IsSeen = !isSeen;
+            TwitchDropsFeedStatusText.Text =
                 "Не вдалося зберегти позначку. Перевір доступ до папки даних програми.";
         }
     }

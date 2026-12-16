@@ -188,6 +188,18 @@
             <Setter Property="ToolTip" Value="Позначити промокод як використаний" />
         </Style>
 
+        <Style x:Key="TwitchDropSeenCheckBoxStyle"
+               TargetType="{x:Type CheckBox}"
+               BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="ToolTip" Value="Позначити кампанію як переглянуту" />
+        </Style>
+
         <Style TargetType="{x:Type Hyperlink}">
             <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
             <Setter Property="TextDecorations" Value="{x:Null}" />

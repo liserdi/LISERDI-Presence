@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
@@ -393,18 +394,23 @@ internal sealed class TwitchDropReward
 
 internal sealed record TwitchDropsFeedResult(TwitchDropsFeedDocument Feed, bool IsFromCache);
 
-internal sealed class TwitchDropCardViewModel
+internal sealed class TwitchDropCardViewModel : INotifyPropertyChanged
 {
     private static readonly CultureInfo UkrainianCulture = CultureInfo.GetCultureInfo("uk-UA");
+    private bool _isSeen;
 
-    public TwitchDropCardViewModel(TwitchDropCampaign campaign, DateTimeOffset now)
+    public TwitchDropCardViewModel(
+        TwitchDropCampaign campaign,
+        DateTimeOffset now,
+        bool isSeen = false)
     {
+        Id = campaign.Id;
         Title = campaign.Title;
         Description = campaign.Description;
         RegionText = "Регіон: " + campaign.Region;
         SourceName = campaign.SourceName;
         SourceUrl = campaign.SourceUrl;
-        OfficialUrl = campaign.OfficialUrl;
+        _isSeen = isSeen;
 
         var status = TwitchDropsFeedClient.GetStatus(campaign, now);
         StatusLabel = status switch
@@ -439,6 +445,9 @@ internal sealed class TwitchDropCardViewModel
             .ToString("dd.MM.yyyy HH:mm", UkrainianCulture);
     }
 
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public string Id { get; }
     public string Title { get; }
     public string Description { get; }
     public string RegionText { get; }
@@ -450,6 +459,21 @@ internal sealed class TwitchDropCardViewModel
     public string SourceUrl { get; }
     public string OfficialUrl { get; }
     public string VerifiedText { get; }
+
+    public bool IsSeen
+    {
+        get => _isSeen;
+        set
+        {
+            if (_isSeen == value)
+            {
+                return;
+            }
+
+            _isSeen = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSeen)));
+        }
+    }
 
     private static string FormatDate(DateTimeOffset value)
     {

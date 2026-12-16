@@ -507,12 +507,22 @@
                             <ItemsControl x:Name="TwitchDropsItemsControl">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="{StaticResource SurfaceBrush}"
-                                                BorderBrush="{StaticResource BorderBrush}"
-                                                BorderThickness="1"
+                                        <Border BorderThickness="1"
                                                 CornerRadius="16"
                                                 Padding="18"
                                                 Margin="0,0,0,12">
+                                            <Border.Style>
+                                                <Style TargetType="{x:Type Border}">
+                                                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSeen}" Value="True">
+                                                            <Setter Property="Background" Value="#F6F7FA" />
+                                                            <Setter Property="BorderBrush" Value="#E7EAF1" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
                                             <StackPanel>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -529,14 +539,39 @@
                                                                    Foreground="{StaticResource AccentBrush}"
                                                                    Margin="0,5,0,0" />
                                                     </StackPanel>
-                                                    <Border Grid.Column="1"
-                                                            Background="{StaticResource AccentSoftBrush}"
+                                                    <StackPanel Grid.Column="1"
+                                                               VerticalAlignment="Top"
+                                                               Margin="12,0,0,0">
+                                                    <StackPanel Orientation="Horizontal"
+                                                                HorizontalAlignment="Right">
+                                                        <CheckBox x:Name="TwitchDropSeenCheckBox"
+                                                                  Style="{StaticResource TwitchDropSeenCheckBoxStyle}"
+                                                                  Tag="{Binding Id}"
+                                                                  IsChecked="{Binding IsSeen, Mode=TwoWay}"
+                                                                  Click="TwitchDropSeen_Click" />
+                                                        <TextBlock Text="Переглянуто"
+                                                                   FontSize="10"
+                                                                   Foreground="{StaticResource MutedBrush}"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="6,0,0,0">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="{x:Type TextBlock}">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSeen}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                    <Border Background="{StaticResource AccentSoftBrush}"
                                                             BorderBrush="#DED8F6"
                                                             BorderThickness="1"
                                                             CornerRadius="10"
                                                             Padding="10,7"
-                                                            Margin="12,0,0,0"
-                                                            VerticalAlignment="Top">
+                                                            Margin="0,6,0,0">
                                                         <TextBlock Text="{Binding TypeLabel}"
                                                                    FontSize="9"
                                                                    FontWeight="Bold"
@@ -544,6 +579,7 @@
                                                                    TextWrapping="Wrap"
                                                                    MaxWidth="190" />
                                                     </Border>
+                                                </StackPanel>
                                                 </Grid>
                                                 <TextBlock Text="{Binding Description}"
                                                            FontSize="12"

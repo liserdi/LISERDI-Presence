@@ -803,3 +803,11 @@ Project: src/Liserdi.Presence.Aion2.
 
 - Review of the committed scanner file found that regex backslashes were escaped one extra time during generation, which would prevent whitespace/token expressions from matching as intended.
 - Corrected the committed Python regex literals and the generated feed's trailing newline; the scanner regression tests remain in place and will fail the workflow if this regresses again.
+
+
+## Twitch Drops — позначки «Переглянуто» — 2026-12-16
+
+- Додано окреме локальне збереження ID переглянутих Twitch Drops кампаній у `%LOCALAPPDATA%\\LISERDI\\Presence\\seen-twitch-drop-campaigns.json`; стан переживає перезапуск програми та не впливає на дані Twitch feed.
+- До картки кампанії додано галочку «Переглянуто». Позначені картки отримують приглушене оформлення, але залишаються видимими; позначку можна зняти.
+- Позначка не означає, що нагороду отримано чи claimed у Twitch: це лише особистий стан перегляду на цьому ПК.
+- Додано збереження/відновлення, rollback UI при помилці диска, тести persistence/валідації ID, PropertyChanged для UI та WPF smoke test Twitch Drops template.

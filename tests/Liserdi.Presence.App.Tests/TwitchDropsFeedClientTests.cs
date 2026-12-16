@@ -86,6 +86,38 @@ public sealed class TwitchDropsFeedClientTests
     }
 
     [Fact]
+    public void TwitchDropCardExposesPersistedSeenStateAndRaisesChangeNotification()
+    {
+        var now = new DateTimeOffset(2026, 12, 16, 12, 0, 0, TimeSpan.Zero);
+        var campaign = new TwitchDropCampaign
+        {
+            Id = "daevasgiving",
+            Title = "Daevasgiving",
+            CampaignType = "watch",
+            Region = "Global",
+            Description = "Test campaign.",
+            RequiresPaidSubscription = false,
+            IsInGameReward = true,
+            VerifiedAtUtc = now,
+            Rewards = [new TwitchDropReward { Name = "Reward", Quantity = "×1", WatchMinutes = 30 }],
+            SourceName = "DropScope",
+            SourceUrl = "https://dropscope.games/game/aion-2",
+            OfficialUrl = "https://aion2.plaync.com/en-us/twitchdrops/index"
+        };
+
+        var card = new TwitchDropCardViewModel(campaign, now, isSeen: true);
+        Assert.True(card.IsSeen);
+
+        var changedProperty = string.Empty;
+        card.PropertyChanged += (_, eventArgs) => changedProperty = eventArgs.PropertyName ?? string.Empty;
+
+        card.IsSeen = false;
+
+        Assert.False(card.IsSeen);
+        Assert.Equal(nameof(TwitchDropCardViewModel.IsSeen), changedProperty);
+    }
+
+    [Fact]
     public void ParseFeedIgnoresUnknownSourceHosts()
     {
         const string json = """

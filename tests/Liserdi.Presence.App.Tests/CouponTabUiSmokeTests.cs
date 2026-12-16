@@ -58,6 +58,36 @@ public sealed class CouponTabUiSmokeTests
                     window.UpdateLayout();
                     couponItems.UpdateLayout();
 
+                    var twitchItems = window.FindName("TwitchDropsItemsControl") as ItemsControl
+                        ?? throw new InvalidOperationException("TwitchDropsItemsControl was not found.");
+                    var twitchTemplate = twitchItems.ItemTemplate
+                        ?? throw new InvalidOperationException("Twitch Drops card DataTemplate was not loaded.");
+                    var now = DateTimeOffset.UtcNow;
+                    var campaign = new TwitchDropCampaign
+                    {
+                        Id = "smoke-campaign",
+                        Title = "Twitch smoke test",
+                        CampaignType = "watch",
+                        Region = "Global",
+                        Description = "Smoke test campaign.",
+                        RequiresPaidSubscription = false,
+                        IsInGameReward = true,
+                        VerifiedAtUtc = now,
+                        Rewards = [new TwitchDropReward { Name = "Test reward", Quantity = "×1", WatchMinutes = 30 }],
+                        SourceName = "DropScope",
+                        SourceUrl = "https://dropscope.games/game/aion-2",
+                        OfficialUrl = "https://aion2.plaync.com/en-us/twitchdrops/index"
+                    };
+                    var twitchCard = new TwitchDropCardViewModel(campaign, now, isSeen: true);
+                    twitchItems.ItemsSource = new[] { twitchCard };
+                    var twitchTemplateRoot = twitchTemplate.LoadContent() as FrameworkElement
+                        ?? throw new InvalidOperationException("Twitch Drops card template has no visual root.");
+                    twitchTemplateRoot.DataContext = twitchCard;
+                    twitchTemplateRoot.Measure(new Size(900, 500));
+                    twitchTemplateRoot.Arrange(new Rect(0, 0, 900, 500));
+                    twitchTemplateRoot.UpdateLayout();
+                    Assert.True(twitchCard.IsSeen);
+
                 var feedbackWindow = new FeedbackWindow();
                 try
                 {
