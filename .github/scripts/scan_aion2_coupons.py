@@ -24,11 +24,11 @@ SOURCES = [
 # Steam announcements often present the label and value in a two-cell table:
 # "Coupon Code | AION2WITHYOU". Keep the pipe separator in the accepted gap.
 CODE_PATTERN = re.compile(
-    r"(?i)(?:coupon\\s*code|redeem\\s+code|enter\\s+the\\s+code|code\\s+in[- ]game)"
-    r"[\\s:：=|｜\\-]{0,100}([A-Z0-9][A-Z0-9\\-]{5,31})"
+    r"(?i)(?:coupon\s*code|redeem\s+code|enter\s+the\s+code|code\s+in[- ]game)"
+    r"[\s:：=|｜\-]{0,100}([A-Z0-9][A-Z0-9\-]{5,31})"
 )
-CODE_TOKEN_PATTERN = re.compile(r"\\b[A-Z0-9][A-Z0-9-]{7,31}\\b")
-SPACE = re.compile(r"\\s+")
+CODE_TOKEN_PATTERN = re.compile(r"\b[A-Z0-9][A-Z0-9-]{7,31}\b")
+SPACE = re.compile(r"\s+")
 ACTIVE_SECTION_MARKERS = (
     "active aion 2 codes and their rewards",
     "codes that work now",
@@ -182,7 +182,7 @@ def main():
             else:
                 docs.append((name, url, clean(raw), source_type, kind))
                 if kind == "html":
-                    links = sorted(set(re.findall(r"""href=["']([^"']*/feed/\\d+[^"']*)["']""", raw)))
+                    links = sorted(set(re.findall(r"""href=["']([^"']*/feed/\d+[^"']*)["']""", raw)))
                     for link in links[:30]:
                         if link.startswith("/"):
                             link = "https://lounge.plaync.com" + link
@@ -218,8 +218,8 @@ def main():
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as handle:
-            handle.write(f"candidate_count={len(candidates)}\\n")
-            handle.write(f"source_error_count={len(errors)}\\n")
+            handle.write(f"candidate_count={len(candidates)}\n")
+            handle.write(f"source_error_count={len(errors)}\n")
 
     print(json.dumps({
         "candidate_codes": sorted(candidates),
