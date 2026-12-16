@@ -20,6 +20,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Test coupon scanner
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+
       - name: Scan official and backup AION 2 coupon sources
         id: scan
         run: python3 .github/scripts/scan_aion2_coupons.py
@@ -59,7 +62,7 @@ jobs:
                 '',
                 'Перед додаванням в активний список перевір оригінальне оголошення NCSOFT/Steam, регіон Global, точну нагороду та термін дії.',
                 'Цей монітор ніколи не публікує неперевірені коди у клієнтський JSON.'
-              ].join('\n');
+              ].join('\\n');
 
               await github.rest.issues.create({
                 owner: context.repo.owner,
