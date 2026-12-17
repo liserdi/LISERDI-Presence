@@ -532,7 +532,19 @@
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding Title}"
                                                                    FontSize="17"
-                                                                   FontWeight="SemiBold" />
+                                                                   FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="{x:Type TextBlock}">
+                                                                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSeen}" Value="True">
+                                                                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                                                            <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
                                                         <TextBlock Text="{Binding StatusLabel}"
                                                                    FontSize="10"
                                                                    FontWeight="Bold"
@@ -581,46 +593,58 @@
                                                     </Border>
                                                 </StackPanel>
                                                 </Grid>
-                                                <TextBlock Text="{Binding Description}"
-                                                           FontSize="12"
-                                                           Foreground="{StaticResource SecondaryTextBrush}"
-                                                           TextWrapping="Wrap"
-                                                           Margin="0,12,0,0" />
-                                                <TextBlock Text="{Binding RegionText}"
-                                                           FontSize="11"
-                                                           Foreground="{StaticResource MutedBrush}"
-                                                           TextWrapping="Wrap"
-                                                           Margin="0,9,0,0" />
-                                                <TextBlock Text="{Binding ScheduleText}"
-                                                           FontSize="12"
-                                                           FontWeight="SemiBold"
-                                                           TextWrapping="Wrap"
-                                                           Margin="0,9,0,0" />
-                                                <TextBlock Text="Нагороди"
-                                                           FontSize="12"
-                                                           FontWeight="SemiBold"
-                                                           Margin="0,14,0,5" />
-                                                <TextBlock Text="{Binding RewardsText}"
-                                                           FontSize="12"
-                                                           Foreground="{StaticResource PrimaryTextBrush}"
-                                                           TextWrapping="Wrap" />
-                                                <WrapPanel Margin="0,12,0,0">
-                                                    <TextBlock FontSize="11" Margin="0,0,16,0">
-                                                        <Hyperlink NavigateUri="{Binding OfficialUrl}"
-                                                                   RequestNavigate="OpenDeveloperPortal">Офіційна сторінка / Twitch</Hyperlink>
-                                                    </TextBlock>
-                                                    <TextBlock FontSize="11">
-                                                        <Run Text="Джерело даних: " />
-                                                        <Hyperlink NavigateUri="{Binding SourceUrl}"
-                                                                   RequestNavigate="OpenDeveloperPortal">
-                                                            <Run Text="{Binding SourceName, Mode=OneWay}" />
-                                                        </Hyperlink>
-                                                    </TextBlock>
-                                                </WrapPanel>
-                                                <TextBlock Text="{Binding VerifiedText}"
-                                                           FontSize="10"
-                                                           Foreground="{StaticResource MutedBrush}"
-                                                           Margin="0,8,0,0" />
+                                                <StackPanel x:Name="TwitchDropDetailsPanel">
+                                                    <StackPanel.Style>
+                                                        <Style TargetType="{x:Type StackPanel}">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSeen}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </StackPanel.Style>
+                                                    <TextBlock Text="{Binding Description}"
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                                               TextWrapping="Wrap"
+                                                               Margin="0,12,0,0" />
+                                                    <TextBlock Text="{Binding RegionText}"
+                                                               FontSize="11"
+                                                               Foreground="{StaticResource MutedBrush}"
+                                                               TextWrapping="Wrap"
+                                                               Margin="0,9,0,0" />
+                                                    <TextBlock Text="{Binding ScheduleText}"
+                                                               FontSize="12"
+                                                               FontWeight="SemiBold"
+                                                               TextWrapping="Wrap"
+                                                               Margin="0,9,0,0" />
+                                                    <TextBlock Text="Нагороди"
+                                                               FontSize="12"
+                                                               FontWeight="SemiBold"
+                                                               Margin="0,14,0,5" />
+                                                    <TextBlock Text="{Binding RewardsText}"
+                                                               FontSize="12"
+                                                               Foreground="{StaticResource PrimaryTextBrush}"
+                                                               TextWrapping="Wrap" />
+                                                    <WrapPanel Margin="0,12,0,0">
+                                                        <TextBlock FontSize="11" Margin="0,0,16,0">
+                                                            <Hyperlink NavigateUri="{Binding OfficialUrl}"
+                                                                       RequestNavigate="OpenDeveloperPortal">Офіційна сторінка / Twitch</Hyperlink>
+                                                        </TextBlock>
+                                                        <TextBlock FontSize="11">
+                                                            <Run Text="Джерело даних: " />
+                                                            <Hyperlink NavigateUri="{Binding SourceUrl}"
+                                                                       RequestNavigate="OpenDeveloperPortal">
+                                                                <Run Text="{Binding SourceName, Mode=OneWay}" />
+                                                            </Hyperlink>
+                                                        </TextBlock>
+                                                    </WrapPanel>
+                                                    <TextBlock Text="{Binding VerifiedText}"
+                                                               FontSize="10"
+                                                               Foreground="{StaticResource MutedBrush}"
+                                                               Margin="0,8,0,0" />
+                                                </StackPanel>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>

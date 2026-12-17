@@ -80,13 +80,27 @@ public sealed class CouponTabUiSmokeTests
                     };
                     var twitchCard = new TwitchDropCardViewModel(campaign, now, isSeen: true);
                     twitchItems.ItemsSource = new[] { twitchCard };
-                    var twitchTemplateRoot = twitchTemplate.LoadContent() as FrameworkElement
-                        ?? throw new InvalidOperationException("Twitch Drops card template has no visual root.");
-                    twitchTemplateRoot.DataContext = twitchCard;
-                    twitchTemplateRoot.Measure(new Size(900, 500));
-                    twitchTemplateRoot.Arrange(new Rect(0, 0, 900, 500));
-                    twitchTemplateRoot.UpdateLayout();
+
+                    var twitchPresenter = new ContentPresenter
+                    {
+                        Content = twitchCard,
+                        ContentTemplate = twitchTemplate
+                    };
+                    twitchPresenter.Measure(new Size(900, 500));
+                    twitchPresenter.Arrange(new Rect(0, 0, 900, 500));
+                    twitchPresenter.UpdateLayout();
+
+                    var twitchDetailsPanel = twitchTemplate.FindName(
+                        "TwitchDropDetailsPanel",
+                        twitchPresenter) as FrameworkElement
+                        ?? throw new InvalidOperationException("TwitchDropDetailsPanel was not found in the Twitch Drops template.");
+
                     Assert.True(twitchCard.IsSeen);
+                    Assert.Equal(Visibility.Collapsed, twitchDetailsPanel.Visibility);
+
+                    twitchCard.IsSeen = false;
+                    twitchPresenter.UpdateLayout();
+                    Assert.Equal(Visibility.Visible, twitchDetailsPanel.Visibility);
 
                 var feedbackWindow = new FeedbackWindow();
                 try
