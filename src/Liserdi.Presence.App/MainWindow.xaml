@@ -52,7 +52,7 @@
                         Margin="0,0,12,0"
                         ToolTip="Надіслати анонімне повідомлення про помилку або пропозицію." />
                 <Border Background="{StaticResource AccentSoftBrush}"
-                        BorderBrush="#DCD6FF"
+                        BorderBrush="#D8E5D7"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="14,9"
@@ -74,6 +74,37 @@
                 </Border>
             </StackPanel>
         </Grid>
+
+        <Canvas x:Name="HolidayGarlandCanvas"
+                Grid.Row="0"
+                Height="18"
+                VerticalAlignment="Bottom"
+                IsHitTestVisible="False"
+                Focusable="False"
+                ClipToBounds="True">
+            <Path Data="M 10,4 C 155,18 290,0 430,8 S 710,16 850,6 S 1020,3 1114,10"
+                  Stroke="{StaticResource HolidayWireBrush}"
+                  StrokeThickness="1.4"
+                  Fill="Transparent" />
+            <Ellipse Canvas.Left="86" Canvas.Top="6" Width="8" Height="10"
+                     Fill="{StaticResource HolidayRedBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+            <Ellipse Canvas.Left="210" Canvas.Top="10" Width="8" Height="10"
+                     Fill="{StaticResource HolidayGoldBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+            <Ellipse Canvas.Left="334" Canvas.Top="3" Width="8" Height="10"
+                     Fill="{StaticResource HolidayGreenBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+            <Ellipse Canvas.Left="458" Canvas.Top="6" Width="8" Height="10"
+                     Fill="{StaticResource HolidayRedBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+            <Ellipse Canvas.Left="582" Canvas.Top="10" Width="8" Height="10"
+                     Fill="{StaticResource HolidayGoldBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+            <Ellipse Canvas.Left="706" Canvas.Top="9" Width="8" Height="10"
+                     Fill="{StaticResource HolidayGreenBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+            <Ellipse Canvas.Left="830" Canvas.Top="4" Width="8" Height="10"
+                     Fill="{StaticResource HolidayRedBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+            <Ellipse Canvas.Left="954" Canvas.Top="3" Width="8" Height="10"
+                     Fill="{StaticResource HolidayGoldBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+            <Ellipse Canvas.Left="1078" Canvas.Top="7" Width="8" Height="10"
+                     Fill="{StaticResource HolidayGreenBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+        </Canvas>
 
         <TabControl x:Name="MainTabs"
                     SelectionChanged="MainTabs_SelectionChanged"
@@ -109,7 +140,7 @@
                                      Margin="14,0,3,0"
                                      ToolTip="Очікую дані AION 2" />
                         </Grid>
-                        <Border Background="#F1EEFF" BorderBrush="#DED8F6" BorderThickness="1" CornerRadius="22" Padding="18" Margin="0,0,0,4">
+                        <Border Background="#EEF3E9" BorderBrush="#D8E5D7" BorderThickness="1" CornerRadius="22" Padding="18" Margin="0,0,0,4">
                             <Border MaxWidth="820" MinHeight="194" HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Background="#25272D" BorderBrush="#3A3D48" BorderThickness="1" CornerRadius="18" Padding="30">
                                 <Grid VerticalAlignment="Center">
@@ -579,7 +610,7 @@
                                                         </TextBlock>
                                                     </StackPanel>
                                                     <Border Background="{StaticResource AccentSoftBrush}"
-                                                            BorderBrush="#DED8F6"
+                                                            BorderBrush="#D8E5D7"
                                                             BorderThickness="1"
                                                             CornerRadius="10"
                                                             Padding="10,7"
@@ -764,5 +795,45 @@
             </TabItem>
             </TabControl>
 
+        <Canvas x:Name="HolidaySnowCanvas"
+                Grid.RowSpan="2"
+                IsHitTestVisible="False"
+                Focusable="False"
+                ClipToBounds="True"
+                Opacity="0.56">
+            <Canvas.Resources>
+                <Storyboard x:Key="HolidaySnowfallStoryboard">
+                    <DoubleAnimation Storyboard.TargetName="Snowflake01" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:17" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake02" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:21" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake03" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:24" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake04" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:16" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake05" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:22" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake06" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:19" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake07" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:25" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake08" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:18" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake09" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:23" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake10" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:17" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake11" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:26" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake12" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:20" RepeatBehavior="Forever" />
+                </Storyboard>
+            </Canvas.Resources>
+            <Canvas.Triggers>
+                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                    <BeginStoryboard Storyboard="{StaticResource HolidaySnowfallStoryboard}" />
+                </EventTrigger>
+            </Canvas.Triggers>
+            <Ellipse x:Name="Snowflake01" Canvas.Left="42" Canvas.Top="-38" Width="4" Height="4" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.48" />
+            <Ellipse x:Name="Snowflake02" Canvas.Left="132" Canvas.Top="92" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.38" />
+            <Ellipse x:Name="Snowflake03" Canvas.Left="224" Canvas.Top="214" Width="5" Height="5" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.42" />
+            <Ellipse x:Name="Snowflake04" Canvas.Left="318" Canvas.Top="-18" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.45" />
+            <Ellipse x:Name="Snowflake05" Canvas.Left="412" Canvas.Top="156" Width="4" Height="4" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.36" />
+            <Ellipse x:Name="Snowflake06" Canvas.Left="506" Canvas.Top="48" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.48" />
+            <Ellipse x:Name="Snowflake07" Canvas.Left="600" Canvas.Top="-74" Width="5" Height="5" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.40" />
+            <Ellipse x:Name="Snowflake08" Canvas.Left="694" Canvas.Top="258" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.44" />
+            <Ellipse x:Name="Snowflake09" Canvas.Left="788" Canvas.Top="82" Width="4" Height="4" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.37" />
+            <Ellipse x:Name="Snowflake10" Canvas.Left="882" Canvas.Top="-46" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.46" />
+            <Ellipse x:Name="Snowflake11" Canvas.Left="976" Canvas.Top="188" Width="5" Height="5" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.39" />
+            <Ellipse x:Name="Snowflake12" Canvas.Left="1070" Canvas.Top="22" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.46" />
+        </Canvas>
     </Grid>
 </Window>

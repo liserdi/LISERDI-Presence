@@ -24,6 +24,16 @@ public sealed class CouponTabUiSmokeTests
                 var window = new MainWindow();
                 try
                 {
+                    var snowCanvas = window.FindName("HolidaySnowCanvas") as Canvas
+                        ?? throw new InvalidOperationException("HolidaySnowCanvas was not found.");
+                    var garlandCanvas = window.FindName("HolidayGarlandCanvas") as Canvas
+                        ?? throw new InvalidOperationException("HolidayGarlandCanvas was not found.");
+
+                    Assert.False(snowCanvas.IsHitTestVisible);
+                    Assert.Equal(12, snowCanvas.Children.Count);
+                    Assert.True(snowCanvas.Resources.Contains("HolidaySnowfallStoryboard"));
+                    Assert.False(garlandCanvas.IsHitTestVisible);
+                    Assert.Equal(10, garlandCanvas.Children.Count);
                     var couponItems = window.FindName("CouponItemsControl") as ItemsControl
                         ?? throw new InvalidOperationException("CouponItemsControl was not found.");
                     var couponTab = window.FindName("CouponsTab") as TabItem
