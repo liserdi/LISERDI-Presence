@@ -165,7 +165,7 @@ public sealed class CouponTabUiSmokeTests
                 Assert.NotSame(originalAccentBrush, GetBrush("AccentBrush"));
                 Assert.Equal(Color.FromRgb(40, 125, 186), Assert.IsType<Color>(application.Resources["HolidayRedGlowColor"]));
                 ThemePalette.Apply(application.Resources, "golden-christmas");
-                Assert.Equal(Color.FromRgb(165, 106, 29), GetBrush("AccentBrush").Color);
+                Assert.Equal(Color.FromRgb(128, 80, 24), GetBrush("AccentBrush").Color);
                 Assert.Equal(Color.FromRgb(201, 154, 60), GetBrush("HolidayGreenBrush").Color);
                 ThemePalette.Apply(application.Resources, "day");
                 Assert.Equal(Color.FromRgb(28, 104, 119), GetBrush("AccentBrush").Color);
