@@ -37,10 +37,12 @@
                 <TextBlock Text="LISERDI Presence"
                            FontSize="28"
                            FontWeight="SemiBold" />
-                <TextBlock Text="AION 2  ·  DISCORD RICH PRESENCE"
+                <TextBlock x:Name="HeaderSubtitleText"
+                           Text="AION 2  ·  DISCORD RICH PRESENCE"
                            FontSize="10"
                            FontWeight="Bold"
                            Foreground="{StaticResource SecondaryTextBrush}"
+                           TextWrapping="Wrap"
                            Margin="0,4,0,0" />
             </StackPanel>
             <StackPanel Grid.Column="2"
@@ -75,13 +77,21 @@
             </StackPanel>
         </Grid>
 
-        <Canvas x:Name="HolidayGarlandCanvas"
-                Grid.Row="0"
-                Height="18"
-                VerticalAlignment="Bottom"
-                IsHitTestVisible="False"
-                Focusable="False"
-                ClipToBounds="True">
+        <Viewbox x:Name="HolidayGarlandViewbox"
+                 Grid.Row="0"
+                 Height="18"
+                 Stretch="Fill"
+                 HorizontalAlignment="Stretch"
+                 VerticalAlignment="Bottom"
+                 IsHitTestVisible="False"
+                 Focusable="False"
+                 ClipToBounds="True">
+            <Canvas x:Name="HolidayGarlandCanvas"
+                    Width="1124"
+                    Height="18"
+                    IsHitTestVisible="False"
+                    Focusable="False"
+                    ClipToBounds="True">
             <Path Data="M 10,4 C 155,18 290,0 430,8 S 710,16 850,6 S 1020,3 1114,10"
                   Stroke="{StaticResource HolidayWireBrush}"
                   StrokeThickness="1.4"
@@ -104,7 +114,8 @@
                      Fill="{StaticResource HolidayGoldBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
             <Ellipse Canvas.Left="1078" Canvas.Top="7" Width="8" Height="10"
                      Fill="{StaticResource HolidayGreenBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-        </Canvas>
+            </Canvas>
+        </Viewbox>
 
         <TabControl x:Name="MainTabs"
                     SelectionChanged="MainTabs_SelectionChanged"
@@ -128,8 +139,10 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Попередній перегляд Discord" FontSize="20" FontWeight="SemiBold" />
-                                <TextBlock Text="Так інші бачитимуть твою активність у Discord."
-                                           FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                                <TextBlock x:Name="DiscordPreviewSubtitleText"
+                                           Text="Так інші бачитимуть твою активність у Discord."
+                                           FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap" Margin="0,4,0,0" />
                             </StackPanel>
                             <Ellipse x:Name="DataSyncLed"
                                      Grid.Column="1"
@@ -167,8 +180,10 @@
                         
 <StackPanel Margin="0,20,0,10">
                             <TextBlock Text="Налаштування активності" FontSize="20" FontWeight="SemiBold" />
-                            <TextBlock Text="Перемикай потрібні поля — зміни застосовуються та зберігаються автоматично."
-                                       FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0" />
+                            <TextBlock x:Name="ActivitySettingsSubtitleText"
+                                       Text="Перемикай потрібні поля — зміни застосовуються та зберігаються автоматично."
+                                       FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
                         <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="14" Padding="18">

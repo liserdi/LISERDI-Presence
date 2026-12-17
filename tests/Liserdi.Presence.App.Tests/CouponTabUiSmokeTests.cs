@@ -28,12 +28,36 @@ public sealed class CouponTabUiSmokeTests
                         ?? throw new InvalidOperationException("HolidaySnowCanvas was not found.");
                     var garlandCanvas = window.FindName("HolidayGarlandCanvas") as Canvas
                         ?? throw new InvalidOperationException("HolidayGarlandCanvas was not found.");
+                    var garlandViewbox = window.FindName("HolidayGarlandViewbox") as Viewbox
+                        ?? throw new InvalidOperationException("HolidayGarlandViewbox was not found.");
+                    var headerSubtitle = window.FindName("HeaderSubtitleText") as TextBlock
+                        ?? throw new InvalidOperationException("HeaderSubtitleText was not found.");
+                    var previewSubtitle = window.FindName("DiscordPreviewSubtitleText") as TextBlock
+                        ?? throw new InvalidOperationException("DiscordPreviewSubtitleText was not found.");
+                    var settingsSubtitle = window.FindName("ActivitySettingsSubtitleText") as TextBlock
+                        ?? throw new InvalidOperationException("ActivitySettingsSubtitleText was not found.");
 
                     Assert.False(snowCanvas.IsHitTestVisible);
                     Assert.Equal(12, snowCanvas.Children.Count);
                     Assert.True(snowCanvas.Resources.Contains("HolidaySnowfallStoryboard"));
                     Assert.False(garlandCanvas.IsHitTestVisible);
                     Assert.Equal(10, garlandCanvas.Children.Count);
+                    Assert.False(garlandViewbox.IsHitTestVisible);
+                    Assert.Equal(Stretch.Fill, garlandViewbox.Stretch);
+                    Assert.Equal(TextWrapping.Wrap, headerSubtitle.TextWrapping);
+                    Assert.Equal(TextWrapping.Wrap, previewSubtitle.TextWrapping);
+                    Assert.Equal(TextWrapping.Wrap, settingsSubtitle.TextWrapping);
+
+                    garlandViewbox.Measure(new Size(600, 18));
+                    garlandViewbox.Arrange(new Rect(0, 0, 600, 18));
+                    garlandViewbox.UpdateLayout();
+                    Assert.Equal(600, garlandViewbox.ActualWidth, precision: 1);
+
+                    garlandViewbox.Measure(new Size(900, 18));
+                    garlandViewbox.Arrange(new Rect(0, 0, 900, 18));
+                    garlandViewbox.UpdateLayout();
+                    Assert.Equal(900, garlandViewbox.ActualWidth, precision: 1);
+
                     var couponItems = window.FindName("CouponItemsControl") as ItemsControl
                         ?? throw new InvalidOperationException("CouponItemsControl was not found.");
                     var couponTab = window.FindName("CouponsTab") as TabItem
