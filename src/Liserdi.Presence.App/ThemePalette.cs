@@ -3,6 +3,8 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using MediaColor = System.Windows.Media.Color;
+using MediaPen = System.Windows.Media.Pen;
+using MediaPoint = System.Windows.Point;
 
 namespace Liserdi.Presence.App;
 
@@ -176,8 +178,8 @@ internal static class ThemePalette
     {
         var brush = new LinearGradientBrush
         {
-            StartPoint = new Point(0, 0),
-            EndPoint = vertical ? new Point(0, 1) : new Point(1, 1)
+            StartPoint = new MediaPoint(0, 0),
+            EndPoint = vertical ? new MediaPoint(0, 1) : new MediaPoint(1, 1)
         };
         brush.GradientStops.Add(new GradientStop(ParseColor(start), 0));
         if (!string.Equals(middle, end, StringComparison.OrdinalIgnoreCase))
@@ -195,12 +197,12 @@ internal static class ThemePalette
         var drawing = new DrawingGroup();
         drawing.Children.Add(new GeometryDrawing(
             null,
-            new Pen(textureInk, 0.65),
+            new MediaPen(textureInk, 0.65),
             Geometry.Parse("M 0,28 L 28,0 M -7,7 L 7,-7 M 21,35 L 35,21")));
         drawing.Children.Add(new GeometryDrawing(
             textureInk,
             null,
-            new EllipseGeometry(new Point(7, 7), 0.8, 0.8)));
+            new EllipseGeometry(new MediaPoint(7, 7), 0.8, 0.8)));
 
         return new DrawingBrush(drawing)
         {
@@ -220,8 +222,8 @@ internal static class ThemePalette
         var transparent = MediaColor.FromArgb(0, color.R, color.G, color.B);
         var brush = new RadialGradientBrush
         {
-            Center = new Point(0.5, 0.5),
-            GradientOrigin = new Point(0.32, 0.28),
+            Center = new MediaPoint(0.5, 0.5),
+            GradientOrigin = new MediaPoint(0.32, 0.28),
             RadiusX = 0.78,
             RadiusY = 0.78
         };
