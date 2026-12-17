@@ -23,6 +23,19 @@ public sealed class CouponTabUiSmokeTests
                 var application = new App();
                 application.InitializeComponent();
 
+                var surfaceBrush = Assert.IsType<SolidColorBrush>(application.Resources["SurfaceBrush"]);
+                var windowBrush = Assert.IsType<SolidColorBrush>(application.Resources["WindowBrush"]);
+                var accentBrush = Assert.IsType<SolidColorBrush>(application.Resources["AccentBrush"]);
+                var holidayRedBrush = Assert.IsType<SolidColorBrush>(application.Resources["HolidayRedBrush"]);
+                var holidayGreenBrush = Assert.IsType<SolidColorBrush>(application.Resources["HolidayGreenBrush"]);
+                var holidayWhiteBrush = Assert.IsType<SolidColorBrush>(application.Resources["HolidayWhiteBrush"]);
+                Assert.Equal(Color.FromRgb(255, 255, 255), surfaceBrush.Color);
+                Assert.Equal(Color.FromRgb(250, 252, 250), windowBrush.Color);
+                Assert.Equal(Color.FromRgb(23, 107, 58), accentBrush.Color);
+                Assert.Equal(Color.FromRgb(207, 38, 61), holidayRedBrush.Color);
+                Assert.Equal(Color.FromRgb(24, 122, 66), holidayGreenBrush.Color);
+                Assert.Equal(Color.FromRgb(255, 255, 255), holidayWhiteBrush.Color);
+
                 var window = new MainWindow();
                 try
                 {

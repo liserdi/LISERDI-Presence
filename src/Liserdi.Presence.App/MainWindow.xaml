@@ -54,7 +54,7 @@
                         Margin="0,0,12,0"
                         ToolTip="Надіслати анонімне повідомлення про помилку або пропозицію." />
                 <Border Background="{StaticResource AccentSoftBrush}"
-                        BorderBrush="#D8E5D7"
+                        BorderBrush="{StaticResource BorderBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="14,9"
@@ -100,7 +100,7 @@
                       StrokeEndLineCap="Round"
                       Fill="Transparent" />
                 <Path Data="M 8,5 C 78,10 122,31 194,24 C 270,17 316,3 395,9 C 477,16 519,34 600,27 C 681,20 731,5 807,10 C 884,16 939,35 1012,26 C 1057,21 1087,12 1116,14"
-                      Stroke="#A8BDA3"
+                      Stroke="#B6D3BF"
                       StrokeThickness="0.8"
                       Opacity="0.9"
                       Fill="Transparent" />
@@ -108,13 +108,13 @@
                   Canvas.Left="76" Canvas.Top="8"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#D73545"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayRedBrush}"
+                  Stroke="#FFFFFF"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#D73545" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#CF263D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-7" />
@@ -124,13 +124,13 @@
                   Canvas.Left="195" Canvas.Top="20"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#F1B72E"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayWhiteBrush}"
+                  Stroke="#91BD9D"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#E9A51D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#78AD86" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="5" />
@@ -140,13 +140,13 @@
                   Canvas.Left="315" Canvas.Top="8"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#18874B"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayGreenBrush}"
+                  Stroke="#FFFFFF"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#18874B" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#187A42" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-4" />
@@ -156,13 +156,13 @@
                   Canvas.Left="435" Canvas.Top="9"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#2687C5"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayRedBrush}"
+                  Stroke="#FFFFFF"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#2687C5" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#CF263D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="6" />
@@ -172,13 +172,13 @@
                   Canvas.Left="555" Canvas.Top="23"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#D73545"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayWhiteBrush}"
+                  Stroke="#91BD9D"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#D73545" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#78AD86" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-5" />
@@ -188,13 +188,13 @@
                   Canvas.Left="675" Canvas.Top="17"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#F1B72E"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayGreenBrush}"
+                  Stroke="#FFFFFF"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#E9A51D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#187A42" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="4" />
@@ -204,13 +204,13 @@
                   Canvas.Left="795" Canvas.Top="7"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#18874B"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayRedBrush}"
+                  Stroke="#FFFFFF"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#18874B" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#CF263D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-7" />
@@ -220,13 +220,13 @@
                   Canvas.Left="915" Canvas.Top="21"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#2687C5"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayWhiteBrush}"
+                  Stroke="#91BD9D"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#2687C5" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#78AD86" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="5" />
@@ -236,13 +236,13 @@
                   Canvas.Left="1035" Canvas.Top="18"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="#D73545"
-                  Stroke="#FFF6DF"
+                  Fill="{StaticResource HolidayGreenBrush}"
+                  Stroke="#FFFFFF"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#D73545" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="#187A42" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-3" />
@@ -287,7 +287,7 @@
                                      Margin="14,0,3,0"
                                      ToolTip="Очікую дані AION 2" />
                         </Grid>
-                        <Border Background="#EEF3E9" BorderBrush="#D8E5D7" BorderThickness="1" CornerRadius="22" Padding="18" Margin="0,0,0,4">
+                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="22" Padding="18" Margin="0,0,0,4">
                             <Border MaxWidth="820" MinHeight="194" HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Background="#25272D" BorderBrush="#3A3D48" BorderThickness="1" CornerRadius="18" Padding="30">
                                 <Grid VerticalAlignment="Center">
@@ -529,8 +529,8 @@
                                                     <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsUsed}" Value="True">
-                                                            <Setter Property="Background" Value="#F6F7FA" />
-                                                            <Setter Property="BorderBrush" Value="#E7EAF1" />
+                                                            <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -697,8 +697,8 @@
                                                     <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsSeen}" Value="True">
-                                                            <Setter Property="Background" Value="#F6F7FA" />
-                                                            <Setter Property="BorderBrush" Value="#E7EAF1" />
+                                                            <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -759,7 +759,7 @@
                                                         </TextBlock>
                                                     </StackPanel>
                                                     <Border Background="{StaticResource AccentSoftBrush}"
-                                                            BorderBrush="#D8E5D7"
+                                                            BorderBrush="{StaticResource BorderBrush}"
                                                             BorderThickness="1"
                                                             CornerRadius="10"
                                                             Padding="10,7"

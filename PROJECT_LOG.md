@@ -925,3 +925,17 @@ Project: src/Liserdi.Presence.Aion2.
 - Windows CI #189 compiled the application projects but failed compiling the App smoke test because Path referred to both System.IO.Path and System.Windows.Shapes.Path.
 - Replaced the broad WPF Shapes import with the explicit PathShape alias in the two visual-shape assertions. Runtime application code and the holiday artwork are unchanged.
 - CI must complete Build, all test projects, publish and release steps before the refreshed holiday build is considered delivered.
+
+
+## Перехід на традиційну різдвяну палітру — 2026-12-18
+
+- Прибрано приглушені оливкові/болотяні відтінки з основного інтерфейсу: фон і картки тепер чисто-білі або нейтрально-білі, межі світло-нейтральні.
+- Основний акцент — насичений хвойний зелений; святкові декоративні кольори обмежено тріадою білий / зелений / червоний. Золоті та сині лампочки прибрані.
+- Гірлянда тепер чергує червоні, білі та зелені лампочки; білим лампочкам додано зеленуватий контур і м'яке світіння, щоб вони читалися на білому фоні.
+- Збережено темне оформлення Discord-попереднього перегляду — воно імітує реальний вигляд Discord, а не палітру самого застосунку.
+- Додано smoke-test перевірки ключових кольорів фону й святкових акцентів. Логіка AION 2, Npcap і Discord не змінювалася.
+
+## Release highlights
+
+- Основне оформлення переведено на білу основу з хвойно-зеленими та червоними акцентами.
+- Гірлянда тепер використовує традиційні білий, зелений і червоний кольори.
