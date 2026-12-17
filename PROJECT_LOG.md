@@ -865,3 +865,10 @@ Project: src/Liserdi.Presence.Aion2.
 
 - CI #183 підтвердив усі 168 тестів AION 2, включно з новими Group Finder та embedded-record тестами. Збій залишився лише в загальному WPF smoke test через тайм-аут під час штучного ContentPresenter.
 - Спрощено UI-перевірку Twitch Drops: тест повертається до прямого завантаження DataTemplate, як у наявному робочому coupon smoke test, і перевіряє названу панель деталей для обох станів перегляду.
+
+
+### CI coverage correction — 2026-12-17
+
+- Повторна перевірка solution виявила, що проєкт `Liserdi.Presence.Core.Tests` був зазначений у `LISERDI.Presence.sln`, але не мав конфігурацій `Debug/Release` у `ProjectConfigurationPlatforms`. Через це стандартні `dotnet build/test LISERDI.Presence.sln` не включали Core-тести.
+- Додано конфігурації `ActiveCfg` та `Build.0` для Debug і Release. Тепер повний solution CI має збирати та запускати Core.Tests разом із тестами AION 2 і App.
+- Попередній CI #184 перевіряв 168 тестів AION 2 та 48 тестів App; Core.Tests (1 тест) залишався поза прогоном. Новий прогін має підтвердити повне покриття всіх трьох тестових проєктів.
