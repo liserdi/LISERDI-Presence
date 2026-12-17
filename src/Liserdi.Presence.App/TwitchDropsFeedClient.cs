@@ -410,6 +410,7 @@ internal sealed class TwitchDropCardViewModel : INotifyPropertyChanged
         RegionText = "Регіон: " + campaign.Region;
         SourceName = campaign.SourceName;
         SourceUrl = campaign.SourceUrl;
+        OfficialUrl = campaign.OfficialUrl;
         _isSeen = isSeen;
 
         var status = TwitchDropsFeedClient.GetStatus(campaign, now);

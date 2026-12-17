@@ -811,3 +811,16 @@ Project: src/Liserdi.Presence.Aion2.
 - До картки кампанії додано галочку «Переглянуто». Позначені картки отримують приглушене оформлення, але залишаються видимими; позначку можна зняти.
 - Позначка не означає, що нагороду отримано чи claimed у Twitch: це лише особистий стан перегляду на цьому ПК.
 - Додано збереження/відновлення, rollback UI при помилці диска, тести persistence/валідації ID, PropertyChanged для UI та WPF smoke test Twitch Drops template.
+
+
+### CI correction — Twitch Drops view-model initialization — 2026-12-17
+
+- Windows CI #174 reached compilation after the feedback endpoint was prepared and dependencies restored, but Build failed with CS8618: the rewritten `TwitchDropCardViewModel` did not copy `OfficialUrl` from its source campaign into the read-only view-model property.
+- Added the missing `OfficialUrl = campaign.OfficialUrl` constructor assignment. No data schema or persistence behavior changed.
+- The #174 code was committed but not released. The next Windows run must complete Build, Test, both EXE publish variants, and public release before marking the Twitch checkbox feature delivered.
+
+## Release highlights
+
+- Додано галочку «Переглянуто» до кожної кампанії Twitch Drops.
+- Позначені кампанії отримують приглушене оформлення; позначку можна зняти.
+- Стани перегляду зберігаються локально після перезапуску програми.
