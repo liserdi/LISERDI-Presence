@@ -195,8 +195,16 @@ public sealed class Aion2IdentityParserTests
         Assert.Contains(updates, update => update.ClearParty);
     }
 
-    private static byte[] PartyInfoFrame(byte memberCount, byte capacity) =>
-        Frame(0x00, 0x92, PartyInfoBody(memberCount, capacity));
+    private static byte[] PartyInfoFrame(
+        byte memberCount,
+        byte capacity,
+        string firstMemberName = "Member1",
+        ushort firstHomeServerId = 1301,
+        uint firstItemLevel = 1000) =>
+        Frame(
+            0x00,
+            0x92,
+            PartyInfoBody(memberCount, capacity, firstMemberName, firstHomeServerId, firstItemLevel));
 
     private static byte[] PartyInfoBody(
         byte memberCount,
