@@ -77,9 +77,9 @@ public sealed class Aion2IdentityParserTests
     }
 
     [Fact]
-    public void PartyRosterExtractsGearScoreOnlyForTheActiveCharacter()
+    public void GroupFinderRoomReadsOwnGearScoreFromTheVerifiedSlotLayout()
     {
-        var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, "LISERDI", 1301, 1450);
+        var updates = DecodeWithIdentityAndGroupFinderRoom("LISERDI", 1301, "LISERDI", 1301, 1450);
 
         var update = Assert.Single(updates);
         Assert.Null(update.PartySize);
@@ -89,7 +89,7 @@ public sealed class Aion2IdentityParserTests
     [Theory]
     [InlineData("ALTNAME", 1301)]
     [InlineData("LISERDI", 1302)]
-    public void PartyRosterDoesNotPublishAnotherMembersGearScore(string rosterName, ushort rosterServerId)
+    public void GroupFinderRoomDoesNotPublishAnotherMembersGearScore(string rosterName, ushort rosterServerId)
     {
         var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, rosterName, rosterServerId, 4321);
 
@@ -114,7 +114,7 @@ public sealed class Aion2IdentityParserTests
         stream.AddRange(HeartbeatFrame());
         stream.AddRange(HeartbeatFrame());
         stream.AddRange(IdentityFrame(BuildSelfInfo(activeName, activeServerId, 5)));
-        stream.AddRange(Frame(0x02, 0x97, BuildPartyRosterWithMember(rosterName, rosterServerId, gearScore)));
+        stream.AddRange(Frame(0x02, 0x97, BuildGroupFinderRoomWithMember(rosterName, rosterServerId, gearScore)));
 
         decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
         return updates;
@@ -128,6 +128,51 @@ public sealed class Aion2IdentityParserTests
         var update = Assert.Single(updates);
         Assert.Null(update.PartySize);
         Assert.Equal(1450, update.ItemLevel);
+    }
+
+
+    [Fact]
+    public void LivePartyInfoReadsTheOwnItemLevelFromTheLocalMemberRow()
+    {
+        var updates = DecodeWithIdentityAndPartyInfo("LISERDI", 1301, "LISERDI", 1301, 1675);
+
+        var update = Assert.Single(updates);
+        Assert.Equal(1, update.PartySize);
+        Assert.Equal(5, update.PartyCapacity);
+        Assert.Equal(1675, update.ItemLevel);
+    }
+
+    [Theory]
+    [InlineData("ALTNAME", 1301)]
+    [InlineData("LISERDI", 1302)]
+    public void LivePartyInfoDoesNotUseAnotherMembersItemLevel(string rosterName, ushort homeServerId)
+    {
+        var updates = DecodeWithIdentityAndPartyInfo("LISERDI", 1301, rosterName, homeServerId, 4321);
+
+        var update = Assert.Single(updates);
+        Assert.Null(update.ItemLevel);
+    }
+
+    private static List<Aion2SessionDataUpdate> DecodeWithIdentityAndPartyInfo(
+        string activeName,
+        ushort activeServerId,
+        string rosterName,
+        ushort homeServerId,
+        uint itemLevel)
+    {
+        var updates = new List<Aion2SessionDataUpdate>();
+        var decoder = new Aion2FrameDecoder();
+        decoder.SessionDataDetected += updates.Add;
+
+        var stream = new List<byte>();
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(IdentityFrame(BuildSelfInfo(activeName, activeServerId, 5)));
+        stream.AddRange(PartyInfoFrame(2, 5, rosterName, homeServerId, itemLevel));
+
+        decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
+        return updates;
     }
 
     [Fact]
@@ -153,7 +198,12 @@ public sealed class Aion2IdentityParserTests
     private static byte[] PartyInfoFrame(byte memberCount, byte capacity) =>
         Frame(0x00, 0x92, PartyInfoBody(memberCount, capacity));
 
-    private static byte[] PartyInfoBody(byte memberCount, byte capacity)
+    private static byte[] PartyInfoBody(
+        byte memberCount,
+        byte capacity,
+        string firstMemberName = "Member1",
+        ushort firstHomeServerId = 1301,
+        uint firstItemLevel = 1000)
     {
         var body = new List<byte> { 0 }; // No optional nine-byte block.
         WriteUInt64(body, 12345); // Party id.
@@ -165,7 +215,15 @@ public sealed class Aion2IdentityParserTests
         var bitIndex = 0;
         for (var index = 0; index < memberCount; index++)
         {
-            AddPartyMember(body, (byte)(index + 1), ref boolByteIndex, ref bitIndex);
+            var isFirst = index == 0;
+            AddPartyMember(
+                body,
+                (byte)(index + 1),
+                isFirst ? firstMemberName : $"Member{index + 1}",
+                isFirst ? firstHomeServerId : (ushort)1301,
+                isFirst ? firstItemLevel : 1000,
+                ref boolByteIndex,
+                ref bitIndex);
         }
         body.Add(0); // Party change reason.
         return body.ToArray();
@@ -174,17 +232,20 @@ public sealed class Aion2IdentityParserTests
     private static void AddPartyMember(
         List<byte> body,
         byte slot,
+        string name,
+        ushort homeServerId,
+        uint itemLevel,
         ref int boolByteIndex,
         ref int bitIndex)
     {
         body.Add(0); // No optional member fields.
         body.Add(slot);
         WriteUInt32(body, 0); // Entity id.
-        WriteUInt16(body, 1301);
-        WriteUInt16(body, 1301);
+        WriteUInt16(body, homeServerId);
+        WriteUInt16(body, homeServerId); // Current server.
         WritePartyString(body, new string('A', 36)); // Account id.
         WriteUInt64(body, (ulong)(12345 + slot)); // Character id.
-        WritePartyString(body, $"Member{slot}");
+        WritePartyString(body, name);
         WriteUInt32(body, 5); // Gladiator class code.
         WriteVarUInt(body, 1); // HP.
         WriteVarUInt(body, 1); // HP max.
@@ -198,7 +259,7 @@ public sealed class Aion2IdentityParserTests
         WritePartyBool(body, ref boolByteIndex, ref bitIndex, true); // Alive.
         WriteUInt32(body, 55); // Level.
         WriteUInt32(body, 0); // Conqueror level.
-        WriteUInt32(body, 1000); // Item level.
+        WriteUInt32(body, itemLevel);
         WritePartyBool(body, ref boolByteIndex, ref bitIndex, true); // Can loot.
         WritePartyBool(body, ref boolByteIndex, ref bitIndex, true); // Logged in.
         WriteUInt64(body, 78000); // Combat power.
@@ -236,26 +297,39 @@ public sealed class Aion2IdentityParserTests
     private static byte[] BuildPartyRosterWithMember(string name, ushort serverId, uint gearScore)
     {
         var body = new List<byte>();
-        body.AddRange(new byte[4]);
-        body.Add(0);
-        body.Add(1);
-        body.AddRange(new byte[4 + 2 + 8 + 3]);
-        WriteVarUInt(body, 1);
+        WriteUInt32(body, 1234); // Room id.
+        WritePartyString(body, "Looking for group");
+        body.Add(5); // Room size.
+        WriteUInt32(body, 600002); // Dungeon id.
+        body.Add(0); // Stage.
+        body.Add(0); // Faction.
+        WriteUInt64(body, 12345); // Leader character id.
 
-        body.Add(0);
-        body.Add(0);
-        WriteUInt64(body, ((ulong)serverId << 48) | 12345);
-        var encodedName = Encoding.UTF8.GetBytes(name);
-        body.Add((byte)encodedName.Length);
-        body.AddRange(encodedName);
-        WriteUInt32(body, 5);
-        WriteUInt32(body, 55);
-        WriteUInt32(body, gearScore);
-        body.AddRange([0xA1, 0xB2, 0xC3]);
-        WriteUInt16(body, serverId);
-        WriteUInt16(body, 0);
-        body.Add(0);
-        WriteUInt64(body, 12345);
+        var boolByteIndex = -1;
+        var bitIndex = 0;
+        WritePartyBool(body, ref boolByteIndex, ref bitIndex, false); // Public room.
+        body.Add(0); // Join type.
+        body.Add(0); // Recruiting state.
+        WriteVarUInt(body, 1); // One slot record.
+
+        body.Add(0x0C); // Home and current server ids are present.
+        body.Add(1); // Slot number.
+        WriteUInt64(body, 23456); // Character id.
+        WritePartyString(body, name);
+        WriteUInt32(body, 5); // Gladiator roster class.
+        WriteUInt32(body, 55); // Level.
+        WriteUInt32(body, gearScore); // Item level.
+        WritePartyBool(body, ref boolByteIndex, ref bitIndex, true); // Online.
+        WriteUInt16(body, serverId); // Home server.
+        WriteUInt16(body, serverId); // Current server.
+        body.Add(2); // Requested role: damage.
+        WriteUInt64(body, 78000); // Combat power.
+        body.Add(0); // Tickets.
+        body.Add(0); // Mentoring.
+        body.Add(1); // Latency.
+
+        WriteVarUInt(body, 0); // No affixes.
+        body.Add(1); // Room change reason.
         return body.ToArray();
     }
 

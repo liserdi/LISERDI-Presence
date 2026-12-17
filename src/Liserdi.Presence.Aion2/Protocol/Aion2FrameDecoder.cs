@@ -212,7 +212,7 @@ public sealed class Aion2FrameDecoder
         }
 
         if (opcode == 0x0297 &&
-            TryParseGroupFinderRoomUpdate(body, receivedAtUtc, out var groupFinderUpdate))
+            TryParseGroupFinderRoomUpdate(body, receivedAtUtc, out var groupFinderUpdate, out _))
         {
             SessionDataDetected?.Invoke(groupFinderUpdate);
             return;
@@ -425,45 +425,215 @@ public sealed class Aion2FrameDecoder
     private bool TryParseGroupFinderRoomUpdate(
         ReadOnlySpan<byte> body,
         DateTimeOffset observedAtUtc,
-        out Aion2SessionDataUpdate update)
+        out Aion2SessionDataUpdate update,
+        out int recordBytesConsumed)
     {
         update = null!;
+        recordBytesConsumed = 0;
 
-        if (body.Length < 25)
+        // Verified 02 97 Group Finder room:
+        // room, title, size, dungeon, stage, faction, leader, packed public bit,
+        // join type, state, slot count, slots, affixes, reason.
+        if (body.Length < 32)
         {
             return false;
         }
 
-        var offset = 4;
-        var partyNameLength = body[offset++];
-        if (partyNameLength > 64 || offset + partyNameLength + 18 > body.Length)
+        var offset = 0;
+        var roomId = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        offset += 4;
+        if (roomId == 0 ||
+            !TrySkipPartyString(body, ref offset, 256, allowEmpty: true) ||
+            offset + 4 + 2 + 8 > body.Length)
         {
             return false;
         }
 
-        offset += partyNameLength;
-        var reportedSize = body[offset];
-        if (reportedSize is < 1 or > 12)
+        var roomSize = body[offset++];
+        if (roomSize is < 1 or > 20)
         {
             return false;
         }
 
-        offset += 1 + 4 + 2 + 8 + 3;
-        if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var memberCount) ||
-            memberCount is < 1 or > 12)
+        offset += 4; // Dungeon id.
+        offset += 2; // Stage and faction.
+        offset += 8; // Leader character id.
+
+        byte packedBools = 0;
+        var bitsRemaining = 0;
+        if (!TryReadPartyBool(body, ref offset, ref packedBools, ref bitsRemaining) ||
+            offset + 2 > body.Length)
         {
             return false;
         }
 
-        var itemLevel = TryReadOwnGearScore(body, offset, memberCount);
+        offset += 2; // Join type and room state.
 
-        // 02 97 is a Group Finder room, not the live party. Its size is the
-        // room capacity and must not be advertised as the current member count.
-        update = new Aion2SessionDataUpdate(null, null, itemLevel, observedAtUtc);
+        if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var slotCount) ||
+            slotCount is < 1 or > 20)
+        {
+            return false;
+        }
+
+        int? ownItemLevel = null;
+        for (var index = 0; index < slotCount; index++)
+        {
+            if (!TryReadGroupFinderSlot(
+                    body,
+                    ref offset,
+                    ref packedBools,
+                    ref bitsRemaining,
+                    out var memberName,
+                    out var homeServerId,
+                    out var classCode,
+                    out var level,
+                    out var itemLevel,
+                    out var characterId))
+            {
+                return false;
+            }
+
+            if (characterId != 0 &&
+                homeServerId is ushort serverId &&
+                IsActiveCharacter(memberName, serverId, classCode, level) &&
+                itemLevel is >= 1 and <= 50_000)
+            {
+                ownItemLevel = (int)itemLevel;
+            }
+        }
+
+        if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var affixCount) ||
+            affixCount > 16 ||
+            affixCount * 4 > body.Length - offset)
+        {
+            return false;
+        }
+
+        offset += (int)affixCount * 4;
+        if (offset >= body.Length)
+        {
+            return false;
+        }
+
+        offset++; // Room change reason.
+        if (offset != body.Length)
+        {
+            return false;
+        }
+
+        recordBytesConsumed = offset;
+        // 02 97 describes a Group Finder room, not the live party. Its room
+        // capacity is deliberately not published as the current party size.
+        update = new Aion2SessionDataUpdate(null, null, ownItemLevel, observedAtUtc);
         return true;
     }
 
-    private static bool TryParsePartyInfo(
+    private static bool TryReadGroupFinderSlot(
+        ReadOnlySpan<byte> body,
+        ref int offset,
+        ref byte packedBools,
+        ref int bitsRemaining,
+        out string name,
+        out ushort? homeServerId,
+        out uint classCode,
+        out uint level,
+        out uint itemLevel,
+        out ulong characterId)
+    {
+        name = string.Empty;
+        homeServerId = null;
+        classCode = 0;
+        level = 0;
+        itemLevel = 0;
+        characterId = 0;
+
+        if (offset + 10 > body.Length)
+        {
+            return false;
+        }
+
+        var mask = body[offset++];
+        var slot = body[offset++];
+        if ((mask & ~0x1E) != 0 || slot is < 1 or > 20)
+        {
+            return false;
+        }
+
+        characterId = BinaryPrimitives.ReadUInt64LittleEndian(body[offset..]);
+        offset += 8;
+
+        if (!TryReadPartyString(body, ref offset, 256, allowEmpty: true, out name) ||
+            offset + 12 > body.Length)
+        {
+            return false;
+        }
+
+        classCode = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        level = BinaryPrimitives.ReadUInt32LittleEndian(body[(offset + 4)..]);
+        itemLevel = BinaryPrimitives.ReadUInt32LittleEndian(body[(offset + 8)..]);
+        offset += 12;
+
+        if ((mask & 0x02) != 0 &&
+            !TryReadPartyBool(body, ref offset, ref packedBools, ref bitsRemaining))
+        {
+            return false;
+        }
+
+        if (!TryReadPartyBool(body, ref offset, ref packedBools, ref bitsRemaining))
+        {
+            return false;
+        }
+
+        if ((mask & 0x04) != 0)
+        {
+            if (offset + 2 > body.Length)
+            {
+                return false;
+            }
+
+            homeServerId = BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]);
+            offset += 2;
+        }
+
+        if ((mask & 0x08) != 0)
+        {
+            if (offset + 2 > body.Length)
+            {
+                return false;
+            }
+
+            offset += 2; // Current server can be a temporary 4xxx instance server.
+        }
+
+        if (offset + 10 > body.Length)
+        {
+            return false;
+        }
+
+        offset++; // Requested role.
+        offset += 8; // Combat power.
+        offset++; // Tickets.
+
+        if ((mask & 0x10) != 0)
+        {
+            if (offset + 8 > body.Length)
+            {
+                return false;
+            }
+
+            offset += 8; // Revive items.
+        }
+
+        if (offset + 2 > body.Length)
+        {
+            return false;
+        }
+
+        offset += 2; // Mentoring and latency.
+        return true;
+    }
+
+    private bool TryParsePartyInfo(
         ReadOnlySpan<byte> body,
         DateTimeOffset observedAtUtc,
         out Aion2SessionDataUpdate update,
@@ -472,8 +642,8 @@ public sealed class Aion2FrameDecoder
         update = null!;
         recordBytesConsumed = 0;
 
-        // 00 92: mask, party id, leader id, capacity, four rule bytes,
-        // optional nine-byte block, varint member count, member records, reason.
+        // Verified 00 92 PartyInfo_NT: mask, party/leader ids, capacity, rules,
+        // optional nine-byte block, member count, full member records, reason.
         if (body.Length < 26)
         {
             return false;
@@ -513,11 +683,30 @@ public sealed class Aion2FrameDecoder
 
         byte packedBools = 0;
         var bitsRemaining = 0;
+        int? ownItemLevel = null;
+
         for (var index = 0; index < memberCount; index++)
         {
-            if (!TrySkipPartyMember(body, ref offset, ref packedBools, ref bitsRemaining))
+            if (!TryReadPartyMember(
+                    body,
+                    ref offset,
+                    ref packedBools,
+                    ref bitsRemaining,
+                    out var homeServerId,
+                    out var memberName,
+                    out var classCode,
+                    out var level,
+                    out var itemLevel))
             {
                 return false;
+            }
+
+            // 1C 92 never carries the local player. The 00 92 roster does,
+            // so match that row by home server, exact name and class.
+            if (IsActiveCharacter(memberName, homeServerId, classCode, level) &&
+                itemLevel is >= 1 and <= 50_000)
+            {
+                ownItemLevel = (int)itemLevel;
             }
         }
 
@@ -531,32 +720,51 @@ public sealed class Aion2FrameDecoder
         update = new Aion2SessionDataUpdate(
             null,
             (int)memberCount,
-            null,
+            ownItemLevel,
             observedAtUtc,
             PartyCapacity: (int)capacity);
         return true;
     }
 
-    private static bool TrySkipPartyMember(
+    private static bool TryReadPartyMember(
         ReadOnlySpan<byte> body,
         ref int offset,
         ref byte packedBools,
-        ref int bitsRemaining)
+        ref int bitsRemaining,
+        out ushort homeServerId,
+        out string name,
+        out uint classCode,
+        out uint level,
+        out uint itemLevel)
     {
-        // Member: mask, slot, entity, home/current servers, account string,
-        // character id, name, class, HP pair, six resource values, map,
-        // subzone, position, packed booleans, optional fields, CP and latency.
+        homeServerId = 0;
+        name = string.Empty;
+        classCode = 0;
+        level = 0;
+        itemLevel = 0;
+
+        // Member: mask, slot, entity, home/current server, account, character,
+        // name, class, HP pair, resources, map, subzone, position, booleans,
+        // optional legion/emblem, levels, optional skills, combat power, latency.
         if (offset + 10 > body.Length)
         {
             return false;
         }
 
         var mask = body[offset++];
-        offset++; // Slot.
-        offset += 4; // Entity id.
-        offset += 2 + 2; // Home and current server ids.
+        var slot = body[offset++];
+        if ((mask & ~0x07) != 0 || slot is < 1 or > 5 || offset + 8 > body.Length)
+        {
+            return false;
+        }
 
-        if (!TrySkipPartyString(body, ref offset, 64, allowEmpty: false) ||
+        offset += 4; // Entity id.
+        homeServerId = BinaryPrimitives.ReadUInt16LittleEndian(body[offset..]);
+        offset += 2;
+        offset += 2; // Current server (can be a temporary 4xxx instance server).
+
+        if (homeServerId is < 1000 or > 9999 ||
+            !TrySkipPartyString(body, ref offset, 64, allowEmpty: true) ||
             offset + 8 > body.Length)
         {
             return false;
@@ -564,13 +772,14 @@ public sealed class Aion2FrameDecoder
 
         offset += 8; // Character id.
 
-        if (!TrySkipPartyString(body, ref offset, 64, allowEmpty: false) ||
+        if (!TryReadPartyString(body, ref offset, 64, allowEmpty: false, out name) ||
             offset + 4 > body.Length)
         {
             return false;
         }
 
-        offset += 4; // Class code.
+        classCode = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        offset += 4;
 
         if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out _) ||
             !Aion2IdentityParser.TryReadVarUInt(body, ref offset, out _) ||
@@ -602,7 +811,7 @@ public sealed class Aion2FrameDecoder
                 return false;
             }
 
-            offset += 4;
+            offset += 4; // Legion emblem.
         }
 
         if (offset + 12 > body.Length)
@@ -610,7 +819,11 @@ public sealed class Aion2FrameDecoder
             return false;
         }
 
-        offset += 12; // Level, conqueror level and item level.
+        level = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        offset += 4;
+        offset += 4; // Conqueror level.
+        itemLevel = BinaryPrimitives.ReadUInt32LittleEndian(body[offset..]);
+        offset += 4;
 
         if (!TryReadPartyBool(body, ref offset, ref packedBools, ref bitsRemaining) ||
             !TryReadPartyBool(body, ref offset, ref packedBools, ref bitsRemaining))
@@ -657,6 +870,20 @@ public sealed class Aion2FrameDecoder
         return true;
     }
 
+    private bool IsActiveCharacter(string memberName, ushort homeServerId, uint classCode, uint level)
+    {
+        if (_currentIdentity is null ||
+            !ushort.TryParse(_currentIdentity.ServerId, out var activeServerId))
+        {
+            return false;
+        }
+
+        return homeServerId == activeServerId &&
+            string.Equals(memberName, _currentIdentity.CharacterName, StringComparison.Ordinal) &&
+            Aion2IdentityParser.ClassFromWire(classCode) == _currentIdentity.Class &&
+            level is >= 1 and <= 200;
+    }
+
     private static bool TrySkipPartyString(
         ReadOnlySpan<byte> body,
         ref int offset,
@@ -667,6 +894,40 @@ public sealed class Aion2FrameDecoder
             byteLength > maximumLength ||
             (!allowEmpty && byteLength == 0) ||
             byteLength > body.Length - offset)
+        {
+            return false;
+        }
+
+        offset += (int)byteLength;
+        return true;
+    }
+
+    private static bool TryReadPartyString(
+        ReadOnlySpan<byte> body,
+        ref int offset,
+        uint maximumLength,
+        bool allowEmpty,
+        out string value)
+    {
+        value = string.Empty;
+        if (!Aion2IdentityParser.TryReadVarUInt(body, ref offset, out var byteLength) ||
+            byteLength > maximumLength ||
+            (!allowEmpty && byteLength == 0) ||
+            byteLength > body.Length - offset)
+        {
+            return false;
+        }
+
+        try
+        {
+            value = StrictUtf8.GetString(body.Slice(offset, (int)byteLength)).Trim();
+        }
+        catch (DecoderFallbackException)
+        {
+            return false;
+        }
+
+        if (value.Length > 64 || value.Any(char.IsControl))
         {
             return false;
         }
@@ -942,10 +1203,14 @@ public sealed class Aion2FrameDecoder
                 index += opcode == 0x1F92 ? 2 : 10;
             }
             else if (opcode == 0x0297 &&
-                     TryParseGroupFinderRoomUpdate(embeddedBody, receivedAtUtc, out var groupFinderUpdate))
+                     TryParseGroupFinderRoomUpdate(
+                         embeddedBody,
+                         receivedAtUtc,
+                         out var groupFinderUpdate,
+                         out var groupFinderRecordLength))
             {
                 SessionDataDetected?.Invoke(groupFinderUpdate);
-                index += 25;
+                index += groupFinderRecordLength - 1;
             }
             else if (Aion2ActivityParser.TryParse(opcode, embeddedBody, receivedAtUtc, out var activityUpdate, out var activityBytesConsumed))
             {
