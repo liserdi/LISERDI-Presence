@@ -897,3 +897,9 @@ Project: src/Liserdi.Presence.Aion2.
 
 - Виправлено розтягування новорічної гірлянди при зміні ширини вікна.
 - Довгі підзаголовки тепер переносяться на наступний рядок замість обрізання.
+
+### CI correction — WPF Stretch namespace — 2026-12-18
+
+- Windows CI #187 failed during compilation of `CouponTabUiSmokeTests.cs`: the new adaptive-garland assertion referenced `Stretch.Fill` without importing `System.Windows.Media`.
+- Added the missing namespace import in the test project. This is a test-compilation correction; it does not change application runtime behavior or the responsive layout implementation.
+- A new Windows CI run must complete Build, all tests, packaging and release publication before this change is considered delivered.
