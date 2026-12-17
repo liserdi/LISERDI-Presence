@@ -62,18 +62,23 @@ public sealed class Aion2IdentityParserTests
         var aggregateBody = new List<byte> { 0x7A, 0x21, 0x36 };
         aggregateBody.AddRange(MapLoadBody(600321));
         aggregateBody.AddRange([0x00, 0x92]);
-        aggregateBody.AddRange(PartyInfoBody(3, 5));
+        aggregateBody.AddRange(PartyInfoBody(3, 5, "LISERDI", 1301, 1675));
+        var combatPowerRecord = CombatPowerFrame(78_310, 85_000);
+        aggregateBody.AddRange(combatPowerRecord.AsSpan(1).ToArray());
 
         var stream = new List<byte>();
         stream.AddRange(HeartbeatFrame());
         stream.AddRange(HeartbeatFrame());
         stream.AddRange(HeartbeatFrame());
+        stream.AddRange(IdentityFrame(BuildSelfInfo("LISERDI", 1301, 5)));
         stream.AddRange(Frame(0x12, 0x34, aggregateBody.ToArray()));
 
         decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
 
         Assert.Contains(updates, update => update.MapId == 600321);
         Assert.Contains(updates, update => update.PartySize == 3 && update.PartyCapacity == 5);
+        Assert.Contains(updates, update => update.ItemLevel == 1675);
+        Assert.Contains(updates, update => update.CombatPower == 78_310);
     }
 
     [Fact]
@@ -118,6 +123,32 @@ public sealed class Aion2IdentityParserTests
 
         decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
         return updates;
+    }
+
+    [Fact]
+    public void FrameDecoderFindsGearScoreInEmbeddedGroupFinderRoomAndContinuesToNextRecord()
+    {
+        var updates = new List<Aion2SessionDataUpdate>();
+        var decoder = new Aion2FrameDecoder();
+        decoder.SessionDataDetected += updates.Add;
+
+        var aggregateBody = new List<byte> { 0xAA, 0xBB };
+        aggregateBody.AddRange([0x02, 0x97]);
+        aggregateBody.AddRange(BuildGroupFinderRoomWithMember("LISERDI", 1301, 1725));
+        aggregateBody.AddRange([0x21, 0x36]);
+        aggregateBody.AddRange(MapLoadBody(600777));
+
+        var stream = new List<byte>();
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(HeartbeatFrame());
+        stream.AddRange(IdentityFrame(BuildSelfInfo("LISERDI", 1301, 5)));
+        stream.AddRange(Frame(0x12, 0x34, aggregateBody.ToArray()));
+
+        decoder.Feed(stream.ToArray(), DateTimeOffset.UtcNow);
+
+        Assert.Contains(updates, update => update.ItemLevel == 1725);
+        Assert.Contains(updates, update => update.MapId == 600777);
     }
 
     [Fact]

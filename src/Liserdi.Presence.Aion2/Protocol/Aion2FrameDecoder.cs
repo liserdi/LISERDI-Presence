@@ -212,7 +212,12 @@ public sealed class Aion2FrameDecoder
         }
 
         if (opcode == 0x0297 &&
-            TryParseGroupFinderRoomUpdate(body, receivedAtUtc, out var groupFinderUpdate, out _))
+            TryParseGroupFinderRoomUpdate(
+                body,
+                receivedAtUtc,
+                out var groupFinderUpdate,
+                out var groupFinderRecordLength) &&
+            groupFinderRecordLength == body.Length)
         {
             SessionDataDetected?.Invoke(groupFinderUpdate);
             return;
@@ -516,11 +521,7 @@ public sealed class Aion2FrameDecoder
         }
 
         offset++; // Room change reason.
-        if (offset != body.Length)
-        {
-            return false;
-        }
-
+        // In an aggregate frame, body also contains the records that follow this room.
         recordBytesConsumed = offset;
         // 02 97 describes a Group Finder room, not the live party. Its room
         // capacity is deliberately not published as the current party size.
@@ -1019,7 +1020,9 @@ public sealed class Aion2FrameDecoder
                      TryParsePartyInfo(embeddedBody, receivedAtUtc, out var partyInfo, out var partyRecordLength))
             {
                 SessionDataDetected?.Invoke(partyInfo);
-                index += partyRecordLength - 1;
+                // Skip the two opcode bytes and the complete party record.
+                // The for-loop adds one more byte after this statement.
+                index += partyRecordLength + 1;
             }
             else if (TryParsePartyClear(opcode, embeddedBody))
             {
@@ -1035,7 +1038,9 @@ public sealed class Aion2FrameDecoder
                          out var groupFinderRecordLength))
             {
                 SessionDataDetected?.Invoke(groupFinderUpdate);
-                index += groupFinderRecordLength - 1;
+                // Skip the two opcode bytes and the complete room record.
+                // The for-loop adds one more byte after this statement.
+                index += groupFinderRecordLength + 1;
             }
             else if (Aion2ActivityParser.TryParse(opcode, embeddedBody, receivedAtUtc, out var activityUpdate, out var activityBytesConsumed))
             {
