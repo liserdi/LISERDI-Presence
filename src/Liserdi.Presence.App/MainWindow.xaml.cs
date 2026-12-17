@@ -1250,6 +1250,60 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private async void ThemePreset_SelectionChanged(
+        object sender,
+        System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_initializingControls || _isClosing)
+        {
+            return;
+        }
+
+        var gateAcquired = false;
+        try
+        {
+            await _settingsSaveGate.WaitAsync(_lifetime.Token);
+            gateAcquired = true;
+            if (_isClosing)
+            {
+                return;
+            }
+
+            var selectedPreset = ThemePalette.NormalizePresetId(ThemePresetComboBox.SelectedValue?.ToString());
+            if (selectedPreset == ThemePalette.NormalizePresetId(_settings.ThemePreset))
+            {
+                return;
+            }
+
+            var updated = _settings with { ThemePreset = selectedPreset };
+            ThemePalette.Apply(Application.Current.Resources, selectedPreset);
+            await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
+            _settings = updated;
+            ThemeSaveStatusText.Text = "Палітру застосовано та збережено.";
+        }
+        catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
+        {
+            // The window is closing.
+        }
+        catch (Exception exception)
+        {
+            ThemePalette.Apply(Application.Current.Resources, _settings.ThemePreset);
+            var wasInitializing = _initializingControls;
+            _initializingControls = true;
+            ThemePresetComboBox.SelectedValue = ThemePalette.NormalizePresetId(_settings.ThemePreset);
+            _initializingControls = wasInitializing;
+            ThemeSaveStatusText.Text = $"Не вдалося зберегти палітру: {exception.Message}";
+        }
+        finally
+        {
+            if (gateAcquired)
+            {
+                _settingsSaveGate.Release();
+            }
+        }
+    }
+
     private async void DiscordVisibility_Changed(object sender, RoutedEventArgs e)
     {
         if (_initializingControls || _isClosing)
@@ -1355,6 +1409,8 @@ public partial class MainWindow : Window
     private void ApplySettingsToControls()
     {
         _initializingControls = true;
+        ThemePalette.Apply(Application.Current.Resources, _settings.ThemePreset);
+        ThemePresetComboBox.SelectedValue = ThemePalette.NormalizePresetId(_settings.ThemePreset);
         ShowCharacterNameCheckBox.IsChecked = _settings.ShowCharacterName;
         ShowServerCheckBox.IsChecked = _settings.ShowServer;
         ShowLocationCheckBox.IsChecked = _settings.ShowLocation;

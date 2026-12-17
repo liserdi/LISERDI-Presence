@@ -5,12 +5,11 @@
 - Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
 - `main` is the single active integration branch; use the live branch ref and workflow history as the source of truth.
 - Product version is generated at publish time as **0.4.<GitHub Actions run number>**; the source project retains 0.4.0 as its local development default.
-- Latest verified CI: Windows build run **#146**, successful.
-- Latest public release: [v0.4.146](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.146).
-- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/download/v0.4.146/LISERDI-Presence.exe).
-- EXE size: 75,727,781 bytes (~72.2 MiB); compact .NET 10 variant: 949,886 bytes (~0.91 MiB). Both assets were published in v0.4.146.
-- CI #119: https://github.com/liserdi/LISERDI-Voice/actions/runs/49089904568
-- Base commit: `212b0006a2111258825e0c79c60dfa80bd477236`.
+- Latest verified CI: Windows build run **#191**, successful.
+- Latest public release: [v0.4.191](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.191).
+- Download: [LISERDI-Presence.exe](https://github.com/liserdi/LISERDI-Presence-Releases/releases/download/v0.4.191/LISERDI-Presence.exe).
+- EXE size: 75,751,845 bytes (~72.2 MiB); compact .NET 10 variant: 1,019,518 bytes (~0.97 MiB). Both assets were published in v0.4.191.
+- Latest source commit: `82e5c9a12c3d6b52e5b452296cd94acd29ed7246`.
 - EXE is self-contained and not code-signed. Npcap is a separate prerequisite and is not bundled.
 - CI proves compile/tests/publish only. Live Global EU capture, live NCSOFT API behavior on the user's PC, real Gear Score roster matching, and actual Discord class-image rendering remain manual validation items.
 
@@ -939,3 +938,11 @@ Project: src/Liserdi.Presence.Aion2.
 
 - Основне оформлення переведено на білу основу з хвойно-зеленими та червоними акцентами.
 - Гірлянда тепер використовує традиційні білий, зелений і червоний кольори.
+
+
+## Перемикання палітр оформлення — 2026-12-18
+
+- Додано три палітри в інтерфейс: «Святкова класика» (білий / зелений / червоний), «Крижана зима» (білий / синій / блакитний) і «Золоте Різдво» (теплий кремовий / золото / червоний).
+- Перемикач розміщено в блоці оформлення на головній вкладці. Кольори застосовуються одразу до фону, поверхонь, тексту, кнопок, виділення вкладок, гірлянди та снігу.
+- Обраний пресет зберігається в локальному `settings.json` разом з іншими параметрами й відновлюється при наступному запуску. Для старих файлів налаштувань залишається безпечна палітра за замовчуванням «Святкова класика».
+- WPF smoke test перевіряє наявність трьох варіантів і перемикання кольорів між зимовою, золотою та стандартною палітрами. Ігрову логіку, Npcap і Discord не змінено.

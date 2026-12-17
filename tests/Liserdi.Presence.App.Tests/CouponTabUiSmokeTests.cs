@@ -36,6 +36,15 @@ public sealed class CouponTabUiSmokeTests
                 Assert.Equal(Color.FromRgb(24, 122, 66), holidayGreenBrush.Color);
                 Assert.Equal(Color.FromRgb(255, 255, 255), holidayWhiteBrush.Color);
 
+                ThemePalette.Apply(application.Resources, "frosty-winter");
+                Assert.Equal(Color.FromRgb(36, 117, 166), accentBrush.Color);
+                Assert.Equal(Color.FromRgb(40, 125, 186), holidayRedBrush.Color);
+                ThemePalette.Apply(application.Resources, "golden-christmas");
+                Assert.Equal(Color.FromRgb(165, 106, 29), accentBrush.Color);
+                Assert.Equal(Color.FromRgb(201, 154, 60), holidayGreenBrush.Color);
+                ThemePalette.Apply(application.Resources, ThemePalette.DefaultPresetId);
+                Assert.Equal(Color.FromRgb(23, 107, 58), accentBrush.Color);
+
                 var window = new MainWindow();
                 try
                 {
@@ -51,6 +60,9 @@ public sealed class CouponTabUiSmokeTests
                         ?? throw new InvalidOperationException("DiscordPreviewSubtitleText was not found.");
                     var settingsSubtitle = window.FindName("ActivitySettingsSubtitleText") as TextBlock
                         ?? throw new InvalidOperationException("ActivitySettingsSubtitleText was not found.");
+                    var themeSelector = window.FindName("ThemePresetComboBox") as ComboBox
+                        ?? throw new InvalidOperationException("ThemePresetComboBox was not found.");
+                    Assert.Equal(3, themeSelector.Items.Count);
 
                     Assert.False(snowCanvas.IsHitTestVisible);
                     Assert.Equal(24, snowCanvas.Children.Count);

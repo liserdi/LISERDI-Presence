@@ -21,6 +21,8 @@ internal sealed record PresenceSettings(
     bool HasCompletedSetup = false,
     bool ShowLegion = true)
 {
+    public string ThemePreset { get; init; } = ThemePalette.DefaultPresetId;
+
     public static PresenceSettings Empty { get; } = new();
 }
 

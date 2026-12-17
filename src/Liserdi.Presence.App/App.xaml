@@ -21,6 +21,13 @@
         <SolidColorBrush x:Key="HolidayWireBrush" Color="#285B3C" />
         <SolidColorBrush x:Key="HolidaySnowBrush" Color="#A9C6B2" />
         <SolidColorBrush x:Key="HolidaySnowHighlightBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="ButtonHoverBorderBrush" Color="#CAD6CB" />
+        <SolidColorBrush x:Key="ButtonPressedBrush" Color="#E9EDE7" />
+        <SolidColorBrush x:Key="TextSelectionBrush" Color="#B9D0B5" />
+        <SolidColorBrush x:Key="TabSelectedBorderBrush" Color="#D8E5D7" />
+        <SolidColorBrush x:Key="TabHoverBrush" Color="#EEF1EA" />
+        <SolidColorBrush x:Key="HolidayBulbOutlineBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="HolidayBulbLightOutlineBrush" Color="#91BD9D" />
 
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
@@ -58,10 +65,10 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource HoverBrush}" />
-                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#CAD6CB" />
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{StaticResource ButtonHoverBorderBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="ButtonBorder" Property="Background" Value="#E9EDE7" />
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource ButtonPressedBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.48" />
@@ -107,13 +114,24 @@
             </Setter>
         </Style>
 
+        <Style TargetType="{x:Type ComboBox}">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+
         <Style TargetType="{x:Type TextBox}">
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
             <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CaretBrush" Value="{StaticResource PrimaryTextBrush}" />
-            <Setter Property="SelectionBrush" Value="#B9D0B5" />
+            <Setter Property="SelectionBrush" Value="{StaticResource TextSelectionBrush}" />
             <Setter Property="Padding" Value="12,9" />
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="13" />
@@ -307,13 +325,13 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource AccentSoftBrush}" />
-                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#D8E5D7" />
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource TabSelectedBorderBrush}" />
                                 <Setter TargetName="TabIndicator" Property="Visibility" Value="Visible" />
                                 <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="#EEF1EA" />
+                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource TabHoverBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

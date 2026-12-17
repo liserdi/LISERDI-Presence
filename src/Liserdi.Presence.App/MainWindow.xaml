@@ -100,7 +100,7 @@
                       StrokeEndLineCap="Round"
                       Fill="Transparent" />
                 <Path Data="M 8,5 C 78,10 122,31 194,24 C 270,17 316,3 395,9 C 477,16 519,34 600,27 C 681,20 731,5 807,10 C 884,16 939,35 1012,26 C 1057,21 1087,12 1116,14"
-                      Stroke="#B6D3BF"
+                      Stroke="{StaticResource AccentSoftBrush}"
                       StrokeThickness="0.8"
                       Opacity="0.9"
                       Fill="Transparent" />
@@ -109,12 +109,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayRedBrush}"
-                  Stroke="#FFFFFF"
+                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#CF263D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayRedBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-7" />
@@ -125,12 +125,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayWhiteBrush}"
-                  Stroke="#91BD9D"
+                  Stroke="{StaticResource HolidayBulbLightOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#78AD86" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="5" />
@@ -141,12 +141,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayGreenBrush}"
-                  Stroke="#FFFFFF"
+                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#187A42" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-4" />
@@ -157,12 +157,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayRedBrush}"
-                  Stroke="#FFFFFF"
+                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#CF263D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayRedBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="6" />
@@ -173,12 +173,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayWhiteBrush}"
-                  Stroke="#91BD9D"
+                  Stroke="{StaticResource HolidayBulbLightOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#78AD86" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-5" />
@@ -189,12 +189,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayGreenBrush}"
-                  Stroke="#FFFFFF"
+                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#187A42" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="4" />
@@ -205,12 +205,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayRedBrush}"
-                  Stroke="#FFFFFF"
+                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#CF263D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayRedBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-7" />
@@ -221,12 +221,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayWhiteBrush}"
-                  Stroke="#91BD9D"
+                  Stroke="{StaticResource HolidayBulbLightOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#78AD86" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="5" />
@@ -237,12 +237,12 @@
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
                   Fill="{StaticResource HolidayGreenBrush}"
-                  Stroke="#FFFFFF"
+                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="#187A42" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-3" />
@@ -344,7 +344,53 @@
                         </Border>
 
                         
-                        <Grid Margin="0,20,0,0">
+                        
+                        <Border Margin="0,14,0,0"
+                                Background="{StaticResource SurfaceBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14"
+                                Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="КОЛЬОРИ ІНТЕРФЕЙСУ"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="Обери палітру для вікна, кнопок і новорічного декору."
+                                           FontSize="12"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,6,0,0" />
+                                <WrapPanel Margin="0,10,0,0" VerticalAlignment="Center">
+                                    <ComboBox x:Name="ThemePresetComboBox"
+                                              Width="260"
+                                              Height="42"
+                                              SelectedValuePath="Tag"
+                                              SelectionChanged="ThemePreset_SelectionChanged">
+                                        <ComboBoxItem Content="Святкова класика" Tag="classic-holiday" />
+                                        <ComboBoxItem Content="Крижана зима" Tag="frosty-winter" />
+                                        <ComboBoxItem Content="Золоте Різдво" Tag="golden-christmas" />
+                                    </ComboBox>
+                                    <StackPanel Orientation="Horizontal"
+                                                VerticalAlignment="Center"
+                                                Margin="16,0,0,0">
+                                        <Ellipse Width="18" Height="18" Fill="{StaticResource SurfaceSubtleBrush}" Stroke="{StaticResource BorderBrush}" StrokeThickness="1" Margin="0,0,6,0" />
+                                        <Ellipse Width="18" Height="18" Fill="{StaticResource AccentBrush}" Margin="0,0,6,0" />
+                                        <Ellipse Width="18" Height="18" Fill="{StaticResource HolidayRedBrush}" Margin="0,0,6,0" />
+                                        <Ellipse Width="18" Height="18" Fill="{StaticResource HolidayGreenBrush}" Margin="0,0,6,0" />
+                                        <Ellipse Width="18" Height="18" Fill="{StaticResource HolidayWhiteBrush}" Stroke="{StaticResource BorderBrush}" StrokeThickness="1" />
+                                    </StackPanel>
+                                </WrapPanel>
+                                <TextBlock x:Name="ThemeSaveStatusText"
+                                           Text="Палітра зберігається автоматично."
+                                           FontSize="11"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,10,0,0" />
+                            </StackPanel>
+                        </Border>
+
+<Grid Margin="0,20,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="1.18*" />
                                 <ColumnDefinition Width="1*" />
