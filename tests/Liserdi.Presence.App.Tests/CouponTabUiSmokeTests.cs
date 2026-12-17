@@ -11,6 +11,76 @@ namespace Liserdi.Presence.App.Tests;
 
 public sealed class CouponTabUiSmokeTests
 {
+    private static double RelativeLuminance(Color color)
+    {
+        static double Linearize(byte channel)
+        {
+            var value = channel / 255d;
+            return value <= 0.04045
+                ? value / 12.92
+                : Math.Pow((value + 0.055) / 1.055, 2.4);
+        }
+
+        return 0.2126 * Linearize(color.R)
+            + 0.7152 * Linearize(color.G)
+            + 0.0722 * Linearize(color.B);
+    }
+
+    private static double ContrastRatio(Color first, Color second)
+    {
+        var a = RelativeLuminance(first);
+        var b = RelativeLuminance(second);
+        return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+    }
+
+    private static void AssertPaletteContrast(ResourceDictionary resources)
+    {
+        var foregroundKeys = new[]
+        {
+            "PrimaryTextBrush",
+            "SecondaryTextBrush",
+            "MutedBrush",
+            "AccentBrush",
+            "StatusSuccessBrush",
+            "StatusErrorBrush",
+            "StatusNeutralBrush",
+            "StatusPendingBrush"
+        };
+        var backgroundKeys = new[]
+        {
+            "WindowBrush",
+            "SurfaceBrush",
+            "SurfaceSubtleBrush",
+            "SidebarBrush"
+        };
+
+        foreach (var foregroundKey in foregroundKeys)
+        {
+            var foreground = Assert.IsType<SolidColorBrush>(resources[foregroundKey]).Color;
+            foreach (var backgroundKey in backgroundKeys)
+            {
+                var background = Assert.IsType<LinearGradientBrush>(resources[backgroundKey]);
+                foreach (var stop in background.GradientStops)
+                {
+                    var ratio = ContrastRatio(foreground, stop.Color);
+                    Assert.True(
+                        ratio >= 4.5,
+                        $"{foregroundKey} has insufficient contrast on {backgroundKey} ({ratio:F2}:1).");
+                }
+            }
+        }
+
+        var buttonText = Assert.IsType<SolidColorBrush>(resources["AccentButtonTextBrush"]).Color;
+        var buttonBackground = Assert.IsType<LinearGradientBrush>(resources["AccentButtonBrush"]);
+        foreach (var stop in buttonBackground.GradientStops)
+        {
+            var ratio = ContrastRatio(buttonText, stop.Color);
+            Assert.True(
+                ratio >= 4.5,
+                $"AccentButtonTextBrush has insufficient contrast on AccentButtonBrush ({ratio:F2}:1).");
+        }
+    }
+
     [Fact]
     public void CouponCardTemplateCanBeCreatedAndLaidOutOnStaThread()
     {
@@ -62,6 +132,11 @@ public sealed class CouponTabUiSmokeTests
                 Assert.Equal(Color.FromRgb(8, 35, 44), GetBrush("AccentButtonTextBrush").Color);
                 Assert.Equal(Color.FromRgb(255, 155, 165), GetBrush("StatusErrorBrush").Color);
                 Assert.Equal(Color.FromRgb(167, 187, 208), GetBrush("MutedBrush").Color);
+                foreach (var preset in new[] { "day", "night", "classic-holiday", "frosty-winter", "golden-christmas" })
+                {
+                    ThemePalette.Apply(application.Resources, preset);
+                    AssertPaletteContrast(application.Resources);
+                }
                 ThemePalette.Apply(application.Resources, ThemePalette.DefaultPresetId);
                 Assert.Equal(Color.FromRgb(23, 107, 58), GetBrush("AccentBrush").Color);
 
