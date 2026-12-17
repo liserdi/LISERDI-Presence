@@ -35,6 +35,11 @@ public sealed class CouponTabUiSmokeTests
                 Assert.IsType<DrawingBrush>(application.Resources["WindowTextureBrush"]);
                 Assert.IsType<LinearGradientBrush>(application.Resources["AccentButtonBrush"]);
                 Assert.IsType<DropShadowEffect>(application.Resources["PanelShadowEffect"]);
+                Assert.IsType<SolidColorBrush>(application.Resources["AccentButtonTextBrush"]);
+                Assert.IsType<SolidColorBrush>(application.Resources["StatusSuccessBrush"]);
+                Assert.IsType<SolidColorBrush>(application.Resources["StatusErrorBrush"]);
+                Assert.IsType<SolidColorBrush>(application.Resources["StatusNeutralBrush"]);
+                Assert.IsType<SolidColorBrush>(application.Resources["StatusPendingBrush"]);
                 var originalAccentBrush = GetBrush("AccentBrush");
                 Assert.Equal(Color.FromRgb(23, 107, 58), originalAccentBrush.Color);
                 Assert.Equal(Color.FromRgb(207, 38, 61), GetBrush("HolidayRedBrush").Color);
@@ -54,6 +59,9 @@ public sealed class CouponTabUiSmokeTests
                 ThemePalette.Apply(application.Resources, "night");
                 Assert.Equal(Color.FromRgb(120, 216, 197), GetBrush("AccentBrush").Color);
                 Assert.Equal(Color.FromRgb(11, 18, 32), Assert.IsType<LinearGradientBrush>(application.Resources["WindowBrush"]).GradientStops[0].Color);
+                Assert.Equal(Color.FromRgb(8, 35, 44), GetBrush("AccentButtonTextBrush").Color);
+                Assert.Equal(Color.FromRgb(255, 155, 165), GetBrush("StatusErrorBrush").Color);
+                Assert.Equal(Color.FromRgb(167, 187, 208), GetBrush("MutedBrush").Color);
                 ThemePalette.Apply(application.Resources, ThemePalette.DefaultPresetId);
                 Assert.Equal(Color.FromRgb(23, 107, 58), GetBrush("AccentBrush").Color);
 

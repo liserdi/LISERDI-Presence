@@ -1682,18 +1682,19 @@ public partial class MainWindow : Window
         bool error = false)
     {
         icon.Text = ready ? "✓" : error ? "!" : neutral ? "○" : "…";
-        icon.Foreground = ready
-            ? new SolidColorBrush(MediaColor.FromRgb(39, 160, 105))
+        var iconBrushKey = ready
+            ? "StatusSuccessBrush"
             : error
-                ? new SolidColorBrush(MediaColor.FromRgb(196, 67, 67))
+                ? "StatusErrorBrush"
                 : neutral
-                    ? new SolidColorBrush(MediaColor.FromRgb(133, 143, 158))
-                    : new SolidColorBrush(MediaColor.FromRgb(196, 143, 48));
+                    ? "StatusNeutralBrush"
+                    : "StatusPendingBrush";
+        icon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, iconBrushKey);
 
         message.Text = text;
-        message.Foreground = error
-            ? new SolidColorBrush(MediaColor.FromRgb(196, 67, 67))
-            : new SolidColorBrush(MediaColor.FromRgb(44, 49, 59));
+        message.SetResourceReference(
+            System.Windows.Controls.TextBlock.ForegroundProperty,
+            error ? "StatusErrorBrush" : "PrimaryTextBrush");
     }
 
     private static string? LocalizeRegion(string? source) => source?.Trim().ToLowerInvariant() switch

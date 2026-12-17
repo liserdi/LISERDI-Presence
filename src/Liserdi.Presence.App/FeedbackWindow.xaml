@@ -88,9 +88,9 @@
                     Content="Надіслати"
                     Click="Submit_Click"
                     MinWidth="130"
-                    Background="{DynamicResource AccentBrush}"
+                    Background="{DynamicResource AccentButtonBrush}"
                     BorderBrush="{DynamicResource AccentBrush}"
-                    Foreground="White" />
+                    Foreground="{DynamicResource AccentButtonTextBrush}" />
         </StackPanel>
     </Grid>
 </Window>
