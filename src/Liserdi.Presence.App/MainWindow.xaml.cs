@@ -1280,7 +1280,7 @@ public partial class MainWindow : Window
             ThemePalette.Apply(Application.Current.Resources, selectedPreset);
             await PresenceSettingsStore.SaveSettingsAsync(updated, _lifetime.Token);
             _settings = updated;
-            ThemeSaveStatusText.Text = "Палітру застосовано та збережено.";
+            ThemePresetComboBox.ToolTip = "Оформлення змінено та збережено.";
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
@@ -1293,7 +1293,7 @@ public partial class MainWindow : Window
             _initializingControls = true;
             ThemePresetComboBox.SelectedValue = ThemePalette.NormalizePresetId(_settings.ThemePreset);
             _initializingControls = wasInitializing;
-            ThemeSaveStatusText.Text = $"Не вдалося зберегти палітру: {exception.Message}";
+            ThemePresetComboBox.ToolTip = $"Не вдалося зберегти палітру: {exception.Message}";
         }
         finally
         {
@@ -1303,7 +1303,6 @@ public partial class MainWindow : Window
             }
         }
     }
-
     private async void DiscordVisibility_Changed(object sender, RoutedEventArgs e)
     {
         if (_initializingControls || _isClosing)

@@ -961,3 +961,17 @@ Project: src/Liserdi.Presence.Aion2.
 - Palette switching now replaces brushes in the application resource dictionary and uses `DynamicResource` bindings throughout the App, MainWindow and FeedbackWindow, so existing controls receive the new colors immediately.
 - Garland glow colors are separate dynamic `Color` resources; the test now checks resource replacement and live updates on an already-open window.
 - A new Windows CI run must pass all tests and publish the release before the feature is considered delivered.
+
+## Повне оновлення палітр і компактне меню тем — 2026-12-18
+
+- Перероблено п'ять палітр: замість простої заміни плоских кольорів використовуються багатоступеневі градієнти для фону вікна, карток і бічної панелі.
+- Додано делікатну геометричну текстуру, кольорові світлові відблиски та м'яку тінь основної панелі. Кольори й контраст адаптуються до кожної теми.
+- Додано дві універсальні теми — «День» і «Ніч». Три святкові варіанти залишено.
+- Прибрано окремий великий блок налаштування кольорів. Перемикач усіх п'яти палітр перенесено в компактне меню у верхню панель; вибір, як і раніше, зберігається в settings.json.
+- WPF smoke test тепер перевіряє наявність градієнтів, текстурного шару, тіні, п'яти варіантів меню та застосування теми «Ніч».
+
+## Release highlights
+
+- Повністю оновлено оформлення: градієнтні поверхні, текстурні акценти, світлові відблиски й м'які тіні.
+- Додано палітри «День» і «Ніч», збережено три святкові варіанти.
+- Перемикач тем перенесено в компактне меню у верхню панель.

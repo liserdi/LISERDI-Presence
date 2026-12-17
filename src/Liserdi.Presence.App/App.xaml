@@ -28,6 +28,14 @@
         <SolidColorBrush x:Key="TextSelectionBrush" Color="#B9D0B5" />
         <SolidColorBrush x:Key="TabSelectedBorderBrush" Color="#D8E5D7" />
         <SolidColorBrush x:Key="TabHoverBrush" Color="#EEF1EA" />
+        <LinearGradientBrush x:Key="AccentButtonBrush" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#176B3A" Offset="0" />
+            <GradientStop Color="#0B4D2A" Offset="1" />
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="WindowTextureBrush" Color="#00FFFFFF" />
+        <SolidColorBrush x:Key="AmbientGlowBrush" Color="#00FFFFFF" />
+        <SolidColorBrush x:Key="AmbientGlowSecondaryBrush" Color="#00FFFFFF" />
+        <DropShadowEffect x:Key="PanelShadowEffect" Color="#355B40" BlurRadius="26" ShadowDepth="5" Direction="270" Opacity="0.19" />
         <SolidColorBrush x:Key="HolidayBulbOutlineBrush" Color="#FFFFFF" />
         <SolidColorBrush x:Key="HolidayBulbLightOutlineBrush" Color="#91BD9D" />
 
@@ -83,7 +91,7 @@
 
         <Style x:Key="PrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Foreground" Value="White" />
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AccentButtonBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -249,6 +257,7 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="18"
+                                Effect="{DynamicResource PanelShadowEffect}"
                                 SnapsToDevicePixels="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
