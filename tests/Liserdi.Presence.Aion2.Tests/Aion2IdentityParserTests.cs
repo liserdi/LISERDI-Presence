@@ -91,14 +91,14 @@ public sealed class Aion2IdentityParserTests
     [InlineData("LISERDI", 1302)]
     public void GroupFinderRoomDoesNotPublishAnotherMembersGearScore(string rosterName, ushort rosterServerId)
     {
-        var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, rosterName, rosterServerId, 4321);
+        var updates = DecodeWithIdentityAndGroupFinderRoom("LISERDI", 1301, rosterName, rosterServerId, 4321);
 
         var update = Assert.Single(updates);
         Assert.Null(update.PartySize);
         Assert.Null(update.ItemLevel);
     }
 
-    private static List<Aion2SessionDataUpdate> DecodeWithIdentityAndRoster(
+    private static List<Aion2SessionDataUpdate> DecodeWithIdentityAndGroupFinderRoom(
         string activeName,
         ushort activeServerId,
         string rosterName,
@@ -123,7 +123,7 @@ public sealed class Aion2IdentityParserTests
     [Fact]
     public void GroupFinderRoomCapacityIsNotReportedAsLivePartySize()
     {
-        var updates = DecodeWithIdentityAndRoster("LISERDI", 1301, "LISERDI", 1301, 1450);
+        var updates = DecodeWithIdentityAndGroupFinderRoom("LISERDI", 1301, "LISERDI", 1301, 1450);
 
         var update = Assert.Single(updates);
         Assert.Null(update.PartySize);
@@ -302,7 +302,7 @@ public sealed class Aion2IdentityParserTests
         bitIndex++;
     }
 
-    private static byte[] BuildPartyRosterWithMember(string name, ushort serverId, uint gearScore)
+    private static byte[] BuildGroupFinderRoomWithMember(string name, ushort serverId, uint gearScore)
     {
         var body = new List<byte>();
         WriteUInt32(body, 1234); // Room id.
