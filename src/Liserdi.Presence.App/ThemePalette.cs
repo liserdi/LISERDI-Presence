@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using MediaColor = System.Windows.Media.Color;
+using MediaBrush = System.Windows.Media.Brush;
 using MediaPen = System.Windows.Media.Pen;
 using MediaPoint = System.Windows.Point;
 
@@ -128,7 +129,7 @@ internal static class ThemePalette
                 continue;
             }
 
-            Brush? brush = key switch
+            MediaBrush? brush = key switch
             {
                 "WindowBrush" => CreateGradient(hexColor, selected["WindowGradientMid"], selected["WindowGradientEnd"]),
                 "SurfaceBrush" => CreateGradient(hexColor, selected["SurfaceGradientEnd"]),
