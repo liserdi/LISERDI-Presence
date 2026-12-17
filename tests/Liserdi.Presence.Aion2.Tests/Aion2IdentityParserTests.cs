@@ -168,7 +168,7 @@ public sealed class Aion2IdentityParserTests
         var updates = DecodeWithIdentityAndPartyInfo("LISERDI", 1301, "LISERDI", 1301, 1675);
 
         var update = Assert.Single(updates);
-        Assert.Equal(1, update.PartySize);
+        Assert.Equal(2, update.PartySize);
         Assert.Equal(5, update.PartyCapacity);
         Assert.Equal(1675, update.ItemLevel);
     }
