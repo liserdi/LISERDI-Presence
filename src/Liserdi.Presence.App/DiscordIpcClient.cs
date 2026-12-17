@@ -189,13 +189,17 @@ internal sealed class DiscordIpcClient : IAsyncDisposable
 
     internal static IReadOnlyList<Dictionary<string, string>> BuildButtons()
     {
-        // The community invite button is added once the permanent Discord invite URL is supplied.
         return
         [
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["label"] = "Завантажити LISERDI Presence",
                 ["url"] = "https://github.com/liserdi/LISERDI-Presence-Releases/releases/latest"
+            },
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["label"] = "Наш Discord",
+                ["url"] = "https://discord.gg/JMUQSKepZr"
             }
         ];
     }
