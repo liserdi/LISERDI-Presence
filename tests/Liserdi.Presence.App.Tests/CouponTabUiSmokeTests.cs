@@ -4,6 +4,8 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using PathShape = System.Windows.Shapes.Path;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using Liserdi.Presence.App;
 using Xunit;
 
@@ -31,6 +33,47 @@ public sealed class CouponTabUiSmokeTests
         var a = RelativeLuminance(first);
         var b = RelativeLuminance(second);
         return (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+    }
+
+    private static void AssertComboBoxUsesActiveTheme(ComboBox combo, App application)
+    {
+        combo.ApplyTemplate();
+        var template = Assert.IsType<ControlTemplate>(combo.Template);
+        var selectionPresenter = Assert.IsType<ContentPresenter>(
+            template.FindName("SelectionPresenter", combo));
+        var popup = Assert.IsType<Popup>(template.FindName("PART_Popup", combo));
+        var popupBorder = Assert.IsType<Border>(template.FindName("DropDownBorder", combo));
+        var toggle = Assert.IsType<ToggleButton>(template.FindName("DropDownToggle", combo));
+
+        Assert.Same(application.Resources["PrimaryTextBrush"], combo.Foreground);
+        Assert.Same(application.Resources["PrimaryTextBrush"], TextElement.GetForeground(selectionPresenter));
+        Assert.Same(application.Resources["SurfaceBrush"], combo.Background);
+        Assert.Same(application.Resources["SurfaceBrush"], popupBorder.Background);
+        Assert.NotNull(popup.PlacementTarget);
+        Assert.NotNull(toggle.Template);
+
+        var firstItem = Assert.IsType<ComboBoxItem>(combo.Items[0]);
+        firstItem.ApplyTemplate();
+        var itemTemplate = Assert.IsType<ControlTemplate>(firstItem.Template);
+        var itemPresenter = Assert.IsType<ContentPresenter>(
+            itemTemplate.FindName("ItemContentPresenter", firstItem));
+
+        Assert.Same(application.Resources["PrimaryTextBrush"], firstItem.Foreground);
+        Assert.Same(application.Resources["PrimaryTextBrush"], TextElement.GetForeground(itemPresenter));
+    }
+
+    private static void AssertTabIndicatorDoesNotCoverHeader(TabControl tabs)
+    {
+        var selectedTab = Assert.IsType<TabItem>(tabs.Items[0]);
+        selectedTab.ApplyTemplate();
+
+        var template = Assert.IsType<ControlTemplate>(selectedTab.Template);
+        var indicator = Assert.IsType<Border>(template.FindName("TabIndicator", selectedTab));
+        var header = Assert.IsType<ContentPresenter>(template.FindName("TabHeaderPresenter", selectedTab));
+
+        Assert.Equal(0, Grid.GetColumn(indicator));
+        Assert.Equal(1, Grid.GetColumn(header));
+        Assert.True(header.Margin.Left >= 6);
     }
 
     private static void AssertPaletteContrast(ResourceDictionary resources)
@@ -117,7 +160,7 @@ public sealed class CouponTabUiSmokeTests
                 Assert.Equal(Color.FromRgb(255, 255, 255), GetBrush("HolidayWhiteBrush").Color);
 
                 ThemePalette.Apply(application.Resources, "frosty-winter");
-                Assert.Equal(Color.FromRgb(36, 117, 166), GetBrush("AccentBrush").Color);
+                Assert.Equal(Color.FromRgb(27, 98, 141), GetBrush("AccentBrush").Color);
                 Assert.Equal(Color.FromRgb(40, 125, 186), GetBrush("HolidayRedBrush").Color);
                 Assert.NotSame(originalAccentBrush, GetBrush("AccentBrush"));
                 Assert.Equal(Color.FromRgb(40, 125, 186), Assert.IsType<Color>(application.Resources["HolidayRedGlowColor"]));
@@ -125,7 +168,7 @@ public sealed class CouponTabUiSmokeTests
                 Assert.Equal(Color.FromRgb(165, 106, 29), GetBrush("AccentBrush").Color);
                 Assert.Equal(Color.FromRgb(201, 154, 60), GetBrush("HolidayGreenBrush").Color);
                 ThemePalette.Apply(application.Resources, "day");
-                Assert.Equal(Color.FromRgb(40, 126, 141), GetBrush("AccentBrush").Color);
+                Assert.Equal(Color.FromRgb(28, 104, 119), GetBrush("AccentBrush").Color);
                 ThemePalette.Apply(application.Resources, "night");
                 Assert.Equal(Color.FromRgb(120, 216, 197), GetBrush("AccentBrush").Color);
                 Assert.Equal(Color.FromRgb(11, 18, 32), Assert.IsType<LinearGradientBrush>(application.Resources["WindowBrush"]).GradientStops[0].Color);
@@ -158,8 +201,26 @@ public sealed class CouponTabUiSmokeTests
                     var themeSelector = window.FindName("ThemePresetComboBox") as ComboBox
                         ?? throw new InvalidOperationException("ThemePresetComboBox was not found.");
                     Assert.Equal(5, themeSelector.Items.Count);
-                    Assert.Equal(164, themeSelector.Width);
+                    Assert.Equal(188, themeSelector.Width);
                     Assert.Null(window.FindName("ThemeSaveStatusText"));
+                    var mainTabs = window.FindName("MainTabs") as TabControl
+                        ?? throw new InvalidOperationException("MainTabs was not found.");
+                    AssertTabIndicatorDoesNotCoverHeader(mainTabs);
+
+                    foreach (var preset in new[] { "day", "night", "classic-holiday", "frosty-winter", "golden-christmas" })
+                    {
+                        ThemePalette.Apply(application.Resources, preset);
+                        AssertComboBoxUsesActiveTheme(themeSelector, application);
+                        Assert.Same(application.Resources["PrimaryTextBrush"], window.Foreground);
+                    }
+
+                    ThemePalette.Apply(application.Resources, "night");
+                    AssertComboBoxUsesActiveTheme(themeSelector, application);
+                    Assert.Same(application.Resources["PrimaryTextBrush"], TextElement.GetForeground(
+                        Assert.IsType<ContentPresenter>(
+                            themeSelector.Template!.FindName("SelectionPresenter", themeSelector))));
+                    ThemePalette.Apply(application.Resources, ThemePalette.DefaultPresetId);
+
                     ThemePalette.Apply(application.Resources, "frosty-winter");
                     Assert.Same(application.Resources["WindowBrush"], window.Background);
                     ThemePalette.Apply(application.Resources, ThemePalette.DefaultPresetId);
@@ -279,6 +340,11 @@ public sealed class CouponTabUiSmokeTests
                     Assert.Equal(3, categories.Items.Count);
                     Assert.Equal(1500, feedbackMessage.MaxLength);
                     Assert.Equal("Надіслати", submitButton.Content);
+                    AssertComboBoxUsesActiveTheme(categories, application);
+                    ThemePalette.Apply(application.Resources, "night");
+                    Assert.Same(application.Resources["AccentButtonTextBrush"], submitButton.Foreground);
+                    Assert.Same(application.Resources["AccentButtonBrush"], submitButton.Background);
+                    ThemePalette.Apply(application.Resources, ThemePalette.DefaultPresetId);
 
                     feedbackWindow.Measure(new Size(560, 540));
                     feedbackWindow.Arrange(new Rect(0, 0, 560, 540));

@@ -70,7 +70,7 @@
                         Orientation="Horizontal"
                         VerticalAlignment="Center">
                 <ComboBox x:Name="ThemePresetComboBox"
-                          Width="164"
+                          Width="188"
                           Height="38"
                           MinHeight="38"
                           Padding="10,5"
