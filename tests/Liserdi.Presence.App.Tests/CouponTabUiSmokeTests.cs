@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
-using System.Windows.Shapes;
+using PathShape = System.Windows.Shapes.Path;
 using System.Windows.Controls;
 using Liserdi.Presence.App;
 using Xunit;
@@ -42,12 +42,12 @@ public sealed class CouponTabUiSmokeTests
                     Assert.False(snowCanvas.IsHitTestVisible);
                     Assert.Equal(24, snowCanvas.Children.Count);
                     Assert.Equal(1.0, snowCanvas.Opacity);
-                    var firstSnowflake = Assert.IsType<Path>(snowCanvas.Children[0]);
+                    var firstSnowflake = Assert.IsType<PathShape>(snowCanvas.Children[0]);
                     Assert.True(firstSnowflake.StrokeThickness >= 1.2);
                     Assert.True(snowCanvas.Resources.Contains("HolidaySnowfallStoryboard"));
                     Assert.False(garlandCanvas.IsHitTestVisible);
                     Assert.Equal(11, garlandCanvas.Children.Count);
-                    var garlandWire = Assert.IsType<Path>(garlandCanvas.Children[0]);
+                    var garlandWire = Assert.IsType<PathShape>(garlandCanvas.Children[0]);
                     Assert.True(garlandWire.StrokeThickness >= 2.0);
                     Assert.False(garlandViewbox.IsHitTestVisible);
                     Assert.Equal(Stretch.Fill, garlandViewbox.Stretch);

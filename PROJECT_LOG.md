@@ -918,3 +918,10 @@ Project: src/Liserdi.Presence.Aion2.
 - Посилено новорічну палітру та контраст святкових кольорів.
 - Гірлянда отримала природні провисання, яскравіші лампочки та м'яке світіння.
 - Сніг став помітнішим: 24 анімовані сніжинки замість 12 малих точок.
+
+
+### CI correction — WPF Path type alias — 2026-12-18
+
+- Windows CI #189 compiled the application projects but failed compiling the App smoke test because Path referred to both System.IO.Path and System.Windows.Shapes.Path.
+- Replaced the broad WPF Shapes import with the explicit PathShape alias in the two visual-shape assertions. Runtime application code and the holiday artwork are unchanged.
+- CI must complete Build, all test projects, publish and release steps before the refreshed holiday build is considered delivered.
