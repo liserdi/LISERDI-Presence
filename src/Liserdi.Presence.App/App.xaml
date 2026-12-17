@@ -3,23 +3,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 >
     <Application.Resources>
-        <SolidColorBrush x:Key="WindowBrush" Color="#F8F7F1" />
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFEFB" />
-        <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#FCFAF4" />
-        <SolidColorBrush x:Key="SidebarBrush" Color="#F2F0E7" />
-        <SolidColorBrush x:Key="BorderBrush" Color="#E7E1D5" />
-        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#293029" />
-        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#626D62" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#899184" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#2F6B4F" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#25553F" />
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#E9F1E7" />
-        <SolidColorBrush x:Key="HoverBrush" Color="#EEF3E9" />
-        <SolidColorBrush x:Key="HolidayGoldBrush" Color="#C69A47" />
-        <SolidColorBrush x:Key="HolidayRedBrush" Color="#B84D4D" />
-        <SolidColorBrush x:Key="HolidayGreenBrush" Color="#3E7958" />
-        <SolidColorBrush x:Key="HolidayWireBrush" Color="#87947B" />
-        <SolidColorBrush x:Key="HolidaySnowBrush" Color="#A9BBC7" />
+        <SolidColorBrush x:Key="WindowBrush" Color="#F2F5EF" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFEF8" />
+        <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#FFF9E9" />
+        <SolidColorBrush x:Key="SidebarBrush" Color="#EAF0E5" />
+        <SolidColorBrush x:Key="BorderBrush" Color="#D9E1D4" />
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#27342B" />
+        <SolidColorBrush x:Key="SecondaryTextBrush" Color="#536353" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#758371" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#247648" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#185A37" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#DCEFE0" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#E7F3E8" />
+        <SolidColorBrush x:Key="HolidayGoldBrush" Color="#F1B72E" />
+        <SolidColorBrush x:Key="HolidayRedBrush" Color="#D73545" />
+        <SolidColorBrush x:Key="HolidayGreenBrush" Color="#18874B" />
+        <SolidColorBrush x:Key="HolidayWireBrush" Color="#395541" />
+        <SolidColorBrush x:Key="HolidaySnowBrush" Color="#6EA7D1" />
+        <SolidColorBrush x:Key="HolidaySnowHighlightBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="HolidayBlueBrush" Color="#2687C5" />
 
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />

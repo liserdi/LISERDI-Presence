@@ -903,3 +903,18 @@ Project: src/Liserdi.Presence.Aion2.
 - Windows CI #187 failed during compilation of `CouponTabUiSmokeTests.cs`: the new adaptive-garland assertion referenced `Stretch.Fill` without importing `System.Windows.Media`.
 - Added the missing namespace import in the test project. This is a test-compilation correction; it does not change application runtime behavior or the responsive layout implementation.
 - A new Windows CI run must complete Build, all tests, packaging and release publication before this change is considered delivered.
+
+
+## Посилення новорічного оформлення — 2026-12-18
+
+- Палітру зроблено виразнішою: хвойний зелений, насичений святковий червоний, тепле золото та прохолодні зимові відтінки. Контраст тексту й основних поверхонь збережено.
+- Гірлянду перемальовано: замість рівномірної тонкої кривої — кілька природних провисань дроту, різнокольорові лампочки різного нахилу та м'яке кольорове світіння. Висота декору збільшена, адаптивне масштабування за шириною збережене.
+- Сніг збільшено з 12 малопомітних точок до 24 виразних шестипроменевих сніжинок різного розміру. Прибрано загальне приглушення шару; сніжинки залишаються неклікабельними та падають із різною швидкістю.
+- WPF smoke test оновлено: перевіряє кількість і видимість сніжинок, товщину дроту, нову висоту гірлянди та адаптивну ширину на 600 і 900 px.
+- Зміни лише в оформленні та UI smoke test; логіка AION 2, Npcap, Discord і оновлення не змінюється.
+
+## Release highlights
+
+- Посилено новорічну палітру та контраст святкових кольорів.
+- Гірлянда отримала природні провисання, яскравіші лампочки та м'яке світіння.
+- Сніг став помітнішим: 24 анімовані сніжинки замість 12 малих точок.

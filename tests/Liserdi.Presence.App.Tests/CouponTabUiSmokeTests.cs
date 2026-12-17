@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Controls;
 using Liserdi.Presence.App;
 using Xunit;
@@ -39,23 +40,29 @@ public sealed class CouponTabUiSmokeTests
                         ?? throw new InvalidOperationException("ActivitySettingsSubtitleText was not found.");
 
                     Assert.False(snowCanvas.IsHitTestVisible);
-                    Assert.Equal(12, snowCanvas.Children.Count);
+                    Assert.Equal(24, snowCanvas.Children.Count);
+                    Assert.Equal(1.0, snowCanvas.Opacity);
+                    var firstSnowflake = Assert.IsType<Path>(snowCanvas.Children[0]);
+                    Assert.True(firstSnowflake.StrokeThickness >= 1.2);
                     Assert.True(snowCanvas.Resources.Contains("HolidaySnowfallStoryboard"));
                     Assert.False(garlandCanvas.IsHitTestVisible);
-                    Assert.Equal(10, garlandCanvas.Children.Count);
+                    Assert.Equal(11, garlandCanvas.Children.Count);
+                    var garlandWire = Assert.IsType<Path>(garlandCanvas.Children[0]);
+                    Assert.True(garlandWire.StrokeThickness >= 2.0);
                     Assert.False(garlandViewbox.IsHitTestVisible);
                     Assert.Equal(Stretch.Fill, garlandViewbox.Stretch);
+                    Assert.Equal(34, garlandViewbox.Height);
                     Assert.Equal(TextWrapping.Wrap, headerSubtitle.TextWrapping);
                     Assert.Equal(TextWrapping.Wrap, previewSubtitle.TextWrapping);
                     Assert.Equal(TextWrapping.Wrap, settingsSubtitle.TextWrapping);
 
-                    garlandViewbox.Measure(new Size(600, 18));
-                    garlandViewbox.Arrange(new Rect(0, 0, 600, 18));
+                    garlandViewbox.Measure(new Size(600, 34));
+                    garlandViewbox.Arrange(new Rect(0, 0, 600, 34));
                     garlandViewbox.UpdateLayout();
                     Assert.Equal(600, garlandViewbox.ActualWidth, precision: 1);
 
-                    garlandViewbox.Measure(new Size(900, 18));
-                    garlandViewbox.Arrange(new Rect(0, 0, 900, 18));
+                    garlandViewbox.Measure(new Size(900, 34));
+                    garlandViewbox.Arrange(new Rect(0, 0, 900, 34));
                     garlandViewbox.UpdateLayout();
                     Assert.Equal(900, garlandViewbox.ActualWidth, precision: 1);
 

@@ -18,7 +18,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,22">
+        <Grid Grid.Row="0" Margin="0,0,0,34">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -79,7 +79,7 @@
 
         <Viewbox x:Name="HolidayGarlandViewbox"
                  Grid.Row="0"
-                 Height="18"
+                 Height="34"
                  Stretch="Fill"
                  HorizontalAlignment="Stretch"
                  VerticalAlignment="Bottom"
@@ -88,32 +88,166 @@
                  ClipToBounds="True">
             <Canvas x:Name="HolidayGarlandCanvas"
                     Width="1124"
-                    Height="18"
+                    Height="40"
                     IsHitTestVisible="False"
                     Focusable="False"
                     ClipToBounds="True">
-            <Path Data="M 10,4 C 155,18 290,0 430,8 S 710,16 850,6 S 1020,3 1114,10"
-                  Stroke="{StaticResource HolidayWireBrush}"
-                  StrokeThickness="1.4"
-                  Fill="Transparent" />
-            <Ellipse Canvas.Left="86" Canvas.Top="6" Width="8" Height="10"
-                     Fill="{StaticResource HolidayRedBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-            <Ellipse Canvas.Left="210" Canvas.Top="10" Width="8" Height="10"
-                     Fill="{StaticResource HolidayGoldBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-            <Ellipse Canvas.Left="334" Canvas.Top="3" Width="8" Height="10"
-                     Fill="{StaticResource HolidayGreenBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-            <Ellipse Canvas.Left="458" Canvas.Top="6" Width="8" Height="10"
-                     Fill="{StaticResource HolidayRedBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-            <Ellipse Canvas.Left="582" Canvas.Top="10" Width="8" Height="10"
-                     Fill="{StaticResource HolidayGoldBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-            <Ellipse Canvas.Left="706" Canvas.Top="9" Width="8" Height="10"
-                     Fill="{StaticResource HolidayGreenBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-            <Ellipse Canvas.Left="830" Canvas.Top="4" Width="8" Height="10"
-                     Fill="{StaticResource HolidayRedBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-            <Ellipse Canvas.Left="954" Canvas.Top="3" Width="8" Height="10"
-                     Fill="{StaticResource HolidayGoldBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
-            <Ellipse Canvas.Left="1078" Canvas.Top="7" Width="8" Height="10"
-                     Fill="{StaticResource HolidayGreenBrush}" Stroke="#FFF8EA" StrokeThickness="0.7" />
+                <Path x:Name="HolidayGarlandWire"
+                      Data="M 8,5 C 78,10 122,31 194,24 C 270,17 316,3 395,9 C 477,16 519,34 600,27 C 681,20 731,5 807,10 C 884,16 939,35 1012,26 C 1057,21 1087,12 1116,14"
+                      Stroke="{StaticResource HolidayWireBrush}"
+                      StrokeThickness="2.4"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      Fill="Transparent" />
+                <Path Data="M 8,5 C 78,10 122,31 194,24 C 270,17 316,3 395,9 C 477,16 519,34 600,27 C 681,20 731,5 807,10 C 884,16 939,35 1012,26 C 1057,21 1087,12 1116,14"
+                      Stroke="#A8BDA3"
+                      StrokeThickness="0.8"
+                      Opacity="0.9"
+                      Fill="Transparent" />
+            <Path x:Name="HolidayBulb01"
+                  Canvas.Left="76" Canvas.Top="8"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#D73545"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#D73545" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-7" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="HolidayBulb02"
+                  Canvas.Left="195" Canvas.Top="20"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#F1B72E"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#E9A51D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="5" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="HolidayBulb03"
+                  Canvas.Left="315" Canvas.Top="8"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#18874B"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#18874B" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-4" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="HolidayBulb04"
+                  Canvas.Left="435" Canvas.Top="9"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#2687C5"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#2687C5" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="6" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="HolidayBulb05"
+                  Canvas.Left="555" Canvas.Top="23"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#D73545"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#D73545" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-5" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="HolidayBulb06"
+                  Canvas.Left="675" Canvas.Top="17"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#F1B72E"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#E9A51D" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="4" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="HolidayBulb07"
+                  Canvas.Left="795" Canvas.Top="7"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#18874B"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#18874B" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-7" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="HolidayBulb08"
+                  Canvas.Left="915" Canvas.Top="21"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#2687C5"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#2687C5" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="5" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="HolidayBulb09"
+                  Canvas.Left="1035" Canvas.Top="18"
+                  Width="11" Height="17"
+                  Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
+                  Fill="#D73545"
+                  Stroke="#FFF6DF"
+                  StrokeThickness="0.8"
+                  Opacity="0.98"
+                  RenderTransformOrigin="0.5,0.18">
+                <Path.Effect>
+                    <DropShadowEffect Color="#D73545" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                </Path.Effect>
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-3" />
+                </Path.RenderTransform>
+            </Path>
             </Canvas>
         </Viewbox>
 
@@ -815,21 +949,33 @@
                 IsHitTestVisible="False"
                 Focusable="False"
                 ClipToBounds="True"
-                Opacity="0.56">
+                Opacity="1">
             <Canvas.Resources>
                 <Storyboard x:Key="HolidaySnowfallStoryboard">
-                    <DoubleAnimation Storyboard.TargetName="Snowflake01" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:17" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake02" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:21" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake03" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:24" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake04" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:16" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake05" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:22" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake06" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:19" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake07" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:25" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake08" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:18" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake09" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:23" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake10" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:17" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake11" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:26" RepeatBehavior="Forever" />
-                    <DoubleAnimation Storyboard.TargetName="Snowflake12" Storyboard.TargetProperty="(Canvas.Top)" To="840" Duration="0:0:20" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake01" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:17" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake02" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:24" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake03" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:18" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake04" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:25" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake05" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:19" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake06" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:26" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake07" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:20" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake08" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:27" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake09" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:21" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake10" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:28" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake11" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:22" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake12" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:29" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake13" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:23" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake14" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:17" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake15" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:24" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake16" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:18" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake17" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:25" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake18" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:19" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake19" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:26" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake20" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:20" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake21" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:27" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake22" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:21" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake23" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:28" RepeatBehavior="Forever" />
+                    <DoubleAnimation Storyboard.TargetName="Snowflake24" Storyboard.TargetProperty="(Canvas.Top)" To="860" Duration="0:0:22" RepeatBehavior="Forever" />
                 </Storyboard>
             </Canvas.Resources>
             <Canvas.Triggers>
@@ -837,18 +983,342 @@
                     <BeginStoryboard Storyboard="{StaticResource HolidaySnowfallStoryboard}" />
                 </EventTrigger>
             </Canvas.Triggers>
-            <Ellipse x:Name="Snowflake01" Canvas.Left="42" Canvas.Top="-38" Width="4" Height="4" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.48" />
-            <Ellipse x:Name="Snowflake02" Canvas.Left="132" Canvas.Top="92" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.38" />
-            <Ellipse x:Name="Snowflake03" Canvas.Left="224" Canvas.Top="214" Width="5" Height="5" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.42" />
-            <Ellipse x:Name="Snowflake04" Canvas.Left="318" Canvas.Top="-18" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.45" />
-            <Ellipse x:Name="Snowflake05" Canvas.Left="412" Canvas.Top="156" Width="4" Height="4" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.36" />
-            <Ellipse x:Name="Snowflake06" Canvas.Left="506" Canvas.Top="48" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.48" />
-            <Ellipse x:Name="Snowflake07" Canvas.Left="600" Canvas.Top="-74" Width="5" Height="5" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.40" />
-            <Ellipse x:Name="Snowflake08" Canvas.Left="694" Canvas.Top="258" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.44" />
-            <Ellipse x:Name="Snowflake09" Canvas.Left="788" Canvas.Top="82" Width="4" Height="4" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.37" />
-            <Ellipse x:Name="Snowflake10" Canvas.Left="882" Canvas.Top="-46" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.46" />
-            <Ellipse x:Name="Snowflake11" Canvas.Left="976" Canvas.Top="188" Width="5" Height="5" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.39" />
-            <Ellipse x:Name="Snowflake12" Canvas.Left="1070" Canvas.Top="22" Width="3" Height="3" Fill="{StaticResource HolidaySnowBrush}" Opacity="0.46" />
+            <Path x:Name="Snowflake01"
+                  Canvas.Left="42" Canvas.Top="-38"
+                  Width="14" Height="14"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.92"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-15" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake02"
+                  Canvas.Left="132" Canvas.Top="92"
+                  Width="10" Height="10"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.72"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="4" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake03"
+                  Canvas.Left="224" Canvas.Top="214"
+                  Width="15" Height="15"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.88"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-8" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake04"
+                  Canvas.Left="318" Canvas.Top="-18"
+                  Width="11" Height="11"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.76"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="11" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake05"
+                  Canvas.Left="412" Canvas.Top="156"
+                  Width="12" Height="12"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.84"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-1" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake06"
+                  Canvas.Left="506" Canvas.Top="48"
+                  Width="9" Height="9"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.72"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-13" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake07"
+                  Canvas.Left="600" Canvas.Top="-74"
+                  Width="15" Height="15"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.9"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="6" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake08"
+                  Canvas.Left="694" Canvas.Top="258"
+                  Width="10" Height="10"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.76"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-6" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake09"
+                  Canvas.Left="788" Canvas.Top="82"
+                  Width="13" Height="13"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.86"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="13" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake10"
+                  Canvas.Left="882" Canvas.Top="-46"
+                  Width="9" Height="9"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.74"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="1" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake11"
+                  Canvas.Left="976" Canvas.Top="188"
+                  Width="15" Height="15"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.88"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-11" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake12"
+                  Canvas.Left="1070" Canvas.Top="22"
+                  Width="11" Height="11"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.78"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="8" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake13"
+                  Canvas.Left="82" Canvas.Top="355"
+                  Width="11" Height="11"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.8"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-4" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake14"
+                  Canvas.Left="176" Canvas.Top="480"
+                  Width="14" Height="14"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.9"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="15" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake15"
+                  Canvas.Left="270" Canvas.Top="620"
+                  Width="9" Height="9"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.72"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="3" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake16"
+                  Canvas.Left="364" Canvas.Top="320"
+                  Width="13" Height="13"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.85"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-9" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake17"
+                  Canvas.Left="458" Canvas.Top="540"
+                  Width="10" Height="10"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.76"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="10" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake18"
+                  Canvas.Left="552" Canvas.Top="410"
+                  Width="15" Height="15"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.9"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-2" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake19"
+                  Canvas.Left="646" Canvas.Top="690"
+                  Width="11" Height="11"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.78"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-14" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake20"
+                  Canvas.Left="740" Canvas.Top="350"
+                  Width="13" Height="13"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.86"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="5" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake21"
+                  Canvas.Left="834" Canvas.Top="590"
+                  Width="9" Height="9"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.72"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-7" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake22"
+                  Canvas.Left="928" Canvas.Top="450"
+                  Width="14" Height="14"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.88"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="12" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake23"
+                  Canvas.Left="1022" Canvas.Top="720"
+                  Width="11" Height="11"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowBrush}"
+                  StrokeThickness="1.25"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.78"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="0" />
+                </Path.RenderTransform>
+            </Path>
+            <Path x:Name="Snowflake24"
+                  Canvas.Left="1116" Canvas.Top="530"
+                  Width="13" Height="13"
+                  Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
+                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  StrokeThickness="1.55"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  Opacity="0.86"
+                  RenderTransformOrigin="0.5,0.5">
+                <Path.RenderTransform>
+                    <RotateTransform Angle="-12" />
+                </Path.RenderTransform>
+            </Path>
         </Canvas>
     </Grid>
 </Window>
