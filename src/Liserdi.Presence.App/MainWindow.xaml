@@ -6,8 +6,8 @@
         Width="1180" Height="820"
         MinWidth="960" MinHeight="680"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource WindowBrush}"
-        Foreground="{StaticResource PrimaryTextBrush}"
+        Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -26,7 +26,7 @@
             </Grid.ColumnDefinitions>
             <Border Width="58" Height="58"
                     CornerRadius="18"
-                    Background="{StaticResource AccentSoftBrush}"
+                    Background="{DynamicResource AccentSoftBrush}"
                     VerticalAlignment="Center"
                     Padding="5">
                 <Image Source="Assets/LiserdiPresence.ico" Stretch="Uniform" />
@@ -41,7 +41,7 @@
                            Text="AION 2  ·  DISCORD RICH PRESENCE"
                            FontSize="10"
                            FontWeight="Bold"
-                           Foreground="{StaticResource SecondaryTextBrush}"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
                            TextWrapping="Wrap"
                            Margin="0,4,0,0" />
             </StackPanel>
@@ -53,8 +53,8 @@
                         Padding="13,8"
                         Margin="0,0,12,0"
                         ToolTip="Надіслати анонімне повідомлення про помилку або пропозицію." />
-                <Border Background="{StaticResource AccentSoftBrush}"
-                        BorderBrush="{StaticResource BorderBrush}"
+                <Border Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="14,9"
@@ -63,13 +63,13 @@
                         <TextBlock Text="WINDOWS APP"
                                    FontSize="9"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource MutedBrush}"
+                                   Foreground="{DynamicResource MutedBrush}"
                                    HorizontalAlignment="Right" />
                         <TextBlock x:Name="VersionText"
                                    Text="v0.4.150"
                                    FontSize="13"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource AccentBrush}"
+                                   Foreground="{DynamicResource AccentBrush}"
                                    Margin="0,2,0,0"
                                    HorizontalAlignment="Right" />
                     </StackPanel>
@@ -94,13 +94,13 @@
                     ClipToBounds="True">
                 <Path x:Name="HolidayGarlandWire"
                       Data="M 8,5 C 78,10 122,31 194,24 C 270,17 316,3 395,9 C 477,16 519,34 600,27 C 681,20 731,5 807,10 C 884,16 939,35 1012,26 C 1057,21 1087,12 1116,14"
-                      Stroke="{StaticResource HolidayWireBrush}"
+                      Stroke="{DynamicResource HolidayWireBrush}"
                       StrokeThickness="2.4"
                       StrokeStartLineCap="Round"
                       StrokeEndLineCap="Round"
                       Fill="Transparent" />
                 <Path Data="M 8,5 C 78,10 122,31 194,24 C 270,17 316,3 395,9 C 477,16 519,34 600,27 C 681,20 731,5 807,10 C 884,16 939,35 1012,26 C 1057,21 1087,12 1116,14"
-                      Stroke="{StaticResource AccentSoftBrush}"
+                      Stroke="{DynamicResource AccentSoftBrush}"
                       StrokeThickness="0.8"
                       Opacity="0.9"
                       Fill="Transparent" />
@@ -108,13 +108,13 @@
                   Canvas.Left="76" Canvas.Top="8"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayRedBrush}"
-                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
+                  Fill="{DynamicResource HolidayRedBrush}"
+                  Stroke="{DynamicResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayRedBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayRedGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-7" />
@@ -124,13 +124,13 @@
                   Canvas.Left="195" Canvas.Top="20"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayWhiteBrush}"
-                  Stroke="{StaticResource HolidayBulbLightOutlineBrush}"
+                  Fill="{DynamicResource HolidayWhiteBrush}"
+                  Stroke="{DynamicResource HolidayBulbLightOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayGreenGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="5" />
@@ -140,13 +140,13 @@
                   Canvas.Left="315" Canvas.Top="8"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayGreenBrush}"
-                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
+                  Fill="{DynamicResource HolidayGreenBrush}"
+                  Stroke="{DynamicResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayGreenGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-4" />
@@ -156,13 +156,13 @@
                   Canvas.Left="435" Canvas.Top="9"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayRedBrush}"
-                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
+                  Fill="{DynamicResource HolidayRedBrush}"
+                  Stroke="{DynamicResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayRedBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayRedGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="6" />
@@ -172,13 +172,13 @@
                   Canvas.Left="555" Canvas.Top="23"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayWhiteBrush}"
-                  Stroke="{StaticResource HolidayBulbLightOutlineBrush}"
+                  Fill="{DynamicResource HolidayWhiteBrush}"
+                  Stroke="{DynamicResource HolidayBulbLightOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayGreenGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-5" />
@@ -188,13 +188,13 @@
                   Canvas.Left="675" Canvas.Top="17"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayGreenBrush}"
-                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
+                  Fill="{DynamicResource HolidayGreenBrush}"
+                  Stroke="{DynamicResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayGreenGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="4" />
@@ -204,13 +204,13 @@
                   Canvas.Left="795" Canvas.Top="7"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayRedBrush}"
-                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
+                  Fill="{DynamicResource HolidayRedBrush}"
+                  Stroke="{DynamicResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayRedBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayRedGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-7" />
@@ -220,13 +220,13 @@
                   Canvas.Left="915" Canvas.Top="21"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayWhiteBrush}"
-                  Stroke="{StaticResource HolidayBulbLightOutlineBrush}"
+                  Fill="{DynamicResource HolidayWhiteBrush}"
+                  Stroke="{DynamicResource HolidayBulbLightOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayGreenGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="5" />
@@ -236,13 +236,13 @@
                   Canvas.Left="1035" Canvas.Top="18"
                   Width="11" Height="17"
                   Data="M 4,0 L 7,0 L 7,4 C 10,5 11,8 11,12 C 11,15 8,17 5.5,17 C 3,17 0,15 0,12 C 0,8 1,5 4,4 Z"
-                  Fill="{StaticResource HolidayGreenBrush}"
-                  Stroke="{StaticResource HolidayBulbOutlineBrush}"
+                  Fill="{DynamicResource HolidayGreenBrush}"
+                  Stroke="{DynamicResource HolidayBulbOutlineBrush}"
                   StrokeThickness="0.8"
                   Opacity="0.98"
                   RenderTransformOrigin="0.5,0.18">
                 <Path.Effect>
-                    <DropShadowEffect Color="{Binding Color, Source={StaticResource HolidayGreenBrush}}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
+                    <DropShadowEffect Color="{DynamicResource HolidayGreenGlowColor}" BlurRadius="11" ShadowDepth="0" Opacity="0.82" />
                 </Path.Effect>
                 <Path.RenderTransform>
                     <RotateTransform Angle="-3" />
@@ -254,8 +254,8 @@
         <TabControl x:Name="MainTabs"
                     SelectionChanged="MainTabs_SelectionChanged"
                     Grid.Row="1"
-                    Background="{StaticResource SurfaceBrush}"
-                    BorderBrush="{StaticResource BorderBrush}"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     MinHeight="560"
                     VerticalContentAlignment="Stretch"
@@ -275,7 +275,7 @@
                                 <TextBlock Text="Попередній перегляд Discord" FontSize="20" FontWeight="SemiBold" />
                                 <TextBlock x:Name="DiscordPreviewSubtitleText"
                                            Text="Так інші бачитимуть твою активність у Discord."
-                                           FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                           FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextWrapping="Wrap" Margin="0,4,0,0" />
                             </StackPanel>
                             <Ellipse x:Name="DataSyncLed"
@@ -287,7 +287,7 @@
                                      Margin="14,0,3,0"
                                      ToolTip="Очікую дані AION 2" />
                         </Grid>
-                        <Border Background="{StaticResource SurfaceSubtleBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="22" Padding="18" Margin="0,0,0,4">
+                        <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="22" Padding="18" Margin="0,0,0,4">
                             <Border MaxWidth="820" MinHeight="194" HorizontalAlignment="Center" VerticalAlignment="Center"
                                     Background="#25272D" BorderBrush="#3A3D48" BorderThickness="1" CornerRadius="18" Padding="30">
                                 <Grid VerticalAlignment="Center">
@@ -316,13 +316,13 @@
                             <TextBlock Text="Налаштування активності" FontSize="20" FontWeight="SemiBold" />
                             <TextBlock x:Name="ActivitySettingsSubtitleText"
                                        Text="Перемикай потрібні поля — зміни застосовуються та зберігаються автоматично."
-                                       FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
-                        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="14" Padding="18">
                             <StackPanel>
-                                <TextBlock Text="ВИДИМІСТЬ У DISCORD" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="ВИДИМІСТЬ У DISCORD" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                 <UniformGrid Columns="2" Margin="0,12,0,0">
                                     <CheckBox x:Name="ShowCharacterNameCheckBox" Content="Ім’я героя" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
                                     <CheckBox x:Name="ShowServerCheckBox" Content="Сервер" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
@@ -338,7 +338,7 @@
                                     <CheckBox x:Name="ShowSessionTimerCheckBox" Content="Таймер сесії" Checked="DiscordVisibility_Changed" Unchecked="DiscordVisibility_Changed" Margin="0,5,12,5" />
                                 </UniformGrid>
                                 <TextBlock x:Name="SettingsSaveStatusText" Text="Зміни зберігаються автоматично."
-                                           FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"
+                                           FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextWrapping="Wrap" Margin="0,10,0,0" />
                             </StackPanel>
                         </Border>
@@ -346,8 +346,8 @@
                         
                         
                         <Border Margin="0,14,0,0"
-                                Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
+                                Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="14"
                                 Padding="18">
@@ -355,10 +355,10 @@
                                 <TextBlock Text="КОЛЬОРИ ІНТЕРФЕЙСУ"
                                            FontSize="10"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}" />
+                                           Foreground="{DynamicResource MutedBrush}" />
                                 <TextBlock Text="Обери палітру для вікна, кнопок і новорічного декору."
                                            FontSize="12"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
                                            Margin="0,6,0,0" />
                                 <WrapPanel Margin="0,10,0,0" VerticalAlignment="Center">
@@ -374,17 +374,17 @@
                                     <StackPanel Orientation="Horizontal"
                                                 VerticalAlignment="Center"
                                                 Margin="16,0,0,0">
-                                        <Ellipse Width="18" Height="18" Fill="{StaticResource SurfaceSubtleBrush}" Stroke="{StaticResource BorderBrush}" StrokeThickness="1" Margin="0,0,6,0" />
-                                        <Ellipse Width="18" Height="18" Fill="{StaticResource AccentBrush}" Margin="0,0,6,0" />
-                                        <Ellipse Width="18" Height="18" Fill="{StaticResource HolidayRedBrush}" Margin="0,0,6,0" />
-                                        <Ellipse Width="18" Height="18" Fill="{StaticResource HolidayGreenBrush}" Margin="0,0,6,0" />
-                                        <Ellipse Width="18" Height="18" Fill="{StaticResource HolidayWhiteBrush}" Stroke="{StaticResource BorderBrush}" StrokeThickness="1" />
+                                        <Ellipse Width="18" Height="18" Fill="{DynamicResource SurfaceSubtleBrush}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1" Margin="0,0,6,0" />
+                                        <Ellipse Width="18" Height="18" Fill="{DynamicResource AccentBrush}" Margin="0,0,6,0" />
+                                        <Ellipse Width="18" Height="18" Fill="{DynamicResource HolidayRedBrush}" Margin="0,0,6,0" />
+                                        <Ellipse Width="18" Height="18" Fill="{DynamicResource HolidayGreenBrush}" Margin="0,0,6,0" />
+                                        <Ellipse Width="18" Height="18" Fill="{DynamicResource HolidayWhiteBrush}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1" />
                                     </StackPanel>
                                 </WrapPanel>
                                 <TextBlock x:Name="ThemeSaveStatusText"
                                            Text="Палітра зберігається автоматично."
                                            FontSize="11"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
                                            Margin="0,10,0,0" />
                             </StackPanel>
@@ -396,8 +396,8 @@
                                 <ColumnDefinition Width="1*" />
                             </Grid.ColumnDefinitions>
                             <Border Grid.Column="0"
-                                    Background="{StaticResource SurfaceBrush}"
-                                    BorderBrush="{StaticResource BorderBrush}"
+                                    Background="{DynamicResource SurfaceBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="1"
                                     CornerRadius="16"
                                     Padding="18">
@@ -406,7 +406,7 @@
                                         <TextBlock Text="Стан підключення" FontSize="20" FontWeight="SemiBold" />
                                         <TextBlock Text="Основні компоненти LISERDI Presence та AION 2."
                                                    FontSize="12"
-                                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                                    Margin="0,4,0,0"
                                                    TextWrapping="Wrap" />
                                     </StackPanel>
@@ -420,35 +420,35 @@
                                     <TextBlock x:Name="ManualSyncStatusText"
                                                Text="Дані профілю оновлюються автоматично. За потреби можна запустити повторну синхронізацію вручну."
                                                FontSize="11"
-                                               Foreground="{StaticResource MutedBrush}"
+                                               Foreground="{DynamicResource MutedBrush}"
                                                TextWrapping="Wrap"
                                                Margin="0,0,0,12" />
 <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                            <Border Grid.Row="0" Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,8,8">
+                            <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,8,8">
                                 <StackPanel>
-                                    <TextBlock Text="КЛІЄНТ AION 2" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="КЛІЄНТ AION 2" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="GameClientStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                                        <TextBlock x:Name="GameClientStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,9,0" />
                                         <TextBlock x:Name="GameClientStatusText" Text="Очікую клієнт AION 2" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="8,0,0,8">
+                            <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="8,0,0,8">
                                 <StackPanel>
-                                    <TextBlock Text="DISCORD DESKTOP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="DISCORD DESKTOP" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="DiscordStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                                        <TextBlock x:Name="DiscordStatusIcon" Text="○" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,9,0" />
                                         <TextBlock x:Name="DiscordStatusText" Text="Очікую Discord Desktop" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Row="1" Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,8,8,0">
+                            <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,8,8,0">
                                 <StackPanel>
-                                    <TextBlock Text=".NET 10 DESKTOP RUNTIME x64" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text=".NET 10 DESKTOP RUNTIME x64" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="DotNetRuntimeStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                                        <TextBlock x:Name="DotNetRuntimeStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,9,0" />
                                         <TextBlock x:Name="DotNetRuntimeStatusText" Text="Перевіряю .NET 10 Desktop Runtime…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <TextBlock FontSize="11" Margin="27,8,0,0">
@@ -456,11 +456,11 @@
                                     </TextBlock>
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="8,8,0,0">
+                            <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18" Margin="8,8,0,0">
                                 <StackPanel>
-                                    <TextBlock Text="NPCAP" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="NPCAP" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                        <TextBlock x:Name="NpcapStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,9,0" />
+                                        <TextBlock x:Name="NpcapStatusIcon" Text="…" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" Margin="0,0,9,0" />
                                         <TextBlock x:Name="NpcapStatusText" Text="Перевіряю Npcap…" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <TextBlock FontSize="11" Margin="27,8,0,0">
@@ -476,30 +476,30 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-<Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+<Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,8">
                                 <StackPanel>
-                                    <TextBlock Text="АВТОЗАПУСК WINDOWS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="АВТОЗАПУСК WINDOWS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                     <CheckBox x:Name="StartWithWindowsCheckBox" Content="Запускати LISERDI Presence разом із Windows"
                                               Checked="StartWithWindows_Changed" Unchecked="StartWithWindows_Changed" Margin="0,12,0,0" />
                                     <TextBlock x:Name="StartupStatusText" Text="Перевіряю налаштування автозапуску…"
-                                               FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                               FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
                                                TextWrapping="Wrap" Margin="0,8,0,0" />
                                     <TextBlock Text="Після входу у Windows програма відкривається приховано в треї."
-                                               FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                               FontSize="11" Foreground="{DynamicResource MutedBrush}"
                                                TextWrapping="Wrap" Margin="0,7,0,0" />
                                 </StackPanel>
                             </Border>
                             
-<Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
+<Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="1" CornerRadius="14" Padding="18" Margin="8,0,0,0">
                                 <StackPanel>
-                                    <TextBlock Text="ОНОВЛЕННЯ" FontSize="10" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" />
+                                    <TextBlock Text="ОНОВЛЕННЯ" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}" />
                                     <TextBlock Text="Перевірка нових версій" FontSize="14" FontWeight="SemiBold" Margin="0,8,0,0" />
                                     <TextBlock Text="Оновлення завантажується лише після твого підтвердження."
-                                               FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                               FontSize="11" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0" />
                                     <TextBlock x:Name="UpdateStatusText" Text="Перевіряю наявність оновлень…"
-                                               FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                               FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
                                                TextWrapping="Wrap" Margin="0,6,0,12" />
                                     <ProgressBar x:Name="UpdateProgressBar" Height="7" Minimum="0" Maximum="100"
                                                  Visibility="Collapsed" Margin="0,0,0,12" />
@@ -536,7 +536,7 @@
                     <StackPanel Grid.Row="0" Margin="0,0,0,16">
                         <TextBlock Text="Промокоди AION 2" FontSize="20" FontWeight="SemiBold" />
                         <TextBlock Text="Лише підтверджені активні коди для Global. Список оновлюється окремо від програми."
-                                   FontSize="12" Foreground="{StaticResource SecondaryTextBrush}" Margin="0,4,0,0"
+                                   FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,4,0,0"
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
@@ -547,7 +547,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock x:Name="CouponFeedStatusText"
                                    Text="Завантажую актуальні промокоди…"
-                                   FontSize="12" Foreground="{StaticResource SecondaryTextBrush}"
+                                   FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}"
                                    VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0" />
                         <Button x:Name="RefreshCouponsButton" Grid.Column="1"
                                 Content="Оновити список" Click="RefreshCoupons_Click"
@@ -561,7 +561,7 @@
                         <StackPanel>
                             <TextBlock x:Name="NoCouponsText"
                                        Text="Наразі немає підтверджених активних промокодів."
-                                       FontSize="13" Foreground="{StaticResource SecondaryTextBrush}"
+                                       FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextWrapping="Wrap" Margin="0,8,0,0"
                                        Visibility="Collapsed" />
                             <ItemsControl x:Name="CouponItemsControl">
@@ -571,12 +571,12 @@
                                                 Padding="18" Margin="0,0,0,12">
                                             <Border.Style>
                                                 <Style TargetType="{x:Type Border}">
-                                                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsUsed}" Value="True">
-                                                            <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
-                                                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -594,10 +594,10 @@
                                                                    FontWeight="Bold">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="{x:Type TextBlock}">
-                                                                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsUsed}" Value="True">
-                                                                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
                                                                             <Setter Property="TextDecorations" Value="Strikethrough" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
@@ -619,13 +619,13 @@
                                                                        FontSize="13" FontWeight="SemiBold"
                                                                        TextWrapping="Wrap" />
                                                             <TextBlock Text="{Binding MetadataText}"
-                                                                       FontSize="11" Foreground="{StaticResource SecondaryTextBrush}"
+                                                                       FontSize="11" Foreground="{DynamicResource SecondaryTextBrush}"
                                                                        TextWrapping="Wrap" Margin="0,10,0,0" />
                                                             <TextBlock Text="Нагороди"
                                                                        FontSize="12" FontWeight="SemiBold"
                                                                        Margin="0,14,0,5" />
                                                             <TextBlock Text="{Binding RewardsText}"
-                                                                       FontSize="12" Foreground="{StaticResource PrimaryTextBrush}"
+                                                                       FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}"
                                                                        TextWrapping="Wrap" />
                                                             <TextBlock FontSize="11" Margin="0,12,0,0">
                                                                 <Run Text="Джерело: " />
@@ -643,7 +643,7 @@
                                                                   IsChecked="{Binding IsUsed, Mode=TwoWay}"
                                                                   Click="CouponUsed_Click" />
                                                         <TextBlock Text="Використано" FontSize="10"
-                                                                   Foreground="{StaticResource MutedBrush}"
+                                                                   Foreground="{DynamicResource MutedBrush}"
                                                                    VerticalAlignment="Center" Margin="6,0,0,0">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="{x:Type TextBlock}">
@@ -696,7 +696,7 @@
                         <TextBlock Text="Twitch Drops AION 2" FontSize="20" FontWeight="SemiBold" />
                         <TextBlock Text="Активні кампанії, нагороди для отримання та дедлайни. Безкоштовні ігрові нагороди відокремлені від платних Twitch-бейджів."
                                    FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                    Margin="0,4,0,0"
                                    TextWrapping="Wrap" />
                     </StackPanel>
@@ -708,7 +708,7 @@
                         <TextBlock x:Name="TwitchDropsFeedStatusText"
                                    Text="Завантажую список Twitch Drops…"
                                    FontSize="12"
-                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
                                    VerticalAlignment="Center"
                                    TextWrapping="Wrap"
                                    Margin="0,0,12,0" />
@@ -726,7 +726,7 @@
                             <TextBlock x:Name="NoTwitchDropsText"
                                        Text="Поки що немає активних кампаній або нагород, які ще можна забрати."
                                        FontSize="13"
-                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
                                        TextWrapping="Wrap"
                                        Margin="0,8,0,0"
                                        Visibility="Collapsed" />
@@ -739,12 +739,12 @@
                                                 Margin="0,0,0,12">
                                             <Border.Style>
                                                 <Style TargetType="{x:Type Border}">
-                                                    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-                                                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsSeen}" Value="True">
-                                                            <Setter Property="Background" Value="{StaticResource SurfaceSubtleBrush}" />
-                                                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                                            <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}" />
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -761,10 +761,10 @@
                                                                    FontWeight="SemiBold">
                                                             <TextBlock.Style>
                                                                 <Style TargetType="{x:Type TextBlock}">
-                                                                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                                                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsSeen}" Value="True">
-                                                                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+                                                                            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
                                                                             <Setter Property="TextDecorations" Value="Strikethrough" />
                                                                         </DataTrigger>
                                                                     </Style.Triggers>
@@ -774,7 +774,7 @@
                                                         <TextBlock Text="{Binding StatusLabel}"
                                                                    FontSize="10"
                                                                    FontWeight="Bold"
-                                                                   Foreground="{StaticResource AccentBrush}"
+                                                                   Foreground="{DynamicResource AccentBrush}"
                                                                    Margin="0,5,0,0" />
                                                     </StackPanel>
                                                     <StackPanel Grid.Column="1"
@@ -789,7 +789,7 @@
                                                                   Click="TwitchDropSeen_Click" />
                                                         <TextBlock Text="Переглянуто"
                                                                    FontSize="10"
-                                                                   Foreground="{StaticResource MutedBrush}"
+                                                                   Foreground="{DynamicResource MutedBrush}"
                                                                    VerticalAlignment="Center"
                                                                    Margin="6,0,0,0">
                                                             <TextBlock.Style>
@@ -804,8 +804,8 @@
                                                             </TextBlock.Style>
                                                         </TextBlock>
                                                     </StackPanel>
-                                                    <Border Background="{StaticResource AccentSoftBrush}"
-                                                            BorderBrush="{StaticResource BorderBrush}"
+                                                    <Border Background="{DynamicResource AccentSoftBrush}"
+                                                            BorderBrush="{DynamicResource BorderBrush}"
                                                             BorderThickness="1"
                                                             CornerRadius="10"
                                                             Padding="10,7"
@@ -813,7 +813,7 @@
                                                         <TextBlock Text="{Binding TypeLabel}"
                                                                    FontSize="9"
                                                                    FontWeight="Bold"
-                                                                   Foreground="{StaticResource AccentBrush}"
+                                                                   Foreground="{DynamicResource AccentBrush}"
                                                                    TextWrapping="Wrap"
                                                                    MaxWidth="190" />
                                                     </Border>
@@ -832,12 +832,12 @@
                                                     </StackPanel.Style>
                                                     <TextBlock Text="{Binding Description}"
                                                                FontSize="12"
-                                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
                                                                TextWrapping="Wrap"
                                                                Margin="0,12,0,0" />
                                                     <TextBlock Text="{Binding RegionText}"
                                                                FontSize="11"
-                                                               Foreground="{StaticResource MutedBrush}"
+                                                               Foreground="{DynamicResource MutedBrush}"
                                                                TextWrapping="Wrap"
                                                                Margin="0,9,0,0" />
                                                     <TextBlock Text="{Binding ScheduleText}"
@@ -851,7 +851,7 @@
                                                                Margin="0,14,0,5" />
                                                     <TextBlock Text="{Binding RewardsText}"
                                                                FontSize="12"
-                                                               Foreground="{StaticResource PrimaryTextBrush}"
+                                                               Foreground="{DynamicResource PrimaryTextBrush}"
                                                                TextWrapping="Wrap" />
                                                     <WrapPanel Margin="0,12,0,0">
                                                         <TextBlock FontSize="11" Margin="0,0,16,0">
@@ -868,7 +868,7 @@
                                                     </WrapPanel>
                                                     <TextBlock Text="{Binding VerifiedText}"
                                                                FontSize="10"
-                                                               Foreground="{StaticResource MutedBrush}"
+                                                               Foreground="{DynamicResource MutedBrush}"
                                                                Margin="0,8,0,0" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -887,8 +887,8 @@
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False">
                     <StackPanel Margin="24">
-                        <Border Background="{StaticResource SurfaceBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
+                        <Border Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="13"
                                 Padding="18"
@@ -897,7 +897,7 @@
                                 <TextBlock Text="РЕЖИМ РОЗРОБНИКА"
                                            FontSize="10"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource MutedBrush}" />
+                                           Foreground="{DynamicResource MutedBrush}" />
                                 <CheckBox x:Name="DeveloperModeCheckBox"
                                           Content="Режим розробника"
                                           Checked="DeveloperMode_Changed"
@@ -905,7 +905,7 @@
                                           Margin="0,10,0,0" />
                                 <TextBlock Text="Показує технічні дані для пошуку помилок. Звичайному гравцю вмикати не потрібно."
                                            FontSize="11"
-                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
                                            TextWrapping="Wrap"
                                            Margin="0,6,0,0" />
                             </StackPanel>
@@ -917,8 +917,8 @@
                                   IsExpanded="False"
                                   Expanded="DeveloperDiagnosticsExpander_Expanded"
                                   Margin="0,14,0,0">
-                            <Border Background="{StaticResource SurfaceSubtleBrush}"
-                                    BorderBrush="{StaticResource BorderBrush}"
+                            <Border Background="{DynamicResource SurfaceSubtleBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="1"
                                     CornerRadius="10"
                                     Padding="14"
@@ -930,7 +930,7 @@
                                     <TextBlock x:Name="CaptureStateText"
                                                Text="Npcap ще не запущено."
                                                FontSize="11"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
                                                TextWrapping="Wrap"
                                                Margin="0,4,0,12" />
                                     <TextBlock Text="Активна ігрова сесія"
@@ -939,7 +939,7 @@
                                     <TextBlock x:Name="SessionDiagnosticText"
                                                Text="Очікую дані ігрової сесії."
                                                FontSize="11"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
                                                TextWrapping="Wrap"
                                                Margin="0,4,0,12" />
                                     <TextBlock Text="Профіль NCSOFT"
@@ -948,7 +948,7 @@
                                     <TextBlock x:Name="ApiStatusText"
                                                Text="Очікується перше визначення сесії."
                                                FontSize="11"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
                                                TextWrapping="Wrap"
                                                Margin="0,4,0,12" />
                                     <TextBlock Text="Автозапуск Windows"
@@ -957,7 +957,7 @@
                                     <TextBlock x:Name="StartupDiagnosticText"
                                                Text="Запис автозапуску ще не перевірено."
                                                FontSize="11"
-                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"
                                                TextWrapping="Wrap"
                                                Margin="0,4,0,12" />
                                     <Button x:Name="ProtocolCollectionButton"
@@ -969,7 +969,7 @@
                                     <TextBlock x:Name="ProtocolCollectionStatusText"
                                                Text="Збір вимкнено. Записуються лише типи кадрів і їхні довжини — без вмісту пакетів, IP та імен."
                                                FontSize="11"
-                                               Foreground="{StaticResource MutedBrush}"
+                                               Foreground="{DynamicResource MutedBrush}"
                                                TextWrapping="Wrap"
                                                Margin="0,0,0,12" />
                                     <Button Content="Скопіювати діагностичний звіт"
@@ -979,7 +979,7 @@
                                     <TextBlock x:Name="DiagnosticReportStatusText"
                                                Text="Звіт не надсилається автоматично. Перед відправленням перевір його вміст."
                                                FontSize="11"
-                                               Foreground="{StaticResource MutedBrush}"
+                                               Foreground="{DynamicResource MutedBrush}"
                                                TextWrapping="Wrap"
                                                Margin="0,8,0,0" />
                                 </StackPanel>
@@ -1033,7 +1033,7 @@
                   Canvas.Left="42" Canvas.Top="-38"
                   Width="14" Height="14"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1047,7 +1047,7 @@
                   Canvas.Left="132" Canvas.Top="92"
                   Width="10" Height="10"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1061,7 +1061,7 @@
                   Canvas.Left="224" Canvas.Top="214"
                   Width="15" Height="15"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  Stroke="{DynamicResource HolidaySnowHighlightBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1075,7 +1075,7 @@
                   Canvas.Left="318" Canvas.Top="-18"
                   Width="11" Height="11"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1089,7 +1089,7 @@
                   Canvas.Left="412" Canvas.Top="156"
                   Width="12" Height="12"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1103,7 +1103,7 @@
                   Canvas.Left="506" Canvas.Top="48"
                   Width="9" Height="9"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1117,7 +1117,7 @@
                   Canvas.Left="600" Canvas.Top="-74"
                   Width="15" Height="15"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1131,7 +1131,7 @@
                   Canvas.Left="694" Canvas.Top="258"
                   Width="10" Height="10"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  Stroke="{DynamicResource HolidaySnowHighlightBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1145,7 +1145,7 @@
                   Canvas.Left="788" Canvas.Top="82"
                   Width="13" Height="13"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1159,7 +1159,7 @@
                   Canvas.Left="882" Canvas.Top="-46"
                   Width="9" Height="9"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1173,7 +1173,7 @@
                   Canvas.Left="976" Canvas.Top="188"
                   Width="15" Height="15"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1187,7 +1187,7 @@
                   Canvas.Left="1070" Canvas.Top="22"
                   Width="11" Height="11"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1201,7 +1201,7 @@
                   Canvas.Left="82" Canvas.Top="355"
                   Width="11" Height="11"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  Stroke="{DynamicResource HolidaySnowHighlightBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1215,7 +1215,7 @@
                   Canvas.Left="176" Canvas.Top="480"
                   Width="14" Height="14"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1229,7 +1229,7 @@
                   Canvas.Left="270" Canvas.Top="620"
                   Width="9" Height="9"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1243,7 +1243,7 @@
                   Canvas.Left="364" Canvas.Top="320"
                   Width="13" Height="13"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1257,7 +1257,7 @@
                   Canvas.Left="458" Canvas.Top="540"
                   Width="10" Height="10"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1271,7 +1271,7 @@
                   Canvas.Left="552" Canvas.Top="410"
                   Width="15" Height="15"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  Stroke="{DynamicResource HolidaySnowHighlightBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1285,7 +1285,7 @@
                   Canvas.Left="646" Canvas.Top="690"
                   Width="11" Height="11"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1299,7 +1299,7 @@
                   Canvas.Left="740" Canvas.Top="350"
                   Width="13" Height="13"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1313,7 +1313,7 @@
                   Canvas.Left="834" Canvas.Top="590"
                   Width="9" Height="9"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1327,7 +1327,7 @@
                   Canvas.Left="928" Canvas.Top="450"
                   Width="14" Height="14"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1341,7 +1341,7 @@
                   Canvas.Left="1022" Canvas.Top="720"
                   Width="11" Height="11"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowBrush}"
+                  Stroke="{DynamicResource HolidaySnowBrush}"
                   StrokeThickness="1.25"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"
@@ -1355,7 +1355,7 @@
                   Canvas.Left="1116" Canvas.Top="530"
                   Width="13" Height="13"
                   Data="M 6,0 L 6,12 M 1,3 L 11,9 M 1,9 L 11,3 M 6,0 L 4.2,2 M 6,0 L 7.8,2 M 6,12 L 4.2,10 M 6,12 L 7.8,10"
-                  Stroke="{StaticResource HolidaySnowHighlightBrush}"
+                  Stroke="{DynamicResource HolidaySnowHighlightBrush}"
                   StrokeThickness="1.55"
                   StrokeStartLineCap="Round"
                   StrokeEndLineCap="Round"

@@ -23,27 +23,27 @@ public sealed class CouponTabUiSmokeTests
                 var application = new App();
                 application.InitializeComponent();
 
-                var surfaceBrush = Assert.IsType<SolidColorBrush>(application.Resources["SurfaceBrush"]);
-                var windowBrush = Assert.IsType<SolidColorBrush>(application.Resources["WindowBrush"]);
-                var accentBrush = Assert.IsType<SolidColorBrush>(application.Resources["AccentBrush"]);
-                var holidayRedBrush = Assert.IsType<SolidColorBrush>(application.Resources["HolidayRedBrush"]);
-                var holidayGreenBrush = Assert.IsType<SolidColorBrush>(application.Resources["HolidayGreenBrush"]);
-                var holidayWhiteBrush = Assert.IsType<SolidColorBrush>(application.Resources["HolidayWhiteBrush"]);
-                Assert.Equal(Color.FromRgb(255, 255, 255), surfaceBrush.Color);
-                Assert.Equal(Color.FromRgb(250, 252, 250), windowBrush.Color);
-                Assert.Equal(Color.FromRgb(23, 107, 58), accentBrush.Color);
-                Assert.Equal(Color.FromRgb(207, 38, 61), holidayRedBrush.Color);
-                Assert.Equal(Color.FromRgb(24, 122, 66), holidayGreenBrush.Color);
-                Assert.Equal(Color.FromRgb(255, 255, 255), holidayWhiteBrush.Color);
+                SolidColorBrush GetBrush(string key) =>
+                    Assert.IsType<SolidColorBrush>(application.Resources[key]);
+
+                Assert.Equal(Color.FromRgb(255, 255, 255), GetBrush("SurfaceBrush").Color);
+                Assert.Equal(Color.FromRgb(250, 252, 250), GetBrush("WindowBrush").Color);
+                var originalAccentBrush = GetBrush("AccentBrush");
+                Assert.Equal(Color.FromRgb(23, 107, 58), originalAccentBrush.Color);
+                Assert.Equal(Color.FromRgb(207, 38, 61), GetBrush("HolidayRedBrush").Color);
+                Assert.Equal(Color.FromRgb(24, 122, 66), GetBrush("HolidayGreenBrush").Color);
+                Assert.Equal(Color.FromRgb(255, 255, 255), GetBrush("HolidayWhiteBrush").Color);
 
                 ThemePalette.Apply(application.Resources, "frosty-winter");
-                Assert.Equal(Color.FromRgb(36, 117, 166), accentBrush.Color);
-                Assert.Equal(Color.FromRgb(40, 125, 186), holidayRedBrush.Color);
+                Assert.Equal(Color.FromRgb(36, 117, 166), GetBrush("AccentBrush").Color);
+                Assert.Equal(Color.FromRgb(40, 125, 186), GetBrush("HolidayRedBrush").Color);
+                Assert.NotSame(originalAccentBrush, GetBrush("AccentBrush"));
+                Assert.Equal(Color.FromRgb(40, 125, 186), Assert.IsType<Color>(application.Resources["HolidayRedGlowColor"]));
                 ThemePalette.Apply(application.Resources, "golden-christmas");
-                Assert.Equal(Color.FromRgb(165, 106, 29), accentBrush.Color);
-                Assert.Equal(Color.FromRgb(201, 154, 60), holidayGreenBrush.Color);
+                Assert.Equal(Color.FromRgb(165, 106, 29), GetBrush("AccentBrush").Color);
+                Assert.Equal(Color.FromRgb(201, 154, 60), GetBrush("HolidayGreenBrush").Color);
                 ThemePalette.Apply(application.Resources, ThemePalette.DefaultPresetId);
-                Assert.Equal(Color.FromRgb(23, 107, 58), accentBrush.Color);
+                Assert.Equal(Color.FromRgb(23, 107, 58), GetBrush("AccentBrush").Color);
 
                 var window = new MainWindow();
                 try
@@ -63,6 +63,10 @@ public sealed class CouponTabUiSmokeTests
                     var themeSelector = window.FindName("ThemePresetComboBox") as ComboBox
                         ?? throw new InvalidOperationException("ThemePresetComboBox was not found.");
                     Assert.Equal(3, themeSelector.Items.Count);
+                    ThemePalette.Apply(application.Resources, "frosty-winter");
+                    Assert.Same(application.Resources["WindowBrush"], window.Background);
+                    ThemePalette.Apply(application.Resources, ThemePalette.DefaultPresetId);
+                    Assert.Same(application.Resources["WindowBrush"], window.Background);
 
                     Assert.False(snowCanvas.IsHitTestVisible);
                     Assert.Equal(24, snowCanvas.Children.Count);

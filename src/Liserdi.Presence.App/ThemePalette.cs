@@ -38,7 +38,9 @@ internal static class ThemePalette
                 ["HolidayBulbOutlineBrush"] = "#FFFFFF",
                 ["HolidayBulbLightOutlineBrush"] = "#91BD9D",
                 ["HolidaySnowBrush"] = "#A9C6B2",
-                ["HolidaySnowHighlightBrush"] = "#FFFFFF"
+                ["HolidaySnowHighlightBrush"] = "#FFFFFF",
+                ["HolidayRedGlowColor"] = "#CF263D",
+                ["HolidayGreenGlowColor"] = "#187A42"
             },
             ["frosty-winter"] = new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -66,7 +68,9 @@ internal static class ThemePalette
                 ["HolidayBulbOutlineBrush"] = "#EAF7FF",
                 ["HolidayBulbLightOutlineBrush"] = "#82B6D2",
                 ["HolidaySnowBrush"] = "#AED5EA",
-                ["HolidaySnowHighlightBrush"] = "#FFFFFF"
+                ["HolidaySnowHighlightBrush"] = "#FFFFFF",
+                ["HolidayRedGlowColor"] = "#287DBA",
+                ["HolidayGreenGlowColor"] = "#6DC5E8"
             },
             ["golden-christmas"] = new Dictionary<string, string>(StringComparer.Ordinal)
             {
@@ -94,7 +98,9 @@ internal static class ThemePalette
                 ["HolidayBulbOutlineBrush"] = "#FFF8E8",
                 ["HolidayBulbLightOutlineBrush"] = "#D5AD62",
                 ["HolidaySnowBrush"] = "#EBD9B6",
-                ["HolidaySnowHighlightBrush"] = "#FFFDF6"
+                ["HolidaySnowHighlightBrush"] = "#FFFDF6",
+                ["HolidayRedGlowColor"] = "#B92F36",
+                ["HolidayGreenGlowColor"] = "#C99A3C"
             }
         };
 
@@ -110,10 +116,10 @@ internal static class ThemePalette
         var selected = Palettes[NormalizePresetId(presetId)];
         foreach (var (key, hexColor) in selected)
         {
-            if (resources[key] is SolidColorBrush brush)
-            {
-                brush.Color = ParseColor(hexColor);
-            }
+            var color = ParseColor(hexColor);
+            resources[key] = key.EndsWith("GlowColor", StringComparison.Ordinal)
+                ? color
+                : new SolidColorBrush(color);
         }
     }
 

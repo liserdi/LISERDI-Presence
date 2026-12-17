@@ -9,8 +9,8 @@
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
-        Background="{StaticResource WindowBrush}"
-        Foreground="{StaticResource PrimaryTextBrush}"
+        Background="{DynamicResource WindowBrush}"
+        Foreground="{DynamicResource PrimaryTextBrush}"
         FontFamily="Segoe UI"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
@@ -29,12 +29,12 @@
                        FontWeight="SemiBold" />
             <TextBlock Text="Повідомлення анонімне для адміністратора каналу. Відповідь не передбачена."
                        FontSize="12"
-                       Foreground="{StaticResource SecondaryTextBrush}"
+                       Foreground="{DynamicResource SecondaryTextBrush}"
                        Margin="0,5,0,0"
                        TextWrapping="Wrap" />
             <TextBlock Text="Discord отримує запит напряму й може обробляти мережеві метадані з’єднання."
                        FontSize="10"
-                       Foreground="{StaticResource MutedBrush}"
+                       Foreground="{DynamicResource MutedBrush}"
                        Margin="0,4,0,0"
                        TextWrapping="Wrap" />
         </StackPanel>
@@ -73,7 +73,7 @@
         <TextBlock x:Name="FeedbackStatusText"
                    Grid.Row="3"
                    FontSize="11"
-                   Foreground="{StaticResource SecondaryTextBrush}"
+                   Foreground="{DynamicResource SecondaryTextBrush}"
                    TextWrapping="Wrap"
                    Margin="0,0,0,16" />
 
@@ -88,8 +88,8 @@
                     Content="Надіслати"
                     Click="Submit_Click"
                     MinWidth="130"
-                    Background="{StaticResource AccentBrush}"
-                    BorderBrush="{StaticResource AccentBrush}"
+                    Background="{DynamicResource AccentBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}"
                     Foreground="White" />
         </StackPanel>
     </Grid>

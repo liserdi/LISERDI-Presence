@@ -953,3 +953,11 @@ Project: src/Liserdi.Presence.Aion2.
 - Windows CI #192 зупинився на Build: у WPF-застосунку з підключеним Windows Forms коротка назва `Color` стала неоднозначною між `System.Drawing.Color` і `System.Windows.Media.Color` у новому класі палітр.
 - Додано явний псевдонім `MediaColor` для WPF-типу. Вигляд і поведінка палітр не змінюються; це виправлення компіляції.
 - Потрібно, щоб наступний CI повністю пройшов Build, усі тести, публікацію EXE й реліз.
+
+
+### CI correction — WPF palette resources are frozen — 2026-12-18
+
+- Windows CI #193 compiled successfully; the App smoke test found that WPF automatically freezes `SolidColorBrush` values loaded from static resources. Mutating their `Color` property throws an InvalidOperationException.
+- Palette switching now replaces brushes in the application resource dictionary and uses `DynamicResource` bindings throughout the App, MainWindow and FeedbackWindow, so existing controls receive the new colors immediately.
+- Garland glow colors are separate dynamic `Color` resources; the test now checks resource replacement and live updates on an already-open window.
+- A new Windows CI run must pass all tests and publish the release before the feature is considered delivered.
