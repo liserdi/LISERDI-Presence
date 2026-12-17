@@ -126,7 +126,7 @@ internal static class ThemePalette
                 continue;
             }
 
-            var brush = key switch
+            Brush? brush = key switch
             {
                 "WindowBrush" => CreateGradient(hexColor, selected["WindowGradientMid"], selected["WindowGradientEnd"]),
                 "SurfaceBrush" => CreateGradient(hexColor, selected["SurfaceGradientEnd"]),
@@ -135,9 +135,14 @@ internal static class ThemePalette
                 _ => null
             };
 
-            resources[key] = key.EndsWith("GlowColor", StringComparison.Ordinal)
-                ? ParseColor(hexColor)
-                : brush ?? new SolidColorBrush(ParseColor(hexColor));
+            if (key.EndsWith("GlowColor", StringComparison.Ordinal))
+            {
+                resources[key] = ParseColor(hexColor);
+            }
+            else
+            {
+                resources[key] = brush ?? new SolidColorBrush(ParseColor(hexColor));
+            }
         }
 
         resources["AccentButtonBrush"] = CreateGradient(
