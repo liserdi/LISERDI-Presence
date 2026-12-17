@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using MediaColor = System.Windows.Media.Color;
 
 namespace Liserdi.Presence.App;
 
@@ -116,10 +117,10 @@ internal static class ThemePalette
         }
     }
 
-    private static Color ParseColor(string hexColor)
+    private static MediaColor ParseColor(string hexColor)
     {
         var value = hexColor.TrimStart('#');
-        return Color.FromRgb(
+        return MediaColor.FromRgb(
             byte.Parse(value[..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture),
             byte.Parse(value[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture),
             byte.Parse(value[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture));
