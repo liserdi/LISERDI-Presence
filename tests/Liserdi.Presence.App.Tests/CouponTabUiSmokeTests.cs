@@ -52,6 +52,13 @@ public sealed class CouponTabUiSmokeTests
         Assert.NotNull(popup.PlacementTarget);
         Assert.NotNull(toggle.Template);
 
+        // The toggle must cover the entire closed ComboBox, not only the arrow area.
+        // The selection presenter is intentionally transparent to hit testing so
+        // clicks on the selected label also reach the toggle.
+        Assert.Equal(0, Grid.GetColumn(toggle));
+        Assert.Equal(2, Grid.GetColumnSpan(toggle));
+        Assert.False(selectionPresenter.IsHitTestVisible);
+
         var firstItem = Assert.IsType<ComboBoxItem>(combo.Items[0]);
         firstItem.ApplyTemplate();
         var itemTemplate = Assert.IsType<ControlTemplate>(firstItem.Template);
