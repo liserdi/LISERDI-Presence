@@ -62,10 +62,10 @@ internal sealed class FirstRunSetupWindow : Window
             content.Children.Add(downloadButton);
         }
 
-        AddStep(content, "2. .NET 10 Desktop Runtime (x64) — необов’язково",
+        AddStep(content, "2. .NET 10 Desktop Runtime (x64) — обов’язково",
             desktopRuntimeInstalled
-                ? ".NET 10 Desktop Runtime уже встановлений. Наступні оновлення зможуть використовувати компактніший формат."
-                : "Програма працюватиме й без нього. Якщо встановити Runtime один раз, наступні оновлення зможуть бути значно меншими — не доведеться щоразу завантажувати весь .NET.");
+                ? ".NET 10 Desktop Runtime уже встановлений. Він потрібен для запуску компактної версії та її оновлень."
+                : "Це обов’язкова умова для запуску компактної версії. Встанови .NET 10 Desktop Runtime x64 з офіційної сторінки Microsoft.");
 
         if (!desktopRuntimeInstalled)
         {
@@ -77,7 +77,7 @@ internal sealed class FirstRunSetupWindow : Window
                 Margin = new Thickness(0, 0, 0, 16)
             };
             runtimeDownloadButton.Click += (_, _) =>
-                Process.Start(new ProcessStartInfo("https://dotnet.microsoft.com/en-us/download/dotnet/10.0") { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(AppUpdateService.DesktopRuntimeDownloadUrl) { UseShellExecute = true });
             content.Children.Add(runtimeDownloadButton);
         }
 
