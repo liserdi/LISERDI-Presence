@@ -386,8 +386,8 @@ public partial class MainWindow : Window
             DotNetRuntimeStatusText,
             runtimeInstalled,
             runtimeInstalled
-                ? ".NET 10 Desktop Runtime x64 встановлено · доступні компактні оновлення."
-                : ".NET 10 Desktop Runtime x64 не встановлено · оновлення завантажуватимуться повним EXE.");
+                ? ".NET 10 Desktop Runtime x64 встановлено · вимогу для компактної версії виконано."
+                : ".NET 10 Desktop Runtime x64 не встановлено · він потрібен для запуску компактних версій та оновлень.");
 
         UpdateNpcapCaptureStatus();
     }
