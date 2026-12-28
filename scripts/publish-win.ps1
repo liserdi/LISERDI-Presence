@@ -22,7 +22,7 @@ New-Item -ItemType Directory -Path $buildDir -Force | Out-Null
 
 Push-Location $repoRoot
 try {
-    dotnet publish $project --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false "-p:Version=$applicationVersion" --output $buildDir
+    dotnet publish $project --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false "-p:Version=$applicationVersion" --output $buildDir
 
     if ($LASTEXITCODE -ne 0) {
         throw "Framework-dependent dotnet publish failed with exit code $LASTEXITCODE"
