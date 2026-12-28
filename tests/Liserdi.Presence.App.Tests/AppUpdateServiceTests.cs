@@ -6,6 +6,44 @@ namespace Liserdi.Presence.App.Tests;
 public sealed class AppUpdateServiceTests
 {
     [Fact]
+    public void FindFrameworkDependentAssetNeverSelectsSelfContainedFallback()
+    {
+        using var document = System.Text.Json.JsonDocument.Parse("""
+            [
+              { "name": "LISERDI-Presence.exe" },
+              { "name": "LISERDI-Presence-Net10.exe" }
+            ]
+            """);
+
+        var selected = AppUpdateService.FindFrameworkDependentAsset(document.RootElement);
+
+        Assert.NotNull(selected);
+        Assert.Equal("LISERDI-Presence-Net10.exe", selected.Value.GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public void FindFrameworkDependentAssetDoesNotAcceptOnlySelfContainedArtifact()
+    {
+        using var document = System.Text.Json.JsonDocument.Parse("""
+            [
+              { "name": "LISERDI-Presence.exe" }
+            ]
+            """);
+
+        Assert.Null(AppUpdateService.FindFrameworkDependentAsset(document.RootElement));
+    }
+
+    [Fact]
+    public void MissingDesktopRuntimeProvidesOfficialInstallInstructions()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => AppUpdateService.EnsureDesktopRuntimeInstalled(runtimeInstalled: false));
+
+        Assert.Contains(".NET 10 Desktop Runtime x64", exception.Message);
+        Assert.Contains(AppUpdateService.DesktopRuntimeDownloadUrl, exception.Message);
+    }
+
+    [Fact]
     public void FormatReleaseNotesShowsOnlyWhatsNewAndIgnoresProductMetadataAndRequirements()
     {
         const string releaseBody = """
