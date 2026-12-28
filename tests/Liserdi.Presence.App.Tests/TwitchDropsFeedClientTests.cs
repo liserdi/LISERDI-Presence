@@ -209,7 +209,7 @@ public sealed class TwitchDropsFeedClientTests
                   "rewards": [
                     { "name": "Resurrection Spiritstone (Bound)", "quantity": "×15", "watchMinutes": 30 },
                     { "name": "Customization Voucher (Bound)", "quantity": "×3", "watchMinutes": 60 },
-                    { "name": "Appearance Change Voucher (7 Days) (Bound)", "quantity": "×1", "watchMinutes": 120 },
+                    { "name": "Appearance Change Voucher (Bound)", "quantity": "×1", "watchMinutes": 120 },
                     { "name": "Soul Codex: Reset (Bound)", "quantity": "×6", "watchMinutes": 240 },
                     { "name": "Odyle Energy (Bound)", "quantity": "×8", "watchMinutes": 360 },
                     { "name": "Sync Stone (Bound)", "quantity": "×3", "watchMinutes": 480 },
