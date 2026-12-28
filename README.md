@@ -4,7 +4,7 @@ Windows companion application for AION 2. It detects the active game session loc
 
 ## Current build
 
-- Windows 10/11 x64, .NET 10 self-contained executable.
+- Windows 10/11 x64, compact .NET 10 framework-dependent executable.
 - AION 2 Global session detection through passive Npcap capture.
 - Read-only enrichment from NCSOFT's public character website.
 - Ukrainian Discord Rich Presence with a stable session timestamp.
@@ -14,13 +14,13 @@ Windows companion application for AION 2. It detects the active game session loc
 
 ## Installation
 
-1. Install Npcap separately from https://npcap.com/#download.
-2. Download the latest LISERDI-Presence.exe from https://github.com/liserdi/LISERDI-Presence-Releases/releases.
-3. Run the EXE. It is self-contained and does not require a separately installed .NET Desktop Runtime.
-4. Keep Discord Desktop open.
-5. Discord Rich Presence is preconfigured for all LISERDI Presence users; no per-player Discord application or Application ID entry is required.
+1. Install the **.NET 10 Desktop Runtime x64** from the [official Microsoft download page](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Choose **.NET Desktop Runtime**, Windows x64 — not only the base .NET Runtime.
+2. Install Npcap separately from https://npcap.com/#download.
+3. Download `LISERDI-Presence-Net10.exe` from https://github.com/liserdi/LISERDI-Presence-Releases/releases.
+4. Run the EXE. It is about 1 MB and uses the .NET Desktop Runtime installed in step 1.
+5. Keep Discord Desktop open. Discord Rich Presence is preconfigured; no per-player Discord application or Application ID entry is required.
 
-Npcap is not bundled with the application. During Npcap installation, keep the WinPcap API-compatible option enabled for the current SharpPcap integration. If Npcap is restricted to administrators, Windows may request elevation when opening a capture device.
+.NET Desktop Runtime and Npcap are not bundled with the application. During Npcap installation, keep the WinPcap API-compatible option enabled for the current SharpPcap integration. If Npcap is restricted to administrators, Windows may request elevation when opening a capture device.
 
 ## Main window
 
@@ -81,4 +81,4 @@ The gathering/crafting parser is covered by synthetic packet tests but still nee
 
 Requirements: Windows 10/11 x64 and .NET 10 SDK.
 
-Run Restore, Build, Test and scripts/publish-win.ps1 from PowerShell. The release EXE is self-contained and currently unsigned. Windows SmartScreen may show an unknown-publisher warning.
+Run Restore, Build, Test and scripts/publish-win.ps1 from PowerShell. The release EXE requires the .NET 10 Desktop Runtime x64 and is currently unsigned. Windows SmartScreen may show an unknown-publisher warning.
