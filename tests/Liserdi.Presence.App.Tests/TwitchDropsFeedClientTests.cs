@@ -186,4 +186,55 @@ public sealed class TwitchDropsFeedClientTests
         var feed = TwitchDropsFeedClient.ParseFeed(json);
         Assert.Empty(feed.Campaigns!);
     }
+    [Fact]
+    public void ParseFeedShowsCurrentOfficialSeason2DropsAndClaimDeadline()
+    {
+        const string json = """
+            {
+              "schemaVersion": 1,
+              "updatedAtUtc": "2026-12-28T00:00:00Z",
+              "campaigns": [
+                {
+                  "id": "aion2-holidays-in-atreia-season2-2026",
+                  "title": "Holidays in Atreia — Season 2 Twitch Drops",
+                  "campaignType": "watch",
+                  "region": "Global",
+                  "description": "Watch AION 2 Twitch streams during Season 2.",
+                  "startsAtUtc": "2026-12-16T17:00:00Z",
+                  "endsAtUtc": "2027-01-06T07:59:00Z",
+                  "claimUntilUtc": "2027-01-20T07:59:00Z",
+                  "requiresPaidSubscription": false,
+                  "isInGameReward": true,
+                  "verifiedAtUtc": "2026-12-28T00:00:00Z",
+                  "rewards": [
+                    { "name": "Resurrection Spiritstone (Bound)", "quantity": "×15", "watchMinutes": 30 },
+                    { "name": "Customization Voucher (Bound)", "quantity": "×3", "watchMinutes": 60 },
+                    { "name": "Appearance Change Voucher (7 Days) (Bound)", "quantity": "×1", "watchMinutes": 120 },
+                    { "name": "Soul Codex: Reset (Bound)", "quantity": "×6", "watchMinutes": 240 },
+                    { "name": "Odyle Energy (Bound)", "quantity": "×8", "watchMinutes": 360 },
+                    { "name": "Sync Stone (Bound)", "quantity": "×3", "watchMinutes": 480 },
+                    { "name": "Frosty Snowman (Shoulder)", "quantity": "×1", "watchMinutes": 600 }
+                  ],
+                  "sourceName": "Steam · official AION 2 announcement",
+                  "sourceUrl": "https://store.steampowered.com/news/app/3393110/view/675139239859455583",
+                  "officialUrl": "https://aion2.plaync.com/en-us/twitchdrops/index"
+                }
+              ]
+            }
+            """;
+
+        var feed = TwitchDropsFeedClient.ParseFeed(json);
+        var now = new DateTimeOffset(2026, 12, 28, 2, 55, 0, TimeSpan.Zero);
+        var visible = TwitchDropsFeedClient.GetVisibleCampaigns(feed, now);
+
+        var campaign = Assert.Single(visible);
+        Assert.Equal("aion2-holidays-in-atreia-season2-2026", campaign.Id);
+        Assert.Equal(TwitchDropCampaignStatus.Active, TwitchDropsFeedClient.GetStatus(campaign, now));
+        Assert.Equal(7, campaign.Rewards!.Count);
+        Assert.Equal(600, campaign.Rewards[^1].WatchMinutes!.Value);
+        Assert.Equal(
+            new DateTimeOffset(2027, 1, 20, 7, 59, 0, TimeSpan.Zero),
+            campaign.ClaimUntilUtc!.Value);
+    }
+
 }
