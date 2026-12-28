@@ -1,11 +1,13 @@
 # LISERDI Presence — контекст проєкту для наступного чату ChatGPT
 
-**Дата цього знімка:** 16 грудня 2026 року  
+**Дата цього знімка:** 28 грудня 2026 року  
 **Призначення файлу:** швидко ввести новий чат у контекст проєкту. Це огляд, а не заміна вихідного коду, README чи детального журналу змін.
 
 ## 1. З чого починати наступний чат
 
-**Стан на 16.12.2026:** найновіший публічний реліз — v0.4.157; CI #157 успішно зібрав і опублікував обидва Windows x64 EXE. Додано вкладку Twitch Drops і резервне виявлення промокодів. У `main` додано анонімну форму зворотного зв’язку з прямим надсиланням до Discord; публікація збірки з активною формою очікує на налаштування GitHub Actions secret `PRESENCE_FEEDBACK_WEBHOOK`.
+**Актуальний стан на 28.12.2026:** репозиторій вихідного коду перейменовано на `LISERDI-Presence`; він усе ще Private, перемикання в Public має виконати власник у GitHub Settings. У main додані теми інтерфейсу й виправлення меню пресетів. Останній перевірений публічний реліз перед переходом на компактну збірку — v0.4.205. Наступна збірка має містити лише framework-dependent `LISERDI-Presence-Net10.exe` (приблизно 1 МБ); для запуску обов'язково потрібен **.NET 10 Desktop Runtime x64**. Self-contained EXE приблизно 75 МБ більше не збирається й не додається до нових релізів.
+
+**CI:** публікація релізу залежить тільки від `PRESENCE_RELEASES_TOKEN`. Дублювальне збереження EXE в Actions Artifacts вимкнено. Workflow більше не читає `PRESENCE_FEEDBACK_WEBHOOK` і не вбудовує webhook у нові збірки; `FeedbackWebhookEndpoint.GetWebhookUrl()` повертає `null`, тому форма зворотного зв'язку лишається вимкненою до окремого рішення.
 
 **Discord integration:** shared Application ID is embedded in `DiscordApplication.cs`; players must not enter or provide their own ID.
 
@@ -28,28 +30,22 @@
 
 ## 2. Репозиторії та поточний реліз
 
-**Основний приватний репозиторій із вихідним кодом:**  
-https://github.com/liserdi/LISERDI-Voice
+**Основний репозиторій із вихідним кодом:**  
+https://github.com/liserdi/LISERDI-Presence
 
-**Публічний репозиторій лише для готових оновлень:**  
+**Публічний репозиторій релізів і даних:**  
 https://github.com/liserdi/LISERDI-Presence-Releases
 
-Назва продукту — **LISERDI Presence**. Назву основного репозиторію LISERDI-Voice не змінювати без прохання користувача.
+Стан релізів на 28.12.2026:
+- Останній перевірений реліз до переходу — v0.4.205. У ньому ще є обидва старі EXE; історичний asset не є форматом для нових релізів.
+- Новий pipeline публікує лише `LISERDI-Presence-Net10.exe` і `SHA256SUMS.txt`.
+- Розмір компактного EXE має бути меншим за 20 МБ; очікувано близько 1 МБ.
+- Self-contained збірка приблизно 75 МБ вилучена з build script, release assets і механізму автооновлення.
+- Для першого запуску та автооновлень обов'язковий .NET 10 Desktop Runtime x64: https://dotnet.microsoft.com/en-us/download/dotnet/10.0.
+- Автооновлення вибирає лише `LISERDI-Presence-Net10.exe`; fallback на великий EXE відсутній.
+- Actions Artifacts не використовуються для дублювання релізних EXE.
 
-Стан публікації на 15.12.2026:
-- Головна гілка: main; не припускати актуальний SHA без перевірки GitHub.
-- Останній перевірений успішний CI: run #157 (`49620492371`), включно з Restore, Build, Test, обома Windows x64 publish варіантами та публікацією.
-- Останній перевірений публічний реліз: v0.4.157.
-- Self-contained EXE у v0.4.157: 75,738,962 байти; framework-dependent .NET 10 EXE: 986,750 байт.
-- Публічний реліз містить обидва сумісні EXE та SHA256SUMS.txt; вихідний код лишається приватним.
-- Автооновлення вибирає компактний файл за наявності Runtime, інакше — самодостатній fallback. Повний live end-to-end тест оновлення на Windows і rollback ще потрібен.
-
-Посилання:
-- CI #157: https://github.com/liserdi/LISERDI-Voice/actions/runs/49620492371
-- Останній commit перед формою зворотного зв’язку: `3e3498cb9cbb1826e5edcde40338a885043c079b`
-- Реліз v0.4.157: https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.157
-
-Публікація в інший репозиторій використовує GitHub Actions secret з назвою PRESENCE_RELEASES_TOKEN. Він має бути налаштований у приватному репозиторії та мати Contents: read/write лише для LISERDI-Presence-Releases. Ніколи не просити користувача надсилати значення токена в чат і не виводити його у логи.
+Публікація в репозиторій релізів використовує GitHub Actions secret `PRESENCE_RELEASES_TOKEN`. Він має мати Contents: read/write лише для LISERDI-Presence-Releases. Ніколи не просити користувача надсилати значення токена в чат і не виводити його у логи.
 
 ## 3. Призначення програми
 
