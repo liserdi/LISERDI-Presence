@@ -6,13 +6,17 @@ import json
 import os
 import re
 import urllib.request
-import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
+STEAM_NEWS_API_URL = (
+    "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/"
+    "?appid=3393110&count=100&maxlength=10000"
+)
+
 SOURCES = [
     ("NCSOFT · official Twitch Drops page", "https://aion2.plaync.com/en-us/twitchdrops/index", "html", "official"),
-    ("AION 2 · official Steam News", "https://store.steampowered.com/feeds/news/app/3393110/?l=english", "xml", "official"),
+    ("AION 2 · official Steam News API", STEAM_NEWS_API_URL, "steam-api", "official"),
     ("DropScope · independent tracker", "https://dropscope.games/game/aion-2", "html", "discovery"),
     ("TwitchDrops.app · independent tracker", "https://twitchdrops.app/game/aion-2", "html", "discovery"),
 ]
@@ -60,6 +64,33 @@ def fetch(url):
         raise ValueError("Source exceeded 4 MiB")
     return raw.decode("utf-8", errors="replace")
 
+def parse_steam_api_documents(raw, source_url=STEAM_NEWS_API_URL):
+    """Return official AION 2 Steam News items that describe Twitch Drops."""
+    payload = json.loads(raw)
+    items = payload.get("appnews", {}).get("newsitems", [])
+    if not isinstance(items, list):
+        raise ValueError("Steam News API response has no valid newsitems list")
+
+    documents = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+
+        title = item.get("title") or "AION 2 news"
+        link = item.get("url") or source_url
+        contents = item.get("contents") or ""
+        text = clean(title + " " + contents)
+        lowered = text.lower()
+
+        if (
+            "twitch" in lowered
+            and ("drop" in lowered or "campaign" in lowered or "badge" in lowered)
+        ):
+            documents.append((title, link, text))
+
+    return documents
+
+
 def main():
     sources = []
     errors = []
@@ -69,20 +100,8 @@ def main():
             raw = fetch(url)
             documents = []
 
-            if kind == "xml":
-                root = ET.fromstring(raw)
-                for item in root.findall(".//item"):
-                    title = item.findtext("title") or "AION 2 news"
-                    link = item.findtext("link") or url
-                    description = item.findtext("description") or ""
-                    text = clean(title + " " + description)
-                    lowered = text.lower()
-                    if (
-                        "twitch" in lowered
-                        and ("drop" in lowered or "campaign" in lowered)
-                        and ("aion 2" in lowered or "aion2" in lowered)
-                    ):
-                        documents.append((title, link, text))
+            if kind == "steam-api":
+                documents.extend(parse_steam_api_documents(raw, url))
             else:
                 text = clean(raw)
                 lowered = text.lower()
