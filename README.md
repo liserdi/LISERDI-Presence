@@ -10,7 +10,7 @@ Windows companion application for AION 2. It detects the active game session loc
 - Ukrainian Discord Rich Presence with a stable session timestamp.
 - System tray, optional Windows startup, and opt-in SHA-256-verified in-app updates.
 - Settings are stored locally under %LOCALAPPDATA%\LISERDI\Presence.
-- Source repository is private. Public release binaries are published in the LISERDI-Presence-Releases repository.
+- Source code is published at https://github.com/liserdi/LISERDI-Presence. Public release binaries are published separately in the LISERDI-Presence-Releases repository.
 
 ## Installation
 
