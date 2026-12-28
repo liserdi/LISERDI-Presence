@@ -30,9 +30,10 @@ internal static class AppUpdateService
     private const int MaximumHistoryResponseBytes = 2 * 1024 * 1024;
     private const string AllowedAssetPrefix =
         "https://github.com/liserdi/LISERDI-Presence-Releases/releases/download/";
-    private const string AssetName = "LISERDI-Presence.exe";
+    internal const string DesktopRuntimeDownloadUrl =
+        "https://dotnet.microsoft.com/en-us/download/dotnet/10.0";
     private const string FrameworkDependentAssetName = "LISERDI-Presence-Net10.exe";
-    private const long MaximumAssetBytes = 120L * 1024 * 1024;
+    private const long MaximumAssetBytes = 20L * 1024 * 1024;
 
     private static readonly HttpClient HttpClient = CreateHttpClient();
 
@@ -161,6 +162,36 @@ internal static class AppUpdateService
                value.ValueKind == JsonValueKind.True;
     }
 
+    internal static void EnsureDesktopRuntimeInstalled(bool runtimeInstalled)
+    {
+        if (!runtimeInstalled)
+        {
+            throw new InvalidOperationException(
+                "Для компактного оновлення потрібен .NET 10 Desktop Runtime x64. " +
+                $"Встанови його з офіційної сторінки Microsoft: {DesktopRuntimeDownloadUrl}");
+        }
+    }
+
+    internal static JsonElement? FindFrameworkDependentAsset(JsonElement assets)
+    {
+        if (assets.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        foreach (var assetCandidate in assets.EnumerateArray())
+        {
+            if (assetCandidate.ValueKind == JsonValueKind.Object &&
+                assetCandidate.TryGetProperty("name", out var nameElement) &&
+                string.Equals(nameElement.GetString(), FrameworkDependentAssetName, StringComparison.Ordinal))
+            {
+                return assetCandidate;
+            }
+        }
+
+        return null;
+    }
+
     public static async Task<AppUpdateRelease?> CheckForUpdateAsync(
         CancellationToken cancellationToken = default)
     {
@@ -216,38 +247,13 @@ internal static class AppUpdateService
             throw new InvalidDataException("У релізі немає списку файлів.");
         }
 
-        var runtimeInstalled = DotNetRuntimeDetector.IsInstalled();
-        var preferredAssetName = runtimeInstalled ? FrameworkDependentAssetName : AssetName;
-        JsonElement? selectedAsset = null;
-
-        foreach (var assetCandidate in assets.EnumerateArray())
-        {
-            if (assetCandidate.TryGetProperty("name", out var nameElement) &&
-                string.Equals(nameElement.GetString(), preferredAssetName, StringComparison.Ordinal))
-            {
-                selectedAsset = assetCandidate;
-                break;
-            }
-        }
-
-        // A newly upgraded app may still be reading an older release with only
-        // the self-contained asset. Keep that path fully compatible.
-        if (selectedAsset is null && runtimeInstalled)
-        {
-            foreach (var assetCandidate in assets.EnumerateArray())
-            {
-                if (assetCandidate.TryGetProperty("name", out var nameElement) &&
-                    string.Equals(nameElement.GetString(), AssetName, StringComparison.Ordinal))
-                {
-                    selectedAsset = assetCandidate;
-                    break;
-                }
-            }
-        }
+        EnsureDesktopRuntimeInstalled(DotNetRuntimeDetector.IsInstalled());
+        var selectedAsset = FindFrameworkDependentAsset(assets);
 
         if (selectedAsset is null)
         {
-            throw new InvalidDataException("У релізі не знайдено сумісний файл LISERDI Presence.");
+            throw new InvalidDataException(
+                "У релізі не знайдено компактний файл LISERDI-Presence-Net10.exe.");
         }
 
         var asset = selectedAsset.Value;
