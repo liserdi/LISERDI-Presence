@@ -21,6 +21,7 @@ namespace Liserdi.Presence.App;
 public partial class MainWindow : Window
 {
     private static readonly TimeSpan ReadyConfirmationDelay = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan FeedRefreshInterval = TimeSpan.FromMinutes(15);
     private readonly Aion2RuntimeService _runtime = new();
     private readonly IGameProcessDetector _gameDetector = new ProcessGameDetector();
     private readonly DiscordPresenceService _discord = new();
@@ -131,13 +132,13 @@ public partial class MainWindow : Window
             UpdateDataSyncLed();
 
             if (_lastCouponRefreshAttemptUtc is null
-                || DateTimeOffset.UtcNow - _lastCouponRefreshAttemptUtc >= TimeSpan.FromHours(1))
+                || DateTimeOffset.UtcNow - _lastCouponRefreshAttemptUtc >= FeedRefreshInterval)
             {
                 _ = RefreshCouponsAsync(forceRefresh: false);
             }
 
             if (_lastTwitchDropsRefreshAttemptUtc is null
-                || DateTimeOffset.UtcNow - _lastTwitchDropsRefreshAttemptUtc >= TimeSpan.FromHours(1))
+                || DateTimeOffset.UtcNow - _lastTwitchDropsRefreshAttemptUtc >= FeedRefreshInterval)
             {
                 _ = RefreshTwitchDropsAsync(forceRefresh: false);
             }
@@ -707,7 +708,7 @@ public partial class MainWindow : Window
         var now = DateTimeOffset.UtcNow;
         if (!forceRefresh
             && _lastCouponRefreshAttemptUtc is DateTimeOffset lastAttempt
-            && now - lastAttempt < TimeSpan.FromHours(1))
+            && now - lastAttempt < FeedRefreshInterval)
         {
             return;
         }
@@ -794,7 +795,7 @@ public partial class MainWindow : Window
         var now = DateTimeOffset.UtcNow;
         if (!forceRefresh
             && _lastTwitchDropsRefreshAttemptUtc is DateTimeOffset lastAttempt
-            && now - lastAttempt < TimeSpan.FromHours(1))
+            && now - lastAttempt < FeedRefreshInterval)
         {
             return;
         }
