@@ -1,5 +1,22 @@
 # LISERDI Presence — project log
 
+## Current verified status — 2027-01-02
+
+- Main source repository: `liserdi/LISERDI-Presence`, public, branch `main`.
+- Release/data repository: `liserdi/LISERDI-Presence-Releases`, public, branch `main`.
+- Latest application release: [v0.4.256](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.256), compact `LISERDI-Presence-Net10.exe`, 1,039,998 bytes. Requires .NET 10 Desktop Runtime x64.
+- Windows build #256 succeeded: Restore, Build, Test, compact publish and release publication. Test totals: Core 2, AION2 168, App 53; 223 passed, 0 failed, 0 skipped. SHA-256: `3e3519f2bb67b55cda2747c745bbb3ecac0da45c9f41348cbf0cb688dd07047c`.
+- Coupon monitor: every 30 minutes. Latest verified run #78 succeeded with 7 tests, 0 source errors, 3 confirmed active codes. No new code was found during that run.
+- Twitch Drops monitor: hourly. Latest verified run #83 succeeded with 8 tests, 4 sources checked, 0 source errors. It published two separate Global campaigns, each with all 7 reward tiers and official Steam Community links:
+  - `Holidays in Atreia — Season 2 Twitch Drops`: watch window ends 2027-01-06 07:59 UTC; claim deadline 2027-01-20 07:59 UTC.
+  - `Holiday Twitch Drops`: watch window begins 2026-12-30 17:00 UTC, ends 2027-01-06 07:59 UTC; claim deadline 2027-01-20 07:59 UTC.
+- Both monitors now rebuild and automatically publish the client JSON in `LISERDI-Presence-Releases/data/` using `PRESENCE_RELEASES_TOKEN`. Feed publication is independent of ChatGPT and of the user's computer. Community trackers remain discovery-only; unverified candidates are not published as active data.
+- App behavior: both feeds refresh at startup and every 15 minutes while the app is running. New coupon and Twitch Drops campaigns generate Windows tray notifications. Feed data changes do not require a new EXE.
+- Current client feeds: 3 coupon codes; 2 Twitch Drops campaigns.
+- The older baseline below is a historical snapshot and is superseded by this section.
+
+## Historical baseline snapshot
+
 ## Current baseline
 
 - Repository: `liserdi/LISERDI-Voice`, private, primary branch `main`.
