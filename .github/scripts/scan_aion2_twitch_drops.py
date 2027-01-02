@@ -218,7 +218,7 @@ def extract_rewards(contents, fallback_text=""):
         text = text[:min(table_endings)]
 
     watch_times = list(re.finditer(
-        r"(?i)(30\s*min|1\s*hr|2\s*hr|4\s*hr|6\s*hr|8\s*hr|10\s*hr)",
+        r"(?i)(30\s*(?:min|m)|1\s*hr|2\s*hr|4\s*hr|6\s*hr|8\s*hr|10\s*hr)",
         text,
     ))
     for index, time_match in enumerate(watch_times):
@@ -404,7 +404,8 @@ def build_feed(existing_feed, documents, now):
 
 def main():
     now = datetime.now(timezone.utc)
-    existing_feed = json.loads(fetch(FEED_URL))
+    cache_bust = int(now.timestamp() * 1000)
+    existing_feed = json.loads(fetch(FEED_URL + "?cache_bust=" + str(cache_bust)))
     sources = []
     errors = []
     documents = []
