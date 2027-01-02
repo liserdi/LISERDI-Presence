@@ -39,6 +39,9 @@ public partial class MainWindow : Window
     private bool _twitchDropsRefreshInProgress;
     private readonly HashSet<string> _knownCouponCodes = new(StringComparer.OrdinalIgnoreCase);
     private bool _hasLoadedCouponBaseline;
+    private readonly HashSet<string> _knownTwitchDropCampaignIds = new(StringComparer.OrdinalIgnoreCase);
+    private bool _hasLoadedTwitchDropsBaseline;
+    private bool _notificationOpensTwitchTab;
     private readonly CancellationTokenSource _lifetime = new();
     private readonly SemaphoreSlim _settingsSaveGate = new(1, 1);
     private readonly Forms.NotifyIcon _trayIcon;
@@ -243,7 +246,7 @@ public partial class MainWindow : Window
 
         icon.BalloonTipClicked += (_, _) => _ = Dispatcher.InvokeAsync(() =>
         {
-            MainTabs.SelectedItem = CouponsTab;
+            MainTabs.SelectedItem = _notificationOpensTwitchTab ? TwitchDropsTab : CouponsTab;
             RestoreFromTray();
         });
 
@@ -813,6 +816,7 @@ public partial class MainWindow : Window
             var visibleCampaigns = TwitchDropsFeedClient.GetVisibleCampaigns(
                 result.Feed,
                 refreshedAt);
+            NotifyAboutNewTwitchDrops(visibleCampaigns);
             var cards = visibleCampaigns
                 .Select(campaign => new TwitchDropCardViewModel(
                     campaign,
@@ -898,6 +902,7 @@ public partial class MainWindow : Window
 
             foreach (var code in newlyAdded)
             {
+                _notificationOpensTwitchTab = false;
                 _trayIcon.BalloonTipTitle = "Новий промокод AION 2";
                 _trayIcon.BalloonTipText = $"{code} · Натисни, щоб відкрити вкладку «Промокоди».";
                 _trayIcon.ShowBalloonTip(6000);
@@ -920,6 +925,78 @@ public partial class MainWindow : Window
             exception is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {
             // Coupon display must continue even when notification state cannot be persisted.
+        }
+    }
+
+
+    private void NotifyAboutNewTwitchDrops(IReadOnlyList<TwitchDropCampaign> campaigns)
+    {
+        var currentIds = campaigns
+            .Select(campaign => campaign.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var knownPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "LISERDI",
+            "Presence",
+            "known-twitch-drop-campaigns.json");
+
+        try
+        {
+            if (!_hasLoadedTwitchDropsBaseline)
+            {
+                if (File.Exists(knownPath))
+                {
+                    var savedIds = System.Text.Json.JsonSerializer.Deserialize<List<string>>(
+                        File.ReadAllText(knownPath));
+                    if (savedIds is not null)
+                    {
+                        _knownTwitchDropCampaignIds.UnionWith(savedIds);
+                    }
+                }
+                else
+                {
+                    // First install: don't announce campaigns already active at first launch.
+                    _knownTwitchDropCampaignIds.UnionWith(currentIds);
+                }
+
+                _hasLoadedTwitchDropsBaseline = true;
+            }
+
+            var newlyAdded = currentIds
+                .Except(_knownTwitchDropCampaignIds, StringComparer.OrdinalIgnoreCase)
+                .Select(id => campaigns.First(campaign =>
+                    string.Equals(campaign.Id, id, StringComparison.OrdinalIgnoreCase)))
+                .ToArray();
+
+            foreach (var campaign in newlyAdded)
+            {
+                _notificationOpensTwitchTab = true;
+                _trayIcon.BalloonTipTitle = "Нові Twitch Drops AION 2";
+                _trayIcon.BalloonTipText = $"{campaign.Title} · Натисни, щоб відкрити вкладку Twitch Drops.";
+                _trayIcon.ShowBalloonTip(6000);
+                _knownTwitchDropCampaignIds.Add(campaign.Id);
+            }
+
+            var directory = Path.GetDirectoryName(knownPath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            var temporaryPath = knownPath + ".tmp";
+            File.WriteAllText(
+                temporaryPath,
+                System.Text.Json.JsonSerializer.Serialize(
+                    _knownTwitchDropCampaignIds.OrderBy(id => id)));
+            File.Move(temporaryPath, knownPath, overwrite: true);
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or UnauthorizedAccessException
+                or System.Text.Json.JsonException)
+        {
+            // Twitch Drops cards remain available even if notification state cannot be persisted.
         }
     }
 
