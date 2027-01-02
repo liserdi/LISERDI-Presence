@@ -754,10 +754,13 @@ public partial class MainWindow : Window
             var updatedAt = result.Feed.UpdatedAtUtc
                 .ToLocalTime()
                 .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA"));
+            var checkedAt = result.Feed.CheckedAtUtc?
+                .ToLocalTime()
+                .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA")) ?? "невідомо";
 
             CouponFeedStatusText.Text = result.IsFromCache
-                ? $"Офлайн · показано збережений список від {updatedAt}. Перевір джерело перед використанням."
-                : $"Оновлено: {updatedAt} · активних кодів: {cards.Length}.";
+                ? $"Офлайн · показую список, змінений {updatedAt}. Сервер востаннє перевіряв джерела: {checkedAt}."
+                : $"Джерела перевірено сервером: {checkedAt} · активних кодів: {cards.Length}.";
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
@@ -833,10 +836,13 @@ public partial class MainWindow : Window
             var updatedAt = result.Feed.UpdatedAtUtc
                 .ToLocalTime()
                 .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA"));
+            var checkedAt = result.Feed.CheckedAtUtc?
+                .ToLocalTime()
+                .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA")) ?? "невідомо";
 
             TwitchDropsFeedStatusText.Text = result.IsFromCache
-                ? $"Офлайн · показано збережені дані від {updatedAt}. Перевір офіційну сторінку перед отриманням нагород."
-                : $"Оновлено: {updatedAt} · кампаній для показу: {cards.Length}.";
+                ? $"Офлайн · показую список, змінений {updatedAt}. Сервер востаннє перевіряв джерела: {checkedAt}."
+                : $"Джерела перевірено сервером: {checkedAt} · кампаній для показу: {cards.Length}.";
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested)
         {
