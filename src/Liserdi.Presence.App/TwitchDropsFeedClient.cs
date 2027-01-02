@@ -22,6 +22,7 @@ internal sealed class TwitchDropsFeedClient
     {
         "aion2.plaync.com",
         "store.steampowered.com",
+        "steamcommunity.com",
         "dropscope.games",
         "twitchdrops.app"
     };
