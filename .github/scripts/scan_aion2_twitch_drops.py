@@ -158,7 +158,7 @@ def parse_schedule(text):
 
 def parse_claim_deadline(text):
     matches = list(re.finditer(
-        r"(?i)(?:before|by)\s+([A-Z][a-z]+\s+\d{1,2},\s+\d{4})"
+        r"(?i)([A-Z][a-z]+\s+\d{1,2},\s+\d{4})"
         r"\s+at\s+(\d{1,2}:\d{2})\s+(CET|CEST)\b",
         text,
     ))
