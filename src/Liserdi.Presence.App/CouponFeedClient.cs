@@ -99,7 +99,8 @@ internal sealed class CouponFeedClient
         }
 
         if (feed.UpdatedAtUtc > DateTimeOffset.UtcNow.AddDays(1)
-            || feed.CheckedAtUtc > DateTimeOffset.UtcNow.AddDays(1))
+            || (feed.CheckedAtUtc is DateTimeOffset checkedAt
+                && checkedAt > DateTimeOffset.UtcNow.AddDays(1)))
         {
             throw new InvalidOperationException("Coupon feed timestamp is in the future.");
         }
