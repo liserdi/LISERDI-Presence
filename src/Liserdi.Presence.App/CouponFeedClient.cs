@@ -98,7 +98,8 @@ internal sealed class CouponFeedClient
             throw new InvalidOperationException("Coupon feed schema is invalid or unsupported.");
         }
 
-        if (feed.UpdatedAtUtc > DateTimeOffset.UtcNow.AddDays(1))
+        if (feed.UpdatedAtUtc > DateTimeOffset.UtcNow.AddDays(1)
+            || feed.CheckedAtUtc > DateTimeOffset.UtcNow.AddDays(1))
         {
             throw new InvalidOperationException("Coupon feed timestamp is in the future.");
         }
@@ -246,6 +247,9 @@ internal sealed class CouponFeedDocument
 
     [JsonPropertyName("updatedAtUtc")]
     public DateTimeOffset UpdatedAtUtc { get; set; }
+
+    [JsonPropertyName("checkedAtUtc")]
+    public DateTimeOffset? CheckedAtUtc { get; set; }
 
     [JsonPropertyName("codes")]
     public List<CouponFeedEntry>? Codes { get; set; } = [];
