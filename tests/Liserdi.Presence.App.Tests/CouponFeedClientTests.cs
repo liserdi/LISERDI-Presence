@@ -12,6 +12,7 @@ public sealed class CouponFeedClientTests
             {
               "schemaVersion": 1,
               "updatedAtUtc": "2026-12-15T00:00:00Z",
+              "checkedAtUtc": "2026-12-15T01:00:00Z",
               "codes": [
                 {
                   "code": "VALIDCODE",
@@ -57,6 +58,9 @@ public sealed class CouponFeedClientTests
             """;
 
         var feed = CouponFeedClient.ParseFeed(json);
+        Assert.Equal(
+            new DateTimeOffset(2026, 12, 15, 1, 0, 0, TimeSpan.Zero),
+            feed.CheckedAtUtc);
         var active = CouponFeedClient.GetConfirmedActiveCoupons(
             feed,
             new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.Zero));
