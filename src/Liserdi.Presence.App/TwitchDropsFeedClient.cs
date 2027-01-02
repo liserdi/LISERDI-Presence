@@ -112,7 +112,8 @@ internal sealed class TwitchDropsFeedClient
             throw new InvalidOperationException("Twitch Drops feed schema is invalid or unsupported.");
         }
 
-        if (feed.UpdatedAtUtc > DateTimeOffset.UtcNow.AddDays(1))
+        if (feed.UpdatedAtUtc > DateTimeOffset.UtcNow.AddDays(1)
+            || feed.CheckedAtUtc > DateTimeOffset.UtcNow.AddDays(1))
         {
             throw new InvalidOperationException("Twitch Drops feed timestamp is in the future.");
         }
@@ -328,6 +329,9 @@ internal sealed class TwitchDropsFeedDocument
 
     [JsonPropertyName("updatedAtUtc")]
     public DateTimeOffset UpdatedAtUtc { get; set; }
+
+    [JsonPropertyName("checkedAtUtc")]
+    public DateTimeOffset? CheckedAtUtc { get; set; }
 
     [JsonPropertyName("campaigns")]
     public List<TwitchDropCampaign>? Campaigns { get; set; } = [];
