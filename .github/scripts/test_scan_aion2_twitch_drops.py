@@ -1,54 +1,82 @@
 import json
 import unittest
+from datetime import datetime, timezone
 
 import scan_aion2_twitch_drops as scanner
 
 
 class TwitchDropsScannerTests(unittest.TestCase):
-    def test_extracts_current_twitch_drops_announcement_from_official_steam_api(self):
+    def test_parses_current_official_holiday_campaign_and_all_rewards(self):
+        contents = """
+        <p>Hello Daevas, we have prepared an extra set of Twitch Drops.</p>
+        <p>CET: December 30, 2026 (Wed) at 18:00 to January 6, 2027 (Wed) at 08:59</p>
+        <table>
+          <tr><th>Watch Time</th><th>Reward</th><th>Qty</th></tr>
+          <tr><td>30 min</td><td>Resurrection Spiritstone (Bound)</td><td>x15</td></tr>
+          <tr><td>1 hr</td><td>Mysterious Pet Chest (Bound)</td><td>x10</td></tr>
+          <tr><td>2 hr</td><td>Appearance Change Voucher (7 Days) (Bound)</td><td>x1</td></tr>
+          <tr><td>4 hr</td><td>Soul Codex: Reset (Bound)</td><td>x6</td></tr>
+          <tr><td>6 hr</td><td>Odyle Energy (Bound)</td><td>x6</td></tr>
+          <tr><td>8 hr</td><td>Lower Abyss Rift Stone (Bound)</td><td>x3</td></tr>
+          <tr><td>10 hr</td><td>Sync Stone (Bound)</td><td>x6</td></tr>
+        </table>
+        <p>Claim the Twitch Drops from your inventory before January 19, 2027 at 23:59 PST / January 20, 2027 at 08:59 CET.</p>
+        """
         payload = {
             "appnews": {
-                "newsitems": [
-                    {
-                        "title": "Twitch Drops",
-                        "url": "https://store.steampowered.com/news/app/3393110/view/675139239859455583",
-                        "contents": (
-                            "<p>Hello Daevas, with Season 2 you can earn in-game rewards "
-                            "by watching participating AION 2 Twitch streams.</p>"
-                            "<p>December 16, 2026 to January 5, 2027.</p>"
-                        ),
-                    },
-                    {
-                        "title": "December Patch Notes",
-                        "url": "https://store.steampowered.com/news/app/3393110/view/other",
-                        "contents": "General gameplay fixes and balance changes.",
-                    },
-                ]
+                "newsitems": [{
+                    "title": "Holiday Twitch Drops: December 30 to January 5 (PST)",
+                    "url": "https://store.steampowered.com/news/app/3393110/view/478108116433504540",
+                    "date": 1798665600,
+                    "contents": contents,
+                }, {
+                    "title": "December Patch Notes",
+                    "url": "https://store.steampowered.com/news/app/3393110/view/unrelated",
+                    "contents": "General gameplay fixes.",
+                }]
             }
         }
 
         documents = scanner.parse_steam_api_documents(json.dumps(payload))
-
         self.assertEqual(1, len(documents))
-        self.assertEqual("Twitch Drops", documents[0][0])
-        self.assertTrue(documents[0][1].endswith("675139239859455583"))
-        self.assertIn("AION 2 Twitch streams", documents[0][2])
-        self.assertIn("January 5, 2027", documents[0][2])
+        now = datetime(2027, 1, 2, 8, 0, tzinfo=timezone.utc)
+        campaign = scanner.campaign_from_document(documents[0], now)
 
-    def test_ignores_unrelated_steam_announcements(self):
-        payload = {
-            "appnews": {
-                "newsitems": [
-                    {
-                        "title": "December Patch Notes",
-                        "url": "https://store.steampowered.com/news/app/3393110/view/other",
-                        "contents": "General gameplay fixes and balance changes.",
-                    }
-                ]
-            }
+        self.assertIsNotNone(campaign)
+        self.assertEqual("aion2-twitch-478108116433504540", campaign["id"])
+        self.assertEqual("Global", campaign["region"])
+        self.assertEqual("2026-12-30T17:00:00Z", campaign["startsAtUtc"])
+        self.assertEqual("2027-01-06T07:59:00Z", campaign["endsAtUtc"])
+        self.assertEqual("2027-01-20T07:59:00Z", campaign["claimUntilUtc"])
+        self.assertEqual(7, len(campaign["rewards"]))
+        self.assertEqual(600, campaign["rewards"][-1]["watchMinutes"])
+        self.assertEqual("Mysterious Pet Chest (Bound)", campaign["rewards"][1]["name"])
+
+    def test_feed_preserves_claimable_campaign_and_removes_expired_campaign(self):
+        existing = {
+            "schemaVersion": 1,
+            "updatedAtUtc": "2026-12-28T00:00:00Z",
+            "campaigns": [
+                {
+                    "id": "old-expired",
+                    "startsAtUtc": "2026-11-01T00:00:00Z",
+                    "endsAtUtc": "2026-11-02T00:00:00Z",
+                    "claimUntilUtc": "2026-12-24T07:59:00Z",
+                },
+                {
+                    "id": "still-claimable",
+                    "startsAtUtc": "2026-12-16T17:00:00Z",
+                    "endsAtUtc": "2027-01-06T07:59:00Z",
+                    "claimUntilUtc": "2027-01-20T07:59:00Z",
+                },
+            ],
         }
+        now = datetime(2027, 1, 2, 8, 0, tzinfo=timezone.utc)
+        feed, discovered = scanner.build_feed(existing, [], now)
 
-        self.assertEqual([], scanner.parse_steam_api_documents(json.dumps(payload)))
+        self.assertEqual(["still-claimable"], [item["id"] for item in feed["campaigns"]])
+        self.assertEqual([], discovered)
+        self.assertEqual("2026-12-28T00:00:00Z", feed["updatedAtUtc"])
 
     def test_rejects_invalid_steam_news_response(self):
         with self.assertRaises(ValueError):
