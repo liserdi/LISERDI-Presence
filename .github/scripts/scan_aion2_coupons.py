@@ -268,6 +268,26 @@ def parse_expiry(text):
     return None, "До " + parsed_date.strftime("%d.%m.%Y")
 
 
+
+def coupon_expired(item, now):
+    expires_at = item.get("expiresAtUtc")
+    if expires_at:
+        expires = datetime.fromisoformat(expires_at.replace("Z", "+00:00"))
+        return expires <= now
+
+    # Some official notices specify expiration before maintenance on a date,
+    # without providing the maintenance time. Hide the code from that date
+    # rather than leaving it visible indefinitely.
+    label = item.get("expiryLabel") or ""
+    match = re.search(r"\\b(\\d{2})\\.(\\d{2})\\.(\\d{4})\\b", label)
+    if not match:
+        return False
+
+    day, month, year = (int(value) for value in match.groups())
+    cutoff = datetime(year, month, day, tzinfo=timezone(timedelta(hours=1)))
+    return cutoff.astimezone(timezone.utc) <= now
+
+
 def build_coupon_entry(document, code, now):
     if document["kind"] != "steam-api":
         return None
@@ -282,10 +302,15 @@ def build_coupon_entry(document, code, now):
     else:
         published = None
 
-    if expires_at:
-        if datetime.fromisoformat(expires_at.replace("Z", "+00:00")) <= now:
-            return None
-    elif published is None or now - published > timedelta(days=45):
+    if not expiry_label:
+        # Without an official validity boundary, keep the code as a review candidate.
+        return None
+    if coupon_expired({
+        "expiresAtUtc": expires_at,
+        "expiryLabel": expiry_label,
+    }, now):
+        return None
+    if expires_at is None and published is not None and now - published > timedelta(days=45):
         return None
 
     text_lower = document["text"].lower()
@@ -340,12 +365,9 @@ def build_feed(existing_feed, documents, now):
                 })
 
     for code, item in by_code.items():
-        expiry = item.get("expiresAtUtc")
-        if expiry:
-            parsed_expiry = datetime.fromisoformat(expiry.replace("Z", "+00:00"))
-            if parsed_expiry <= now:
-                item["status"] = "expired"
-                item["confirmedActive"] = False
+        if coupon_expired(item, now):
+            item["status"] = "expired"
+            item["confirmedActive"] = False
 
     ordered_codes = sorted(by_code.values(), key=lambda item: (
         0 if item.get("confirmedActive") and item.get("status") == "active" else 1,
