@@ -4,14 +4,15 @@
 
 - Main source repository: `liserdi/LISERDI-Presence`, public, branch `main`.
 - Release/data repository: `liserdi/LISERDI-Presence-Releases`, public, branch `main`.
-- Latest application release: [v0.4.256](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.256), compact `LISERDI-Presence-Net10.exe`, 1,039,998 bytes. Requires .NET 10 Desktop Runtime x64.
-- Windows build #256 succeeded: Restore, Build, Test, compact publish and release publication. Test totals: Core 2, AION2 168, App 53; 223 passed, 0 failed, 0 skipped. SHA-256: `3e3519f2bb67b55cda2747c745bbb3ecac0da45c9f41348cbf0cb688dd07047c`.
+- Latest application release: [v0.4.269](https://github.com/liserdi/LISERDI-Presence-Releases/releases/tag/v0.4.269), compact `LISERDI-Presence-Net10.exe`, 1,039,998 bytes. Requires .NET 10 Desktop Runtime x64.
+- Windows build #269 succeeded: Restore, Build, Test, compact publish and release publication. Test totals: Core 2, AION2 168, App 53; 223 passed, 0 failed, 0 skipped. SHA-256: `ff760385b0e0ef5e53172f1f599865edf9df2660ea016115608daf15bfce45f3`.
 - Coupon monitor: every 30 minutes. Latest verified run #78 succeeded with 7 tests, 0 source errors, 3 confirmed active codes. No new code was found during that run.
 - Twitch Drops monitor: hourly. Latest verified run #83 succeeded with 8 tests, 4 sources checked, 0 source errors. It published two separate Global campaigns, each with all 7 reward tiers and official Steam Community links:
   - `Holidays in Atreia — Season 2 Twitch Drops`: watch window ends 2027-01-06 07:59 UTC; claim deadline 2027-01-20 07:59 UTC.
   - `Holiday Twitch Drops`: watch window begins 2026-12-30 17:00 UTC, ends 2027-01-06 07:59 UTC; claim deadline 2027-01-20 07:59 UTC.
 - Both monitors now rebuild and automatically publish the client JSON in `LISERDI-Presence-Releases/data/` using `PRESENCE_RELEASES_TOKEN`. Feed publication is independent of ChatGPT and of the user's computer. Community trackers remain discovery-only; unverified candidates are not published as active data.
 - App behavior: both feeds refresh at startup and every 15 minutes while the app is running. New coupon and Twitch Drops campaigns generate Windows tray notifications. Feed data changes do not require a new EXE.
+- Both JSON feeds now expose a separate `checkedAtUtc` timestamp, advanced once per hour even when the list content is unchanged. The app displays this as "Джерела перевірено сервером" separately from the last content update. Twitch run #86 verified this behavior: 9 tests passed, 4 sources checked, 0 errors; checkedAtUtc was published at 2027-01-02T07:41:58Z.
 - Current client feeds: 3 coupon codes; 2 Twitch Drops campaigns.
 - The older baseline below is a historical snapshot and is superseded by this section.
 
