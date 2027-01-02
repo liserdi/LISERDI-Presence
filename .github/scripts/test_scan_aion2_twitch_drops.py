@@ -131,6 +131,61 @@ class TwitchDropsScannerTests(unittest.TestCase):
         self.assertEqual(7, len(campaign["rewards"]))
         self.assertEqual("Mysterious Pet Chest (Bound)", campaign["rewards"][1]["name"])
 
+
+    def test_canonicalizes_official_steam_community_announcement_url(self):
+        url = (
+            "https://steamstore-a.akamaihd.net/news/externalpost/"
+            "steam_community_announcements/1852363463777124"
+        )
+        self.assertEqual(
+            "https://steamcommunity.com/games/3393110/announcements/detail/1852363463777124",
+            scanner.canonical_steam_url(url),
+        )
+
+    def test_build_feed_deduplicates_same_campaign_from_steam_feeds(self):
+        primary = {
+            "id": "known-season-campaign",
+            "title": "Holidays in Atreia — Season 2 Twitch Drops",
+            "campaignType": "watch",
+            "startsAtUtc": "2026-12-16T17:00:00Z",
+            "endsAtUtc": "2027-01-06T07:59:00Z",
+            "claimUntilUtc": "2027-01-20T07:59:00Z",
+            "rewards": [
+                {"name": "Resurrection Spiritstone (Bound)", "quantity": "×15", "watchMinutes": 30},
+                {"name": "Customization Voucher (Bound)", "quantity": "×3", "watchMinutes": 60},
+                {"name": "Appearance Change Voucher (7 Days) (Bound)", "quantity": "×1", "watchMinutes": 120},
+                {"name": "Soul Codex: Reset (Bound)", "quantity": "×6", "watchMinutes": 240},
+                {"name": "Odyle Energy (Bound)", "quantity": "×8", "watchMinutes": 360},
+                {"name": "Sync Stone (Bound)", "quantity": "×3", "watchMinutes": 480},
+                {"name": "Frosty Snowman (Shoulder)", "quantity": "×1", "watchMinutes": 600},
+            ],
+            "verifiedAtUtc": "2026-12-28T00:00:00Z",
+            "sourceUrl": "https://store.steampowered.com/news/app/3393110/view/675139239859455583",
+        }
+        duplicate = {
+            **primary,
+            "id": "duplicate-externalpost",
+            "title": "Twitch Drops",
+            "rewards": primary["rewards"][1:],
+            "sourceUrl": (
+                "https://steamcommunity.com/games/3393110/announcements/detail/1852363463724707"
+            ),
+        }
+        now = datetime(2027, 1, 2, 8, 0, tzinfo=timezone.utc)
+
+        feed, discovered = scanner.build_feed(
+            {
+                "schemaVersion": 1,
+                "updatedAtUtc": "2026-12-28T00:00:00Z",
+                "campaigns": [primary, duplicate],
+            },
+            [],
+            now,
+        )
+
+        self.assertEqual(["known-season-campaign"], [item["id"] for item in feed["campaigns"]])
+        self.assertEqual([], discovered)
+
     def test_rejects_invalid_steam_news_response(self):
         with self.assertRaises(ValueError):
             scanner.parse_steam_api_documents(json.dumps({"appnews": {"newsitems": "invalid"}}))
