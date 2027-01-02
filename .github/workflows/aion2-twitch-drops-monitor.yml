@@ -10,13 +10,14 @@ on:
       - ".github/workflows/aion2-twitch-drops-monitor.yml"
       - ".github/scripts/scan_aion2_twitch_drops.py"
       - ".github/scripts/test_scan_aion2_twitch_drops.py"
+      - ".github/scripts/publish_aion2_feed.py"
 
 permissions:
   contents: read
   issues: write
 
 concurrency:
-  group: aion2-twitch-drops-monitor
+  group: aion2-live-feed-publish
   cancel-in-progress: false
 
 jobs:
@@ -29,9 +30,17 @@ jobs:
       - name: Test Twitch Drops scanner
         run: python3 -m unittest discover -s .github/scripts -p 'test_scan_aion2_twitch_drops.py' -v
 
-      - name: Check official announcements and discovery trackers
+      - name: Discover official campaigns and rebuild the client feed
         id: scan
         run: python3 .github/scripts/scan_aion2_twitch_drops.py
+
+      - name: Publish updated campaign feed to LISERDI Presence
+        env:
+          PRESENCE_RELEASES_TOKEN: ${{ secrets.PRESENCE_RELEASES_TOKEN }}
+        run: >-
+          python3 .github/scripts/publish_aion2_feed.py
+          --file twitch-drops-feed.json
+          --path data/aion2-twitch-drops.json
 
       - name: Update the rolling source review issue
         uses: actions/github-script@v7
@@ -52,9 +61,12 @@ jobs:
             ].filter(Boolean).join('\n'));
 
             const body = [
-              'Це службовий знімок джерел AION 2 Twitch Drops. Він не публікує дані автоматично у клієнтський фід.',
-              'Офіційні анонси NCSOFT/Steam мають пріоритет. DropScope і TwitchDrops.app використовуються лише для виявлення кампаній та пропусків.',
-              'Перед оновленням data/aion2-twitch-drops.json вручну підтверди назву, тип нагороди, регіон, вікна перегляду та дедлайн отримання.',
+              'Автоматичний звіт моніторингу Twitch Drops AION 2.',
+              'Офіційні анонси Steam/NCSOFT автоматично перетворюються на клієнтський JSON-фід після перевірки структури дат і нагород.',
+              'Незалежні трекери використовуються лише для виявлення можливих пропусків і не є підставою для публікації кампанії.',
+              '',
+              'Перевірено: ' + data.checkedAtUtc,
+              'Автоматично додані або змінені кампанії: ' + (data.publishedCampaignIds.length ? data.publishedCampaignIds.join(', ') : 'немає'),
               '',
               ...rows,
               '',
@@ -72,12 +84,7 @@ jobs:
             const existing = issues.data.find(issue => issue.title === title);
 
             if (!existing) {
-              await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title,
-                body
-              });
+              await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body });
             } else if (existing.body !== body || existing.state !== 'open') {
               await github.rest.issues.update({
                 owner: context.repo.owner,
