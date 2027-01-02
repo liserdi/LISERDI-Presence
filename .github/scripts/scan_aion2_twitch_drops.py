@@ -333,6 +333,24 @@ def is_still_relevant(campaign, now):
     return ends is None and claim_until is None
 
 
+def checked_at_for_feed(existing_feed, now):
+    previous = existing_feed.get("checkedAtUtc")
+    if previous:
+        try:
+            previous_time = datetime.fromisoformat(previous.replace("Z", "+00:00"))
+            previous_bucket = previous_time.astimezone(timezone.utc).replace(
+                minute=0, second=0, microsecond=0
+            )
+            current_bucket = now.astimezone(timezone.utc).replace(
+                minute=0, second=0, microsecond=0
+            )
+            if previous_bucket == current_bucket:
+                return previous
+        except (TypeError, ValueError):
+            pass
+    return now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 def build_feed(existing_feed, documents, now):
     # Keep one best record when Steam publishes the same reward track through
     # both the app news feed and the community announcement feed.
@@ -387,6 +405,7 @@ def build_feed(existing_feed, documents, now):
     updated = {
         "schemaVersion": 1,
         "updatedAtUtc": existing_feed.get("updatedAtUtc", now.isoformat().replace("+00:00", "Z")),
+        "checkedAtUtc": checked_at_for_feed(existing_feed, now),
         "campaigns": sorted(campaigns.values(), key=lambda item: (
             item.get("startsAtUtc") or "",
             item.get("id") or "",
