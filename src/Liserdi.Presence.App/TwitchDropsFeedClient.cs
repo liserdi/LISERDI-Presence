@@ -113,7 +113,8 @@ internal sealed class TwitchDropsFeedClient
         }
 
         if (feed.UpdatedAtUtc > DateTimeOffset.UtcNow.AddDays(1)
-            || feed.CheckedAtUtc > DateTimeOffset.UtcNow.AddDays(1))
+            || (feed.CheckedAtUtc is DateTimeOffset checkedAt
+                && checkedAt > DateTimeOffset.UtcNow.AddDays(1)))
         {
             throw new InvalidOperationException("Twitch Drops feed timestamp is in the future.");
         }
