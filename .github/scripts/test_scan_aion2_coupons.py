@@ -136,6 +136,24 @@ class CouponScannerTests(unittest.TestCase):
         self.assertEqual(["NOEXPIRY123"], list(candidates))
         self.assertEqual([], feed["codes"])
 
+
+    def test_checked_timestamp_advances_once_per_hour_without_changing_data_timestamp(self):
+        existing = {
+            "schemaVersion": 1,
+            "updatedAtUtc": "2026-12-28T00:00:00Z",
+            "checkedAtUtc": "2027-01-02T07:12:00Z",
+            "codes": [],
+        }
+        within_same_hour = datetime(2027, 1, 2, 7, 50, tzinfo=timezone.utc)
+        next_hour = datetime(2027, 1, 2, 8, 2, tzinfo=timezone.utc)
+
+        same_hour_feed, _, _ = scanner.build_feed(existing, [], within_same_hour)
+        next_hour_feed, _, _ = scanner.build_feed(existing, [], next_hour)
+
+        self.assertEqual("2027-01-02T07:12:00Z", same_hour_feed["checkedAtUtc"])
+        self.assertEqual("2027-01-02T08:02:00Z", next_hour_feed["checkedAtUtc"])
+        self.assertEqual("2026-12-28T00:00:00Z", next_hour_feed["updatedAtUtc"])
+
     def test_rejects_invalid_steam_news_response(self):
         with self.assertRaises(ValueError):
             scanner.parse_steam_api_documents(json.dumps({"appnews": {"newsitems": "invalid"}}))
