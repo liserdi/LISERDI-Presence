@@ -279,7 +279,7 @@ def coupon_expired(item, now):
     # without providing the maintenance time. Hide the code from that date
     # rather than leaving it visible indefinitely.
     label = item.get("expiryLabel") or ""
-    match = re.search(r"\\b(\\d{2})\\.(\\d{2})\\.(\\d{4})\\b", label)
+    match = re.search(r"\b(\d{2})\.(\d{2})\.(\d{4})\b", label)
     if not match:
         return False
 
