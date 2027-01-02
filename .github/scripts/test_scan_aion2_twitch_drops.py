@@ -78,6 +78,28 @@ class TwitchDropsScannerTests(unittest.TestCase):
         self.assertEqual([], discovered)
         self.assertEqual("2027-01-02T08:00:00Z", feed["updatedAtUtc"])
 
+
+    def test_extracts_rewards_from_flattened_steam_bbcode_table(self):
+        text = (
+            "Watch TimeRewardQty30 minResurrection Spiritstone (Bound)x15"
+            "1 hrMysterious Pet Chest (Bound)x10"
+            "2 hrAppearance Change Voucher (7 Days) (Bound)x1"
+            "4 hrSoul Codex: Reset (Bound)x6"
+            "6 hrOdyle Energy (Bound)x6"
+            "8 hrLower Abyss Rift Stone (Bound)x3"
+            "10 hrSync Stone (Bound)x6 Check out our Twitch Drops FAQ"
+        )
+
+        rewards = scanner.extract_rewards("", text)
+
+        self.assertEqual(7, len(rewards))
+        self.assertEqual(30, rewards[0]["watchMinutes"])
+        self.assertEqual(60, rewards[1]["watchMinutes"])
+        self.assertEqual("Mysterious Pet Chest (Bound)", rewards[1]["name"])
+        self.assertEqual("Appearance Change Voucher (7 Days) (Bound)", rewards[2]["name"])
+        self.assertEqual(600, rewards[-1]["watchMinutes"])
+        self.assertEqual("×6", rewards[-1]["quantity"])
+
     def test_rejects_invalid_steam_news_response(self):
         with self.assertRaises(ValueError):
             scanner.parse_steam_api_documents(json.dumps({"appnews": {"newsitems": "invalid"}}))
