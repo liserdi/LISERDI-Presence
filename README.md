@@ -33,7 +33,7 @@ The application has four tabs:
 
 Coupon and Twitch Drops data are monitored independently by scheduled GitHub Actions, not by ChatGPT or by the user's PC. The coupon monitor checks every 30 minutes; the Twitch Drops monitor checks hourly. They read official AION 2 / Steam announcements, rebuild the public JSON feeds in the releases repository, and publish confirmed changes automatically. Independent community trackers are used only to flag possible missing information; they cannot publish unconfirmed entries into the client feeds. A coupon without an explicit official validity boundary remains a review candidate rather than being shown as confirmed active.
 
-While the app is running, it checks both feeds on startup and every 15 minutes. These feed changes do not require a new app release. A validated local cache is used when the feeds are temporarily unavailable. New coupons and new Twitch Drops campaigns trigger a Windows notification; clicking it opens the matching tab.
+While the app is running, it checks both feeds on startup and every 15 minutes. Each feed also carries a separate hourly server-check timestamp, so the app can distinguish "last checked" from "last data change" when no new offers are found. These feed changes do not require a new app release. A validated local cache is used when the feeds are temporarily unavailable. New coupons and new Twitch Drops campaigns trigger a Windows notification; clicking it opens the matching tab.
 
 The status indicators confirm the AION 2 process and the Discord IPC connection only after each has remained stable for several seconds. Technical capture/API details stay in the separate Diagnostics tab.
 
