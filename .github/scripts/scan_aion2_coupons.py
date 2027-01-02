@@ -368,7 +368,8 @@ def build_feed(existing_feed, documents, now):
 
 def main():
     now = datetime.now(timezone.utc)
-    existing_feed = json.loads(fetch(FEED_URL))
+    cache_bust = int(now.timestamp() * 1000)
+    existing_feed = json.loads(fetch(FEED_URL + "?cache_bust=" + str(cache_bust)))
     documents = []
     errors = []
 
