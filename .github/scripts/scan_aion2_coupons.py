@@ -332,6 +332,24 @@ def build_coupon_entry(document, code, now):
     }
 
 
+def checked_at_for_feed(existing_feed, now):
+    previous = existing_feed.get("checkedAtUtc")
+    if previous:
+        try:
+            previous_time = datetime.fromisoformat(previous.replace("Z", "+00:00"))
+            previous_bucket = previous_time.astimezone(timezone.utc).replace(
+                minute=0, second=0, microsecond=0
+            )
+            current_bucket = now.astimezone(timezone.utc).replace(
+                minute=0, second=0, microsecond=0
+            )
+            if previous_bucket == current_bucket:
+                return previous
+        except (TypeError, ValueError):
+            pass
+    return now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 def build_feed(existing_feed, documents, now):
     original_codes = json.loads(json.dumps(existing_feed.get("codes", [])))
     codes = existing_feed.get("codes", [])
@@ -376,6 +394,7 @@ def build_feed(existing_feed, documents, now):
     feed = {
         "schemaVersion": 1,
         "updatedAtUtc": existing_feed.get("updatedAtUtc", now.isoformat().replace("+00:00", "Z")),
+        "checkedAtUtc": checked_at_for_feed(existing_feed, now),
         "codes": ordered_codes,
     }
     old_comparable = {
