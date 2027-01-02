@@ -282,10 +282,13 @@ def campaign_from_document(document, now):
         return None
 
     canonical_url = canonical_steam_url(document["url"])
-    url_match = re.search(r"/(\d+)(?:[/?#]|$)", document["url"])
-    stable_id = url_match.group(1) if url_match else hashlib.sha256(
-        document["url"].encode("utf-8")
-    ).hexdigest()[:16]
+    url_match = re.search(r"/view/(\d+)", document["url"])
+    numeric_ids = re.findall(r"/(\d+)(?:[/?#]|$)", document["url"])
+    stable_id = (
+        url_match.group(1) if url_match
+        else numeric_ids[-1] if numeric_ids
+        else hashlib.sha256(document["url"].encode("utf-8")).hexdigest()[:16]
+    )
     title = document["title"].strip()
     title = re.sub(r"^\[Notice\]\s*", "", title, flags=re.IGNORECASE)
     return {
