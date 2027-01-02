@@ -235,7 +235,8 @@ def extract_rewards(contents, fallback_text=""):
             "name": name,
             "quantity": "×" + quantity_match.group(1),
             "watchMinutes": minutes,
-        })    return rewards
+        })
+    return rewards
 
 def campaign_from_document(document, now):
     starts_at, ends_at = parse_schedule(document["text"])
