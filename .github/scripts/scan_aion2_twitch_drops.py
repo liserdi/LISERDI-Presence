@@ -217,21 +217,25 @@ def extract_rewards(contents, fallback_text=""):
     if table_endings:
         text = text[:min(table_endings)]
 
-    reward_rows = re.finditer(
-        r"(?i)(\d+\s*(?:min|m|hr|h))(.*?)(?:x|×)\s*(\d+)(?=\s*\d+\s*(?:min|m|hr|h)|\s*$)",
+    watch_times = list(re.finditer(
+        r"(?i)(30\s*min|1\s*hr|2\s*hr|4\s*hr|6\s*hr|8\s*hr|10\s*hr)",
         text,
-    )
-    for match in reward_rows:
-        minutes = parse_watch_minutes(match.group(1))
-        name = SPACE.sub(" ", match.group(2)).strip(" |\t\r\n")
+    ))
+    for index, time_match in enumerate(watch_times):
+        segment_end = watch_times[index + 1].start() if index + 1 < len(watch_times) else len(text)
+        segment = text[time_match.end():segment_end]
+        quantity_match = re.search(r"(?i)(?:x|×)(\d+?)\s*$", segment)
+        if not quantity_match:
+            continue
+        minutes = parse_watch_minutes(time_match.group(1))
+        name = SPACE.sub(" ", segment[:quantity_match.start()]).strip(" |\t\r\n")
         if minutes is None or not name:
             continue
         rewards.append({
             "name": name,
-            "quantity": "×" + match.group(3),
+            "quantity": "×" + quantity_match.group(1),
             "watchMinutes": minutes,
-        })
-    return rewards
+        })    return rewards
 
 def campaign_from_document(document, now):
     starts_at, ends_at = parse_schedule(document["text"])
