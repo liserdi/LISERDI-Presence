@@ -754,8 +754,7 @@ public partial class MainWindow : Window
             var updatedAt = result.Feed.UpdatedAtUtc
                 .ToLocalTime()
                 .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA"));
-            var checkedAt = result.Feed.CheckedAtUtc?
-                .ToLocalTime()
+            var checkedAt = result.Feed.CheckedAtUtc?.ToLocalTime()
                 .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA")) ?? "невідомо";
 
             CouponFeedStatusText.Text = result.IsFromCache
@@ -836,8 +835,7 @@ public partial class MainWindow : Window
             var updatedAt = result.Feed.UpdatedAtUtc
                 .ToLocalTime()
                 .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA"));
-            var checkedAt = result.Feed.CheckedAtUtc?
-                .ToLocalTime()
+            var checkedAt = result.Feed.CheckedAtUtc?.ToLocalTime()
                 .ToString("dd.MM.yyyy HH:mm", CultureInfo.GetCultureInfo("uk-UA")) ?? "невідомо";
 
             TwitchDropsFeedStatusText.Text = result.IsFromCache
