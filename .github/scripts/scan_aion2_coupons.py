@@ -308,6 +308,7 @@ def build_coupon_entry(document, code, now):
 
 
 def build_feed(existing_feed, documents, now):
+    original_codes = json.loads(json.dumps(existing_feed.get("codes", [])))
     codes = existing_feed.get("codes", [])
     by_code = {
         str(item.get("code", "")).upper(): item
@@ -357,7 +358,7 @@ def build_feed(existing_feed, documents, now):
     }
     old_comparable = {
         "schemaVersion": existing_feed.get("schemaVersion", 1),
-        "codes": existing_feed.get("codes", []),
+        "codes": original_codes,
     }
     new_comparable = {"schemaVersion": 1, "codes": ordered_codes}
     if old_comparable != new_comparable:
