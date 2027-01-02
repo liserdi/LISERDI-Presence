@@ -100,6 +100,37 @@ class TwitchDropsScannerTests(unittest.TestCase):
         self.assertEqual(600, rewards[-1]["watchMinutes"])
         self.assertEqual("×6", rewards[-1]["quantity"])
 
+
+    def test_builds_campaign_from_real_steam_flattened_announcement_shape(self):
+        document = {
+            "title": "Holiday Twitch Drops: December 30 to January 5 (PST)",
+            "url": "https://store.steampowered.com/news/app/3393110/view/478108116433504540",
+            "text": (
+                "Holiday Twitch Drops Hello Daevas CET: December 30, 2026 (Wed) at 18:00 "
+                "to January 6, 2027 (Wed) at 08:59 Watch TimeRewardQty "
+                "30 minResurrection Spiritstone (Bound)x15 "
+                "1 hrMysterious Pet Chest (Bound)x10 "
+                "2 hrAppearance Change Voucher (7 Days) (Bound)x1 "
+                "4 hrSoul Codex: Reset (Bound)x6 "
+                "6 hrOdyle Energy (Bound)x6 "
+                "8 hrLower Abyss Rift Stone (Bound)x3 "
+                "10 hrSync Stone (Bound)x6 Check out our Twitch Drops FAQ "
+                "Claim the Twitch Drops from your inventory before January 19, 2027 "
+                "at 23:59 PST / January 20, 2027 at 08:59 CET"
+            ),
+            "html": "",
+        }
+        now = datetime(2027, 1, 2, 8, 0, tzinfo=timezone.utc)
+
+        campaign = scanner.campaign_from_document(document, now)
+
+        self.assertIsNotNone(campaign)
+        self.assertEqual("2026-12-30T17:00:00Z", campaign["startsAtUtc"])
+        self.assertEqual("2027-01-06T07:59:00Z", campaign["endsAtUtc"])
+        self.assertEqual("2027-01-20T07:59:00Z", campaign["claimUntilUtc"])
+        self.assertEqual(7, len(campaign["rewards"]))
+        self.assertEqual("Mysterious Pet Chest (Bound)", campaign["rewards"][1]["name"])
+
     def test_rejects_invalid_steam_news_response(self):
         with self.assertRaises(ValueError):
             scanner.parse_steam_api_documents(json.dumps({"appnews": {"newsitems": "invalid"}}))
