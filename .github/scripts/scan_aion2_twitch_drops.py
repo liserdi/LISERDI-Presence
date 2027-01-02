@@ -217,7 +217,7 @@ def extract_rewards(contents, fallback_text=""):
     if table_endings:
         text = text[:min(table_endings)]
 
-    time_matches = list(re.finditer(r"(?i)\b(\d+\s*(?:min|m|hr|h))", text))
+    time_matches = list(re.finditer(r"(?i)(\d+\s*(?:min|m|hr|h))", text))
     for index, match in enumerate(time_matches):
         segment_end = time_matches[index + 1].start() if index + 1 < len(time_matches) else len(text)
         segment = text[match.end():segment_end].strip()
