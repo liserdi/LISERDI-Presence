@@ -238,6 +238,42 @@ def extract_rewards(contents, fallback_text=""):
         })
     return rewards
 
+def canonical_steam_url(value):
+    if value.startswith("https://store.steampowered.com/"):
+        return value
+    match = re.search(r"/(\\d+)(?:[/?#]|$)", value)
+    if match:
+        return (
+            "https://steamcommunity.com/games/3393110/announcements/detail/"
+            + match.group(1)
+        )
+    return value
+
+
+def rewards_overlap(left, right):
+    left_rewards = {
+        (reward.get("watchMinutes"), SPACE.sub(" ", reward.get("name", "")).lower())
+        for reward in left.get("rewards", [])
+        if isinstance(reward, dict)
+    }
+    right_rewards = {
+        (reward.get("watchMinutes"), SPACE.sub(" ", reward.get("name", "")).lower())
+        for reward in right.get("rewards", [])
+        if isinstance(reward, dict)
+    }
+    return len(left_rewards & right_rewards)
+
+
+def same_campaign(left, right):
+    return (
+        left.get("campaignType") == right.get("campaignType") == "watch"
+        and left.get("startsAtUtc") == right.get("startsAtUtc")
+        and left.get("endsAtUtc") == right.get("endsAtUtc")
+        and left.get("claimUntilUtc") == right.get("claimUntilUtc")
+        and rewards_overlap(left, right) >= 4
+    )
+
+
 def campaign_from_document(document, now):
     starts_at, ends_at = parse_schedule(document["text"])
     claim_until = parse_claim_deadline(document["text"])
@@ -269,7 +305,7 @@ def campaign_from_document(document, now):
         "verifiedAtUtc": now.isoformat().replace("+00:00", "Z"),
         "rewards": rewards,
         "sourceName": "Steam · офіційне оголошення AION 2",
-        "sourceUrl": document["url"],
+        "sourceUrl": canonical_url,
         "officialUrl": OFFICIAL_DROPS_URL,
     }
 
@@ -292,18 +328,35 @@ def is_still_relevant(campaign, now):
 
 
 def build_feed(existing_feed, documents, now):
-    existing_campaigns = existing_feed.get("campaigns", [])
-    campaigns = {
-        campaign.get("id"): campaign
-        for campaign in existing_campaigns
-        if isinstance(campaign, dict) and campaign.get("id") and is_still_relevant(campaign, now)
-    }
+    # Keep one best record when Steam publishes the same reward track through
+    # both the app news feed and the community announcement feed.
+    existing_campaigns = [
+        campaign for campaign in existing_feed.get("campaigns", [])
+        if isinstance(campaign, dict)
+        and campaign.get("id")
+        and is_still_relevant(campaign, now)
+    ]
+    existing_campaigns.sort(
+        key=lambda item: (
+            len(item.get("rewards", [])),
+            item.get("sourceUrl", "").startswith("https://store.steampowered.com/"),
+            item.get("sourceUrl", "").startswith("https://steamcommunity.com/"),
+        ),
+        reverse=True,
+    )
+
+    campaigns = {}
+    for campaign in existing_campaigns:
+        if any(same_campaign(campaign, saved) for saved in campaigns.values()):
+            continue
+        campaigns[campaign["id"]] = campaign
 
     discovered = []
     for document in documents:
         campaign = campaign_from_document(document, now)
         if campaign is None:
             continue
+
         existing = campaigns.get(campaign["id"])
         if existing:
             comparable_old = dict(existing)
@@ -313,9 +366,17 @@ def build_feed(existing_feed, documents, now):
             if comparable_old != comparable_new:
                 campaigns[campaign["id"]] = campaign
                 discovered.append(campaign["id"])
-        else:
-            campaigns[campaign["id"]] = campaign
-            discovered.append(campaign["id"])
+            continue
+
+        duplicate_id = next((
+            campaign_id for campaign_id, saved in campaigns.items()
+            if same_campaign(campaign, saved)
+        ), None)
+        if duplicate_id is not None:
+            del campaigns[duplicate_id]
+
+        campaigns[campaign["id"]] = campaign
+        discovered.append(campaign["id"])
 
     updated = {
         "schemaVersion": 1,
@@ -336,7 +397,6 @@ def build_feed(existing_feed, documents, now):
     if old_comparable != new_comparable:
         updated["updatedAtUtc"] = now.isoformat().replace("+00:00", "Z")
     return updated, discovered
-
 
 def main():
     now = datetime.now(timezone.utc)
