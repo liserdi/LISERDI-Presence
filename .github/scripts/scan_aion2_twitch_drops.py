@@ -241,7 +241,7 @@ def extract_rewards(contents, fallback_text=""):
 def canonical_steam_url(value):
     if value.startswith("https://store.steampowered.com/"):
         return value
-    match = re.search(r"/(\\d+)(?:[/?#]|$)", value)
+    match = re.search(r"/(\d+)(?:[/?#]|$)", value)
     if match:
         return (
             "https://steamcommunity.com/games/3393110/announcements/detail/"
@@ -281,7 +281,8 @@ def campaign_from_document(document, now):
     if starts_at is None or ends_at is None or claim_until is None or not rewards:
         return None
 
-    url_match = re.search(r"/view/(\d+)", document["url"])
+    canonical_url = canonical_steam_url(document["url"])
+    url_match = re.search(r"/(\d+)(?:[/?#]|$)", document["url"])
     stable_id = url_match.group(1) if url_match else hashlib.sha256(
         document["url"].encode("utf-8")
     ).hexdigest()[:16]
