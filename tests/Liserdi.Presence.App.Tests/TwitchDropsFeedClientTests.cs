@@ -12,6 +12,7 @@ public sealed class TwitchDropsFeedClientTests
             {
               "schemaVersion": 1,
               "updatedAtUtc": "2026-12-15T18:23:00Z",
+              "checkedAtUtc": "2026-12-15T19:00:00Z",
               "campaigns": [
                 {
                   "id": "badge-campaign",
@@ -75,6 +76,9 @@ public sealed class TwitchDropsFeedClientTests
             """;
 
         var feed = TwitchDropsFeedClient.ParseFeed(json);
+        Assert.Equal(
+            new DateTimeOffset(2026, 12, 15, 19, 0, 0, TimeSpan.Zero),
+            feed.CheckedAtUtc);
         var now = new DateTimeOffset(2026, 12, 15, 18, 30, 0, TimeSpan.Zero);
         var visible = TwitchDropsFeedClient.GetVisibleCampaigns(feed, now);
 
