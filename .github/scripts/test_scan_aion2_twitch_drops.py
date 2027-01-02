@@ -186,6 +186,16 @@ class TwitchDropsScannerTests(unittest.TestCase):
         self.assertEqual(["known-season-campaign"], [item["id"] for item in feed["campaigns"]])
         self.assertEqual([], discovered)
 
+
+    def test_parses_short_30m_reward_threshold(self):
+        text = "Watch TimeRewardQty30 mResurrection Spiritstone (Bound)x151 hrNext Reward (Bound)x1"
+        rewards = scanner.extract_rewards("", text)
+
+        self.assertEqual(2, len(rewards))
+        self.assertEqual(30, rewards[0]["watchMinutes"])
+        self.assertEqual("×15", rewards[0]["quantity"])
+        self.assertEqual(60, rewards[1]["watchMinutes"])
+
     def test_rejects_invalid_steam_news_response(self):
         with self.assertRaises(ValueError):
             scanner.parse_steam_api_documents(json.dumps({"appnews": {"newsitems": "invalid"}}))
