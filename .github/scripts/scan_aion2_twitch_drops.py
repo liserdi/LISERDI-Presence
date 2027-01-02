@@ -291,6 +291,8 @@ def campaign_from_document(document, now):
     )
     title = document["title"].strip()
     title = re.sub(r"^\[Notice\]\s*", "", title, flags=re.IGNORECASE)
+    if title.lower() == "twitch drops" and "season 2" in document["text"].lower():
+        title = "Holidays in Atreia — Season 2 Twitch Drops"
     return {
         "id": "aion2-twitch-" + stable_id,
         "title": title[:120],
