@@ -152,6 +152,45 @@ public sealed class TwitchDropsFeedClientTests
         Assert.Empty(feed.Campaigns!);
     }
 
+
+    [Fact]
+    public void ParseFeedAcceptsCanonicalSteamCommunityAnnouncementSource()
+    {
+        const string json = """
+            {
+              "schemaVersion": 1,
+              "updatedAtUtc": "2027-01-02T08:00:00Z",
+              "campaigns": [
+                {
+                  "id": "aion2-twitch-1852363463777124",
+                  "title": "Holiday Twitch Drops",
+                  "campaignType": "watch",
+                  "region": "Global",
+                  "description": "Official AION 2 Twitch Drops campaign.",
+                  "startsAtUtc": "2026-12-30T17:00:00Z",
+                  "endsAtUtc": "2027-01-06T07:59:00Z",
+                  "claimUntilUtc": "2027-01-20T07:59:00Z",
+                  "requiresPaidSubscription": false,
+                  "isInGameReward": true,
+                  "verifiedAtUtc": "2027-01-02T08:00:00Z",
+                  "rewards": [
+                    { "name": "Resurrection Spiritstone (Bound)", "quantity": "×15", "watchMinutes": 30 }
+                  ],
+                  "sourceName": "Steam · official AION 2 announcement",
+                  "sourceUrl": "https://steamcommunity.com/games/3393110/announcements/detail/1852363463777124",
+                  "officialUrl": "https://aion2.plaync.com/en-us/twitchdrops/index"
+                }
+              ]
+            }
+            """;
+
+        var feed = TwitchDropsFeedClient.ParseFeed(json);
+
+        var campaign = Assert.Single(feed.Campaigns!);
+        Assert.Equal("aion2-twitch-1852363463777124", campaign.Id);
+        Assert.Contains("steamcommunity.com", campaign.SourceUrl);
+    }
+
     [Fact]
     public void SubscriptionCampaignCannotBeMarkedAsFreeInGameReward()
     {
