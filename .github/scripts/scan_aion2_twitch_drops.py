@@ -66,6 +66,10 @@ class TableRowsParser(HTMLParser):
             self.current_row = []
         elif tag in {"td", "th"} and self.current_row is not None:
             self.current_cell = []
+        elif tag == "img" and self.current_cell is not None:
+            alt = dict(attrs).get("alt", "").strip()
+            if alt:
+                self.current_cell.append(alt)
 
     def handle_data(self, data):
         if self.current_cell is not None:
@@ -177,7 +181,7 @@ def parse_watch_minutes(value):
     return int(amount * (60 if unit in {"hr", "h", "hour", "hours"} else 1))
 
 
-def extract_rewards(contents):
+def extract_rewards(contents, fallback_text=""):
     parser = TableRowsParser()
     parser.feed(contents or "")
     rewards = []
@@ -194,13 +198,51 @@ def extract_rewards(contents):
             "quantity": "×" + quantity_match.group(1),
             "watchMinutes": minutes,
         })
+    if rewards:
+        return rewards
+
+    # Steam's bbcode-style announcement markup may flatten the reward table into
+    # one uninterrupted text run (for example: 30 minReward (Bound)x151 hr...).
+    # Parse the table's row boundaries from each successive watch-time marker.
+    text = fallback_text or clean(contents)
+    lowered = text.lower()
+    table_start = lowered.find("watch time")
+    if table_start >= 0:
+        text = text[table_start + len("watch time"):]
+    table_endings = [
+        text.lower().find(marker)
+        for marker in ("check out", "important note", "claim the twitch drops")
+        if text.lower().find(marker) >= 0
+    ]
+    if table_endings:
+        text = text[:min(table_endings)]
+
+    time_matches = list(re.finditer(r"(?i)\\b(\\d+\\s*(?:min|m|hr|h))", text))
+    for index, match in enumerate(time_matches):
+        segment_end = time_matches[index + 1].start() if index + 1 < len(time_matches) else len(text)
+        segment = text[match.end():segment_end].strip()
+        quantity_match = re.search(r"(?i)(?:x|×)\\s*(\\d+)\\s*$", segment)
+        if not quantity_match:
+            continue
+        name = segment[:quantity_match.start()].strip(" |\\t\\r\\n")
+        name = SPACE.sub(" ", name)
+        if not name:
+            continue
+        minutes = parse_watch_minutes(match.group(1))
+        if minutes is None:
+            continue
+        rewards.append({
+            "name": name,
+            "quantity": "×" + quantity_match.group(1),
+            "watchMinutes": minutes,
+        })
     return rewards
 
 
 def campaign_from_document(document, now):
     starts_at, ends_at = parse_schedule(document["text"])
     claim_until = parse_claim_deadline(document["text"])
-    rewards = extract_rewards(document["html"])
+    rewards = extract_rewards(document["html"], document["text"])
     if starts_at is None or ends_at is None or claim_until is None or not rewards:
         return None
 
