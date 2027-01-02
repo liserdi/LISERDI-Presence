@@ -5,7 +5,7 @@
 
 ## 1. З чого починати наступний чат
 
-**Актуальний стан на 02.01.2027:** обидва репозиторії `LISERDI-Presence` і `LISERDI-Presence-Releases` відкриті (Public). Останній публічний реліз — **v0.4.256**, створений 02.01.2027; у ньому один компактний EXE `LISERDI-Presence-Net10.exe` розміром 1 039 998 байтів. Для запуску обов'язковий **.NET 10 Desktop Runtime x64**. Self-contained EXE (~75 МБ) не збирається і не додається до нових релізів.
+**Актуальний стан на 02.01.2027:** обидва репозиторії `LISERDI-Presence` і `LISERDI-Presence-Releases` відкриті (Public). Останній публічний реліз — **v0.4.269**, створений 02.01.2027; у ньому один компактний EXE `LISERDI-Presence-Net10.exe` розміром 1 039 998 байтів. Для запуску обов'язковий **.NET 10 Desktop Runtime x64**. Self-contained EXE (~75 МБ) не збирається і не додається до нових релізів.
 
 Поточні публічні фіди в `LISERDI-Presence-Releases`:
 - AION 2 Coupons: 3 підтверджені активні Global-коди (`AION2WITHYOU`, `SEASON2CELEBRATION`, `THANKSFROMAION2`).
@@ -45,7 +45,7 @@ https://github.com/liserdi/LISERDI-Presence
 https://github.com/liserdi/LISERDI-Presence-Releases
 
 Стан релізів на 02.01.2027:
-- Останній перевірений публічний реліз — v0.4.256. У ньому лише компактний EXE (1 039 998 байтів) і SHA256SUMS.txt. Старі релізи збережені як архів і можуть іще містити 75-МБ EXE.
+- Останній перевірений публічний реліз — v0.4.269. У ньому лише компактний EXE (1 039 998 байтів) і SHA256SUMS.txt. Старі релізи збережені як архів і можуть іще містити 75-МБ EXE.
 - Новий pipeline публікує лише `LISERDI-Presence-Net10.exe` і `SHA256SUMS.txt`.
 - Розмір компактного EXE має бути меншим за 20 МБ; очікувано близько 1 МБ.
 - Self-contained збірка приблизно 75 МБ вилучена з build script, release assets і механізму автооновлення.
