@@ -202,13 +202,13 @@ class TwitchDropsScannerTests(unittest.TestCase):
             "schemaVersion": 1,
             "updatedAtUtc": "2026-12-28T00:00:00Z",
             "checkedAtUtc": "2027-01-02T07:12:00Z",
-            "codes": [],
+            "campaigns": [],
         }
         within_same_hour = datetime(2027, 1, 2, 7, 50, tzinfo=timezone.utc)
         next_hour = datetime(2027, 1, 2, 8, 2, tzinfo=timezone.utc)
 
-        same_hour_feed, _, _ = scanner.build_feed(existing, [], within_same_hour)
-        next_hour_feed, _, _ = scanner.build_feed(existing, [], next_hour)
+        same_hour_feed, _ = scanner.build_feed(existing, [], within_same_hour)
+        next_hour_feed, _ = scanner.build_feed(existing, [], next_hour)
 
         self.assertEqual("2027-01-02T07:12:00Z", same_hour_feed["checkedAtUtc"])
         self.assertEqual("2027-01-02T08:02:00Z", next_hour_feed["checkedAtUtc"])
