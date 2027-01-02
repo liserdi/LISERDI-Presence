@@ -76,7 +76,7 @@ class TwitchDropsScannerTests(unittest.TestCase):
 
         self.assertEqual(["still-claimable"], [item["id"] for item in feed["campaigns"]])
         self.assertEqual([], discovered)
-        self.assertEqual("2026-12-28T00:00:00Z", feed["updatedAtUtc"])
+        self.assertEqual("2027-01-02T08:00:00Z", feed["updatedAtUtc"])
 
     def test_rejects_invalid_steam_news_response(self):
         with self.assertRaises(ValueError):
